@@ -25,6 +25,9 @@ mod tri_state_serde {
 pub struct WorkflowRunResource {
     #[serde(rename = "activeStepNames")]
     pub active_step_names: Vec<String>,
+    ///Current active published revision of the parent workflow (greater than workflowRevision when the workflow was updated after this run started).
+    #[serde(rename = "activeWorkflowRevision")]
+    pub active_workflow_revision: i64,
     #[serde(rename = "canAct")]
     pub can_act: bool,
     #[serde(rename = "canHalt")]
@@ -95,8 +98,6 @@ pub struct WorkflowStepRunResource {
     pub node_type: WorkflowNodeType,
     pub outputs: Option<WorkflowStepRunResourceOutputs>,
     pub quorum: WorkflowQuorum,
-    #[serde(rename = "requirePersonalUser")]
-    pub require_personal_user: bool,
     #[serde(rename = "runId")]
     pub run_id: String,
     #[serde(rename = "slaBreachedAt")]
@@ -177,6 +178,9 @@ pub struct WorkflowRunListResponseBody {
 pub struct WorkflowRunSummaryResource {
     #[serde(rename = "activeStepNames")]
     pub active_step_names: Vec<String>,
+    ///Current active published revision of the parent workflow (greater than workflowRevision when the workflow was updated after this run started).
+    #[serde(rename = "activeWorkflowRevision")]
+    pub active_workflow_revision: i64,
     #[serde(rename = "canAct")]
     pub can_act: bool,
     #[serde(rename = "closeReason")]
@@ -301,6 +305,10 @@ pub struct WorkflowResource {
     #[serde(rename = "eligibilityRules")]
     pub eligibility_rules: String,
     pub id: String,
+    ///Number of currently non-terminal runs on this workflow.
+    ///Constraint: minimum=0
+    #[serde(rename = "inFlightRunCount")]
+    pub in_flight_run_count: i64,
     ///Constraint: minimum=0
     #[serde(rename = "maxDurationSeconds")]
     pub max_duration_seconds: i64,
@@ -308,8 +316,6 @@ pub struct WorkflowResource {
     #[serde(rename = "minDurationSeconds")]
     pub min_duration_seconds: i64,
     pub name: String,
-    #[serde(rename = "requirePersonalUser")]
-    pub require_personal_user: bool,
     pub slug: String,
     pub status: WorkflowStatus,
     #[serde(rename = "updatedAt")]
@@ -368,11 +374,9 @@ pub struct WorkflowRevisionResource {
     pub nodes: Vec<WorkflowNode>,
     #[serde(rename = "publishedAt")]
     pub published_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///IAM user id of the personal user who published this revision.
+    ///IAM user id that published this revision.
     #[serde(rename = "publishedBy")]
     pub published_by: Option<String>,
-    #[serde(rename = "requirePersonalUser")]
-    pub require_personal_user: bool,
     #[serde(rename = "restoredFromRevision")]
     pub restored_from_revision: Option<i64>,
     ///Constraint: minimum=1
@@ -543,11 +547,6 @@ pub struct UpdateWorkflowRequestBody {
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nodes: Option<Vec<WorkflowNode>>,
-    #[serde(
-        rename = "requirePersonalUser",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub require_personal_user: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<UpdateWorkflowRequestBodyStatus>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -700,8 +699,6 @@ pub struct UpdateGroupRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(rename = "executionPolicy", skip_serializing_if = "Option::is_none")]
-    pub execution_policy: Option<AgentExecutionPolicy>,
     ///Constraint: maxLength=32000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
@@ -851,8 +848,6 @@ pub struct UpdateAgentRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(rename = "executionPolicy", skip_serializing_if = "Option::is_none")]
-    pub execution_policy: Option<AgentExecutionPolicy>,
     ///Move this agent to another group (id or slug), or pass null to ungroup it.
     ///Constraint: maxLength=64
     #[serde(
@@ -1672,8 +1667,6 @@ pub struct SkillResourceFiles {
 pub struct SimulateWorkflowResponseBody {
     #[serde(rename = "estimatedDurationSeconds")]
     pub estimated_duration_seconds: i64,
-    #[serde(rename = "hasPersonalUserApprovalOnPath")]
-    pub has_personal_user_approval_on_path: bool,
     pub nodes: Vec<SimulateWorkflowNodePreview>,
     pub revision: i64,
 }
@@ -1733,8 +1726,6 @@ pub struct SimulateWorkflowNodePreview {
     pub name: String,
     #[serde(rename = "nodeId")]
     pub node_id: String,
-    #[serde(rename = "requirePersonalUser")]
-    pub require_personal_user: bool,
     #[serde(rename = "skipReason")]
     pub skip_reason: Option<String>,
     #[serde(rename = "slaSeconds")]
@@ -2897,6 +2888,51 @@ impl AsRef<str> for ScheduleRunResourceSource {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RollbackWorkflowRequestBody {
+    ///Constraint: minLength=1, maxLength=2000
+    #[serde(rename = "changeSummary")]
+    pub change_summary: String,
+    #[serde(rename = "inFlightPolicy", skip_serializing_if = "Option::is_none")]
+    pub in_flight_policy: Option<WorkflowInFlightPolicy>,
+}
+impl RollbackWorkflowRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(change_summary: String) -> Self {
+        Self {
+            change_summary,
+            in_flight_policy: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(change_summary: String) -> RollbackWorkflowRequestBodyBuilder {
+        RollbackWorkflowRequestBodyBuilder::new(change_summary)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct RollbackWorkflowRequestBodyBuilder {
+    value: RollbackWorkflowRequestBody,
+}
+impl RollbackWorkflowRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(change_summary: String) -> Self {
+        Self {
+            value: RollbackWorkflowRequestBody::new(change_summary),
+        }
+    }
+    #[doc = concat!("Set the optional `", "inFlightPolicy", "` request field.")]
+    #[must_use]
+    pub fn in_flight_policy(mut self, in_flight_policy: WorkflowInFlightPolicy) -> Self {
+        self.value.in_flight_policy = Some(in_flight_policy);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> RollbackWorkflowRequestBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ResubmitWorkflowRunRequestBody {
     pub inputs: ResubmitWorkflowRunRequestBodyInputs,
     ///Constraint: maxLength=4000
@@ -2976,6 +3012,96 @@ pub struct QuestionResource {
 pub struct ChoiceResource {
     pub description: String,
     pub label: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublishWorkflowRequestBody {
+    ///Constraint: minLength=1, maxLength=2000
+    #[serde(rename = "changeSummary")]
+    pub change_summary: String,
+    #[serde(rename = "inFlightPolicy", skip_serializing_if = "Option::is_none")]
+    pub in_flight_policy: Option<WorkflowInFlightPolicy>,
+    #[serde(
+        rename = "wakeStakeholderAgents",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub wake_stakeholder_agents: Option<bool>,
+}
+impl PublishWorkflowRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(change_summary: String) -> Self {
+        Self {
+            change_summary,
+            in_flight_policy: None,
+            wake_stakeholder_agents: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(change_summary: String) -> PublishWorkflowRequestBodyBuilder {
+        PublishWorkflowRequestBodyBuilder::new(change_summary)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct PublishWorkflowRequestBodyBuilder {
+    value: PublishWorkflowRequestBody,
+}
+impl PublishWorkflowRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(change_summary: String) -> Self {
+        Self {
+            value: PublishWorkflowRequestBody::new(change_summary),
+        }
+    }
+    #[doc = concat!("Set the optional `", "inFlightPolicy", "` request field.")]
+    #[must_use]
+    pub fn in_flight_policy(mut self, in_flight_policy: WorkflowInFlightPolicy) -> Self {
+        self.value.in_flight_policy = Some(in_flight_policy);
+        self
+    }
+    #[doc = concat!("Set the optional `", "wakeStakeholderAgents", "` request field.")]
+    #[must_use]
+    pub fn wake_stakeholder_agents(mut self, wake_stakeholder_agents: bool) -> Self {
+        self.value.wake_stakeholder_agents = Some(wake_stakeholder_agents);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> PublishWorkflowRequestBody {
+        self.value
+    }
+}
+/**Controls how existing in-flight runs on older revisions are handled when publishing or rolling back
+a workflow revision: `keep_running` lets old runs finish on their pinned revision, `return_in_flight`
+returns running runs to their initiators so resubmitting upgrades them to the new revision, and
+`cancel_in_flight` immediately cancels all in-flight runs on older revisions.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum WorkflowInFlightPolicy {
+    #[default]
+    #[serde(rename = "keep_running")]
+    KeepRunning,
+    #[serde(rename = "return_in_flight")]
+    ReturnInFlight,
+    #[serde(rename = "cancel_in_flight")]
+    CancelInFlight,
+}
+impl WorkflowInFlightPolicy {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::KeepRunning => "keep_running",
+            Self::ReturnInFlight => "return_in_flight",
+            Self::CancelInFlight => "cancel_in_flight",
+        }
+    }
+}
+impl ::std::fmt::Display for WorkflowInFlightPolicy {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for WorkflowInFlightPolicy {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///Structured detail produced by a tool call, in addition to the one-line `detail`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -4405,11 +4531,6 @@ pub struct CreateWorkflowRequestBody {
     ///Constraint: minLength=1, maxLength=120
     pub name: String,
     pub nodes: Vec<WorkflowNode>,
-    #[serde(
-        rename = "requirePersonalUser",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub require_personal_user: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z][a-z0-9-]{0,63}$`
     pub slug: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4433,7 +4554,6 @@ impl CreateWorkflowRequestBody {
             slug,
             description: None,
             eligibility_rules: None,
-            require_personal_user: None,
             visibility: None,
             when_to_use: None,
         }
@@ -4476,12 +4596,6 @@ impl CreateWorkflowRequestBodyBuilder {
     #[must_use]
     pub fn eligibility_rules(mut self, eligibility_rules: String) -> Self {
         self.value.eligibility_rules = Some(eligibility_rules);
-        self
-    }
-    #[doc = concat!("Set the optional `", "requirePersonalUser", "` request field.")]
-    #[must_use]
-    pub fn require_personal_user(mut self, require_personal_user: bool) -> Self {
-        self.value.require_personal_user = Some(require_personal_user);
         self
     }
     #[doc = concat!("Set the optional `", "visibility", "` request field.")]
@@ -4560,13 +4674,6 @@ pub struct WorkflowNode {
     )]
     pub output_schema: Option<Option<FormSchema>>,
     pub quorum: WorkflowQuorum,
-    /**When true, only real personal IAM users (`owner_project_id == ""`) may approve or complete this node;
-    any service account or agent SA is rejected with 403 `SERVICE_ACCOUNT_FORBIDDEN`.*/
-    #[serde(
-        rename = "requirePersonalUser",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub require_personal_user: Option<bool>,
     ///Constraint: minimum=1
     #[serde(rename = "slaSeconds")]
     pub sla_seconds: i64,
@@ -5266,8 +5373,6 @@ pub struct CreateGroupRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(rename = "executionPolicy", skip_serializing_if = "Option::is_none")]
-    pub execution_policy: Option<AgentExecutionPolicy>,
     ///Constraint: maxLength=32000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
@@ -5299,7 +5404,6 @@ impl CreateGroupRequestBody {
             slug,
             approval_mode: None,
             description: None,
-            execution_policy: None,
             instructions: None,
             model_id: None,
             reasoning_effort: None,
@@ -5336,12 +5440,6 @@ impl CreateGroupRequestBodyBuilder {
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "executionPolicy", "` request field.")]
-    #[must_use]
-    pub fn execution_policy(mut self, execution_policy: AgentExecutionPolicy) -> Self {
-        self.value.execution_policy = Some(execution_policy);
         self
     }
     #[doc = concat!("Set the optional `", "instructions", "` request field.")]
@@ -6406,8 +6504,6 @@ pub struct CreateAgentRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(rename = "executionPolicy", skip_serializing_if = "Option::is_none")]
-    pub execution_policy: Option<AgentExecutionPolicy>,
     ///Optional group id or slug to place this agent into.
     ///Constraint: maxLength=64
     #[serde(
@@ -6448,7 +6544,6 @@ impl CreateAgentRequestBody {
             slug,
             approval_mode: None,
             description: None,
-            execution_policy: None,
             group_id: None,
             instructions: None,
             model_id: None,
@@ -6486,12 +6581,6 @@ impl CreateAgentRequestBodyBuilder {
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "executionPolicy", "` request field.")]
-    #[must_use]
-    pub fn execution_policy(mut self, execution_policy: AgentExecutionPolicy) -> Self {
-        self.value.execution_policy = Some(execution_policy);
         self
     }
     #[doc = concat!(
@@ -7725,8 +7814,6 @@ pub struct AgentResource {
     ///Who created this agent and via which channel (`console`, `companion`, or `plan`). Null when unknown.
     pub creator: Option<AgentCreatorResource>,
     pub description: String,
-    #[serde(rename = "executionPolicy")]
-    pub execution_policy: AgentExecutionPolicy,
     ///Optional project group id this agent belongs to. Null when ungrouped.
     #[serde(rename = "groupId")]
     pub group_id: Option<String>,
@@ -8109,35 +8196,6 @@ impl AsRef<str> for AgentRuntime {
         self.as_str()
     }
 }
-/**`standard` allows the agent to run mutating platform/machine/vault operations within its IAM
-permissions; `workflow_gated` physically blocks mutating external tool executions at runtime
-unless the turn was dispatched by the workflow engine for an approved execution step.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AgentExecutionPolicy {
-    #[default]
-    #[serde(rename = "standard")]
-    Standard,
-    #[serde(rename = "workflow_gated")]
-    WorkflowGated,
-}
-impl AgentExecutionPolicy {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Standard => "standard",
-            Self::WorkflowGated => "workflow_gated",
-        }
-    }
-}
-impl ::std::fmt::Display for AgentExecutionPolicy {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AgentExecutionPolicy {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 /**Provenance of who created this resident project agent and how. When created via a member's
 personal companion AI (`type: companion`), `accessible` is true only for that member; private
 conversation coordinates remain null for other project members.*/
@@ -8282,54 +8340,6 @@ pub struct DocumentCollabTicketResponseBody {
     pub ticket: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PublishWorkflowRequestBody {
-    ///Constraint: minLength=1, maxLength=2000
-    #[serde(rename = "changeSummary")]
-    pub change_summary: String,
-    #[serde(
-        rename = "wakeStakeholderAgents",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub wake_stakeholder_agents: Option<bool>,
-}
-impl PublishWorkflowRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(change_summary: String) -> Self {
-        Self {
-            change_summary,
-            wake_stakeholder_agents: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(change_summary: String) -> PublishWorkflowRequestBodyBuilder {
-        PublishWorkflowRequestBodyBuilder::new(change_summary)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct PublishWorkflowRequestBodyBuilder {
-    value: PublishWorkflowRequestBody,
-}
-impl PublishWorkflowRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(change_summary: String) -> Self {
-        Self {
-            value: PublishWorkflowRequestBody::new(change_summary),
-        }
-    }
-    #[doc = concat!("Set the optional `", "wakeStakeholderAgents", "` request field.")]
-    #[must_use]
-    pub fn wake_stakeholder_agents(mut self, wake_stakeholder_agents: bool) -> Self {
-        self.value.wake_stakeholder_agents = Some(wake_stakeholder_agents);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> PublishWorkflowRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RemindFormResponseBody {
     ///Constraint: minimum=0
     #[serde(rename = "remindedCount")]
@@ -8409,12 +8419,6 @@ pub struct RevertedCountResponseBody {
     pub rewound_hosts: i64,
     ///Non-fatal notes from file rollback (for example when a git-less host also ran arbitrary shell commands).
     pub warnings: Vec<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RollbackWorkflowRequestBody {
-    ///Constraint: minLength=1, maxLength=2000
-    #[serde(rename = "changeSummary")]
-    pub change_summary: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct RotateSecretRequestBody {
