@@ -759,48 +759,6 @@ pub struct UpdateFormRequestBody {
     pub visibility: Option<FormVisibility>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateDocumentRequestBody {
-    ///Constraint: maxLength=524288
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub content: Option<String>,
-    ///Constraint: minimum=1
-    #[serde(rename = "expectedRevision", skip_serializing_if = "Option::is_none")]
-    pub expected_revision: Option<i64>,
-    ///Move this document into a group (id or slug), or pass null to share across the whole project.
-    ///Constraint: maxLength=64
-    #[serde(
-        rename = "groupId",
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub group_id: Option<Option<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pinned: Option<bool>,
-    ///Constraint: maxLength=128
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub slug: Option<Option<String>>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub status: Option<Option<DocumentStatus>>,
-    ///Constraint: maxLength=500
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub summary: Option<String>,
-    ///Constraint: maxItems=16
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<String>>,
-    ///Constraint: minLength=1, maxLength=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateChannelRequestBody {
     ///The allow list. Only applied when senderPolicy is sent as well
     #[serde(
@@ -2772,9 +2730,6 @@ pub struct SearchDocumentsRequestBody {
     ///Constraint: maxLength=64
     #[serde(rename = "groupId", skip_serializing_if = "Option::is_none")]
     pub group_id: Option<String>,
-    ///When `true`, returns only actionable plan documents (`status IS NOT NULL`); when `false`, returns only ordinary documents (`status IS NULL`).
-    #[serde(rename = "hasStatus", skip_serializing_if = "Option::is_none")]
-    pub has_status: Option<bool>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<String>>,
@@ -2789,8 +2744,6 @@ pub struct SearchDocumentsRequestBody {
     ///Constraint: maxLength=64
     #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
     pub source_thread_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub status: Option<DocumentStatus>,
     ///Constraint: maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -4014,7 +3967,6 @@ pub struct DocumentResource {
     pub slug: Option<String>,
     #[serde(rename = "sourceThreadId")]
     pub source_thread_id: Option<String>,
-    pub status: Option<DocumentStatus>,
     pub summary: String,
     pub tags: Vec<String>,
     #[serde(rename = "taskCounts")]
@@ -4034,7 +3986,6 @@ pub struct DocumentRefResource {
     ///Constraint: minimum=1
     pub revision: i64,
     pub slug: Option<String>,
-    pub status: Option<DocumentStatus>,
     pub title: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -4070,7 +4021,6 @@ pub struct DocumentSummaryResource {
     pub slug: Option<String>,
     #[serde(rename = "sourceThreadId")]
     pub source_thread_id: Option<String>,
-    pub status: Option<DocumentStatus>,
     pub summary: String,
     pub tags: Vec<String>,
     #[serde(rename = "taskCounts")]
@@ -6000,12 +5950,6 @@ pub struct CreateDocumentRequestBody {
     ///Constraint: maxLength=64
     #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
     pub source_thread_id: Option<String>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub status: Option<Option<DocumentStatus>>,
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
@@ -6026,7 +5970,6 @@ impl CreateDocumentRequestBody {
             pinned: None,
             slug: None,
             source_thread_id: None,
-            status: None,
             summary: None,
             tags: None,
         }
@@ -6117,28 +6060,6 @@ impl CreateDocumentRequestBodyBuilder {
         self.value.source_thread_id = Some(source_thread_id);
         self
     }
-    #[doc = concat!(
-        "Set the optional nullable `", "status", "` request field to a value."
-    )]
-    #[must_use]
-    pub fn status(mut self, status: DocumentStatus) -> Self {
-        self.value.status = Some(Some(status));
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "status", "` request field to JSON null."
-    )]
-    #[must_use]
-    pub fn status_null(mut self) -> Self {
-        self.value.status = Some(None);
-        self
-    }
-    #[doc = concat!("Omit the optional nullable `", "status", "` request field.")]
-    #[must_use]
-    pub fn status_absent(mut self) -> Self {
-        self.value.status = None;
-        self
-    }
     #[doc = concat!("Set the optional `", "summary", "` request field.")]
     #[must_use]
     pub fn summary(mut self, summary: String) -> Self {
@@ -6154,43 +6075,6 @@ impl CreateDocumentRequestBodyBuilder {
     /// Finish building the request model.
     pub fn build(self) -> CreateDocumentRequestBody {
         self.value
-    }
-}
-/**Actionable plan lifecycle status (`draft`, `approved`, `executing`, `completed`, `archived`).
-Null on ordinary shared documents and structured data assets that do not track execution status.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum DocumentStatus {
-    #[default]
-    #[serde(rename = "draft")]
-    Draft,
-    #[serde(rename = "approved")]
-    Approved,
-    #[serde(rename = "executing")]
-    Executing,
-    #[serde(rename = "completed")]
-    Completed,
-    #[serde(rename = "archived")]
-    Archived,
-}
-impl DocumentStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Draft => "draft",
-            Self::Approved => "approved",
-            Self::Executing => "executing",
-            Self::Completed => "completed",
-            Self::Archived => "archived",
-        }
-    }
-}
-impl ::std::fmt::Display for DocumentStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for DocumentStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
     }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -8662,6 +8546,42 @@ impl ToolResultRequestBodyBuilder {
 pub struct TurnStartedResponseBody {
     #[serde(rename = "turnId")]
     pub turn_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateDocumentRequestBody {
+    ///Constraint: maxLength=524288
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+    ///Constraint: minimum=1
+    #[serde(rename = "expectedRevision", skip_serializing_if = "Option::is_none")]
+    pub expected_revision: Option<i64>,
+    ///Move this document into a group (id or slug), or pass null to share across the whole project.
+    ///Constraint: maxLength=64
+    #[serde(
+        rename = "groupId",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub group_id: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
+    ///Constraint: maxLength=128
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub slug: Option<Option<String>>,
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    ///Constraint: maxItems=16
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Constraint: minLength=1, maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateFileRequestBody {
