@@ -1373,6 +1373,7 @@ impl HttpClient {
         offset: Option<i64>,
         scope: Option<NotificationScope>,
         r#type: Option<impl AsRef<str>>,
+        service: Option<impl AsRef<str>>,
         min_severity: Option<NotificationSeverity>,
         read: Option<bool>,
         include_archived: Option<bool>,
@@ -1392,6 +1393,9 @@ impl HttpClient {
             }
             if let Some(v) = r#type {
                 query_params.push(("type".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = service {
+                query_params.push(("service".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = min_severity {
                 query_params.push(("min_severity".to_string(), v.to_string()));
