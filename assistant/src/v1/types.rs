@@ -699,6 +699,10 @@ pub struct UpdateGroupRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Replace disabled built-in toolsets for this group's lead agent (`[]` re-enables all built-in toolsets).
+    ///Constraint: maxItems=5, uniqueItems=true
+    #[serde(rename = "disabledToolsets", skip_serializing_if = "Option::is_none")]
+    pub disabled_toolsets: Option<Vec<AgentToolset>>,
     ///Constraint: maxLength=32000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
@@ -848,6 +852,10 @@ pub struct UpdateAgentRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Replace disabled built-in toolsets (`[]` re-enables all built-in toolsets).
+    ///Constraint: maxItems=5, uniqueItems=true
+    #[serde(rename = "disabledToolsets", skip_serializing_if = "Option::is_none")]
+    pub disabled_toolsets: Option<Vec<AgentToolset>>,
     ///Move this agent to another group (id or slug), or pass null to ungroup it.
     ///Constraint: maxLength=64
     #[serde(
@@ -5311,6 +5319,10 @@ pub struct CreateGroupRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Optional built-in toolsets to disable for this group's 1:1 lead agent (`leaflow`, `web`, `fleet`, `compute`, `media`).
+    ///Constraint: maxItems=5, uniqueItems=true
+    #[serde(rename = "disabledToolsets", skip_serializing_if = "Option::is_none")]
+    pub disabled_toolsets: Option<Vec<AgentToolset>>,
     ///Constraint: maxLength=32000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
@@ -5342,6 +5354,7 @@ impl CreateGroupRequestBody {
             slug,
             approval_mode: None,
             description: None,
+            disabled_toolsets: None,
             instructions: None,
             model_id: None,
             reasoning_effort: None,
@@ -5378,6 +5391,12 @@ impl CreateGroupRequestBodyBuilder {
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "disabledToolsets", "` request field.")]
+    #[must_use]
+    pub fn disabled_toolsets(mut self, disabled_toolsets: Vec<AgentToolset>) -> Self {
+        self.value.disabled_toolsets = Some(disabled_toolsets);
         self
     }
     #[doc = concat!("Set the optional `", "instructions", "` request field.")]
@@ -6255,6 +6274,10 @@ pub struct CreateAgentRequestBody {
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Optional built-in toolsets to disable for this agent (`leaflow`, `web`, `fleet`, `compute`, `media`).
+    ///Constraint: maxItems=5, uniqueItems=true
+    #[serde(rename = "disabledToolsets", skip_serializing_if = "Option::is_none")]
+    pub disabled_toolsets: Option<Vec<AgentToolset>>,
     ///Optional group id or slug to place this agent into.
     ///Constraint: maxLength=64
     #[serde(
@@ -6295,6 +6318,7 @@ impl CreateAgentRequestBody {
             slug,
             approval_mode: None,
             description: None,
+            disabled_toolsets: None,
             group_id: None,
             instructions: None,
             model_id: None,
@@ -6332,6 +6356,12 @@ impl CreateAgentRequestBodyBuilder {
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "disabledToolsets", "` request field.")]
+    #[must_use]
+    pub fn disabled_toolsets(mut self, disabled_toolsets: Vec<AgentToolset>) -> Self {
+        self.value.disabled_toolsets = Some(disabled_toolsets);
         self
     }
     #[doc = concat!(
@@ -7565,6 +7595,10 @@ pub struct AgentResource {
     ///Who created this agent and via which channel (`console`, `companion`, or `plan`). Null when unknown.
     pub creator: Option<AgentCreatorResource>,
     pub description: String,
+    ///Optional built-in toolsets disabled for this agent (`[]` when all built-in toolsets are enabled).
+    ///Constraint: maxItems=5, uniqueItems=true
+    #[serde(rename = "disabledToolsets")]
+    pub disabled_toolsets: Vec<AgentToolset>,
     ///Optional project group id this agent belongs to. Null when ungrouped.
     #[serde(rename = "groupId")]
     pub group_id: Option<String>,
@@ -7918,6 +7952,45 @@ pub struct AgentWebhookResource {
     ///Full public webhook URL when `IM_BRIDGE_WEBHOOK_PUBLIC_BASE_URL` is configured, else null.
     #[serde(rename = "webhookUrl")]
     pub webhook_url: Option<String>,
+}
+/**Optional built-in capability packs that may be disabled per agent or group lead while keeping core
+collaboration, governance, memory, files, and subagent tools active: `leaflow` (`leaflow__*` user-facing
+console API), `web` (`web__search`, `web__fetch`), `fleet` (`machine__*` and Fleet host tools),
+`compute` (`instance__*`), and `media` (`images__*`, `audio__*`).*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum AgentToolset {
+    #[default]
+    #[serde(rename = "leaflow")]
+    Leaflow,
+    #[serde(rename = "web")]
+    Web,
+    #[serde(rename = "fleet")]
+    Fleet,
+    #[serde(rename = "compute")]
+    Compute,
+    #[serde(rename = "media")]
+    Media,
+}
+impl AgentToolset {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Leaflow => "leaflow",
+            Self::Web => "web",
+            Self::Fleet => "fleet",
+            Self::Compute => "compute",
+            Self::Media => "media",
+        }
+    }
+}
+impl ::std::fmt::Display for AgentToolset {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AgentToolset {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 /**How the agent executes turns: `hosted` runs on the platform's built-in model runtime;
 `external` reserves integration with external or local agent runtimes such as A2A endpoints.*/
