@@ -2100,10 +2100,9 @@ pub struct SecretInputResultResource {
     #[serde(rename = "fieldKeys")]
     pub field_keys: Vec<String>,
     #[serde(rename = "secretId")]
-    pub secret_id: Option<String>,
+    pub secret_id: String,
     #[serde(rename = "secretType")]
     pub secret_type: String,
-    pub slug: String,
     pub status: SecretInputResultResourceStatus,
     #[serde(rename = "submittedByUserId")]
     pub submitted_by_user_id: Option<String>,
@@ -2143,9 +2142,11 @@ pub struct SecretInputRequestResource {
     pub fields: Vec<SecretInputFieldResource>,
     pub mode: SecretInputRequestResourceMode,
     pub name: String,
+    ///Id to store the secret under; the assistant chooses it.
+    #[serde(rename = "secretId")]
+    pub secret_id: String,
     #[serde(rename = "secretType")]
     pub secret_type: SecretInputRequestResourceSecretType,
-    pub slug: String,
     pub tags: Vec<String>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -8449,7 +8450,7 @@ pub struct SubmitSecretInputRequestBody {
     ///Constraint: maxItems=32
     #[serde(rename = "fieldKeys", skip_serializing_if = "Option::is_none")]
     pub field_keys: Option<Vec<String>>,
-    ///Vault secret identifier (`sec_...`) returned after the client wrote directly to Vault.
+    ///Id of the secret, as chosen when it was stored. Required unless declined.
     ///Constraint: maxLength=64
     #[serde(
         rename = "secretId",
@@ -8466,14 +8467,6 @@ pub struct SubmitSecretInputRequestBody {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub secret_type: Option<Option<String>>,
-    ///Vault secret slug stored by the client.
-    ///Constraint: maxLength=64
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub slug: Option<Option<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ToolResultRequestBody {

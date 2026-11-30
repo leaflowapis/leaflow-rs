@@ -204,7 +204,6 @@ pub struct TlsCertificateSecretResource {
     pub dns_names: Vec<String>,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub fingerprint: String,
-    pub id: uuid::Uuid,
     pub issuer: String,
     pub key_algorithm: String,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -242,7 +241,6 @@ pub struct SshKeySecretResource {
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub fingerprint: String,
     pub has_passphrase: bool,
-    pub id: uuid::Uuid,
     pub key_type: String,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
@@ -277,7 +275,6 @@ pub struct SecureNoteSecretResource {
     pub created_by: String,
     pub description: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -310,7 +307,6 @@ pub struct SecretSummaryResource {
     pub description: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub has_totp: bool,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -377,7 +373,6 @@ impl AsRef<str> for SecretType {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealLoginResponse {
     pub fields: RevealLoginResponseFields,
-    pub id: uuid::Uuid,
     pub password: String,
     pub slug: String,
     pub totp: String,
@@ -396,7 +391,6 @@ pub struct RevealLoginResponseFields {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealKvSecretResponse {
     pub data: RevealKvSecretResponseData,
-    pub id: uuid::Uuid,
     pub slug: String,
     ///Constraint: minimum=1
     pub version: i64,
@@ -411,7 +405,6 @@ pub struct RevealKvSecretResponseData {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealApiKeyResponse {
     pub fields: RevealApiKeyResponseFields,
-    pub id: uuid::Uuid,
     pub provider: String,
     pub slug: String,
     pub token: String,
@@ -443,7 +436,6 @@ pub struct LoginSecretResource {
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub field_keys: Vec<String>,
     pub has_totp: bool,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -477,7 +469,6 @@ pub struct KvSecretResource {
     pub description: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub field_keys: Vec<String>,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -565,7 +556,6 @@ pub struct DockerRegistrySecretResource {
     pub description: String,
     pub email: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -619,8 +609,7 @@ pub struct CreateLoginRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
@@ -637,9 +626,10 @@ pub struct CreateLoginRequest {
 }
 impl CreateLoginRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, slug: String) -> Self {
         Self {
             name,
+            slug,
             description: None,
             expires_at: None,
             fields: None,
@@ -647,7 +637,6 @@ impl CreateLoginRequest {
             managed_resource_id: None,
             password: None,
             revealable: None,
-            slug: None,
             tags: None,
             totp: None,
             uris: None,
@@ -655,8 +644,8 @@ impl CreateLoginRequest {
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String) -> CreateLoginRequestBuilder {
-        CreateLoginRequestBuilder::new(name)
+    pub fn builder(name: String, slug: String) -> CreateLoginRequestBuilder {
+        CreateLoginRequestBuilder::new(name, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -667,9 +656,9 @@ pub struct CreateLoginRequestBuilder {
 }
 impl CreateLoginRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, slug: String) -> Self {
         Self {
-            value: CreateLoginRequest::new(name),
+            value: CreateLoginRequest::new(name, slug),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -766,12 +755,6 @@ impl CreateLoginRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -841,30 +824,33 @@ pub struct CreateKvSecretRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
 }
 impl CreateKvSecretRequest {
     /// Construct this request with every required wire field.
-    pub fn new(data: CreateKvSecretRequestData, name: String) -> Self {
+    pub fn new(data: CreateKvSecretRequestData, name: String, slug: String) -> Self {
         Self {
             data,
             name,
+            slug,
             description: None,
             expires_at: None,
             managed_by: None,
             managed_resource_id: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(data: CreateKvSecretRequestData, name: String) -> CreateKvSecretRequestBuilder {
-        CreateKvSecretRequestBuilder::new(data, name)
+    pub fn builder(
+        data: CreateKvSecretRequestData,
+        name: String,
+        slug: String,
+    ) -> CreateKvSecretRequestBuilder {
+        CreateKvSecretRequestBuilder::new(data, name, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -875,9 +861,9 @@ pub struct CreateKvSecretRequestBuilder {
 }
 impl CreateKvSecretRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(data: CreateKvSecretRequestData, name: String) -> Self {
+    pub fn new(data: CreateKvSecretRequestData, name: String, slug: String) -> Self {
         Self {
-            value: CreateKvSecretRequest::new(data, name),
+            value: CreateKvSecretRequest::new(data, name, slug),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -962,12 +948,6 @@ impl CreateKvSecretRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -1023,8 +1003,7 @@ pub struct CreateApiKeyRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
@@ -1034,9 +1013,10 @@ pub struct CreateApiKeyRequest {
 }
 impl CreateApiKeyRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, slug: String) -> Self {
         Self {
             name,
+            slug,
             description: None,
             expires_at: None,
             fields: None,
@@ -1044,14 +1024,13 @@ impl CreateApiKeyRequest {
             managed_resource_id: None,
             provider: None,
             revealable: None,
-            slug: None,
             tags: None,
             token: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String) -> CreateApiKeyRequestBuilder {
-        CreateApiKeyRequestBuilder::new(name)
+    pub fn builder(name: String, slug: String) -> CreateApiKeyRequestBuilder {
+        CreateApiKeyRequestBuilder::new(name, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1062,9 +1041,9 @@ pub struct CreateApiKeyRequestBuilder {
 }
 impl CreateApiKeyRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, slug: String) -> Self {
         Self {
-            value: CreateApiKeyRequest::new(name),
+            value: CreateApiKeyRequest::new(name, slug),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -1161,12 +1140,6 @@ impl CreateApiKeyRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -1207,7 +1180,6 @@ pub struct BasicAuthSecretResource {
     pub created_by: String,
     pub description: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -1240,7 +1212,6 @@ pub struct ApiKeySecretResource {
     pub description: String,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
     pub field_keys: Vec<String>,
-    pub id: uuid::Uuid,
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Optional owner or service identifier managing this secret; null when unmanaged.
     pub managed_by: Option<String>,
@@ -1317,8 +1288,7 @@ pub struct CreateBasicAuthRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
@@ -1327,17 +1297,17 @@ pub struct CreateBasicAuthRequest {
 }
 impl CreateBasicAuthRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String, password: String, username: String) -> Self {
+    pub fn new(name: String, password: String, slug: String, username: String) -> Self {
         Self {
             name,
             password,
+            slug,
             username,
             description: None,
             expires_at: None,
             managed_by: None,
             managed_resource_id: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
@@ -1345,9 +1315,10 @@ impl CreateBasicAuthRequest {
     pub fn builder(
         name: String,
         password: String,
+        slug: String,
         username: String,
     ) -> CreateBasicAuthRequestBuilder {
-        CreateBasicAuthRequestBuilder::new(name, password, username)
+        CreateBasicAuthRequestBuilder::new(name, password, slug, username)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1358,9 +1329,9 @@ pub struct CreateBasicAuthRequestBuilder {
 }
 impl CreateBasicAuthRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String, password: String, username: String) -> Self {
+    pub fn new(name: String, password: String, slug: String, username: String) -> Self {
         Self {
-            value: CreateBasicAuthRequest::new(name, password, username),
+            value: CreateBasicAuthRequest::new(name, password, slug, username),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -1445,12 +1416,6 @@ impl CreateBasicAuthRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -1501,8 +1466,7 @@ pub struct CreateDockerRegistryRequest {
     ///Constraint: minLength=1, maxLength=512
     pub server: String,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
@@ -1511,11 +1475,18 @@ pub struct CreateDockerRegistryRequest {
 }
 impl CreateDockerRegistryRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String, password: String, server: String, username: String) -> Self {
+    pub fn new(
+        name: String,
+        password: String,
+        server: String,
+        slug: String,
+        username: String,
+    ) -> Self {
         Self {
             name,
             password,
             server,
+            slug,
             username,
             description: None,
             email: None,
@@ -1523,7 +1494,6 @@ impl CreateDockerRegistryRequest {
             managed_by: None,
             managed_resource_id: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
@@ -1532,9 +1502,10 @@ impl CreateDockerRegistryRequest {
         name: String,
         password: String,
         server: String,
+        slug: String,
         username: String,
     ) -> CreateDockerRegistryRequestBuilder {
-        CreateDockerRegistryRequestBuilder::new(name, password, server, username)
+        CreateDockerRegistryRequestBuilder::new(name, password, server, slug, username)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1545,9 +1516,15 @@ pub struct CreateDockerRegistryRequestBuilder {
 }
 impl CreateDockerRegistryRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String, password: String, server: String, username: String) -> Self {
+    pub fn new(
+        name: String,
+        password: String,
+        server: String,
+        slug: String,
+        username: String,
+    ) -> Self {
         Self {
-            value: CreateDockerRegistryRequest::new(name, password, server, username),
+            value: CreateDockerRegistryRequest::new(name, password, server, slug, username),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -1638,12 +1615,6 @@ impl CreateDockerRegistryRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -1689,30 +1660,29 @@ pub struct CreateSecureNoteRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
 }
 impl CreateSecureNoteRequest {
     /// Construct this request with every required wire field.
-    pub fn new(content: String, name: String) -> Self {
+    pub fn new(content: String, name: String, slug: String) -> Self {
         Self {
             content,
             name,
+            slug,
             description: None,
             expires_at: None,
             managed_by: None,
             managed_resource_id: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(content: String, name: String) -> CreateSecureNoteRequestBuilder {
-        CreateSecureNoteRequestBuilder::new(content, name)
+    pub fn builder(content: String, name: String, slug: String) -> CreateSecureNoteRequestBuilder {
+        CreateSecureNoteRequestBuilder::new(content, name, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1723,9 +1693,9 @@ pub struct CreateSecureNoteRequestBuilder {
 }
 impl CreateSecureNoteRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(content: String, name: String) -> Self {
+    pub fn new(content: String, name: String, slug: String) -> Self {
         Self {
-            value: CreateSecureNoteRequest::new(content, name),
+            value: CreateSecureNoteRequest::new(content, name, slug),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -1810,12 +1780,6 @@ impl CreateSecureNoteRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -1865,31 +1829,30 @@ pub struct CreateSshKeyRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
 }
 impl CreateSshKeyRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String, private_key: String) -> Self {
+    pub fn new(name: String, private_key: String, slug: String) -> Self {
         Self {
             name,
             private_key,
+            slug,
             description: None,
             expires_at: None,
             managed_by: None,
             managed_resource_id: None,
             passphrase: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String, private_key: String) -> CreateSshKeyRequestBuilder {
-        CreateSshKeyRequestBuilder::new(name, private_key)
+    pub fn builder(name: String, private_key: String, slug: String) -> CreateSshKeyRequestBuilder {
+        CreateSshKeyRequestBuilder::new(name, private_key, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1900,9 +1863,9 @@ pub struct CreateSshKeyRequestBuilder {
 }
 impl CreateSshKeyRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String, private_key: String) -> Self {
+    pub fn new(name: String, private_key: String, slug: String) -> Self {
         Self {
-            value: CreateSshKeyRequest::new(name, private_key),
+            value: CreateSshKeyRequest::new(name, private_key, slug),
         }
     }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
@@ -1993,12 +1956,6 @@ impl CreateSshKeyRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -2051,26 +2008,25 @@ pub struct CreateTlsCertificateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealable: Option<bool>,
     ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub slug: Option<String>,
+    pub slug: String,
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
 }
 impl CreateTlsCertificateRequest {
     /// Construct this request with every required wire field.
-    pub fn new(certificate: String, name: String, private_key: String) -> Self {
+    pub fn new(certificate: String, name: String, private_key: String, slug: String) -> Self {
         Self {
             certificate,
             name,
             private_key,
+            slug,
             ca_certificate: None,
             description: None,
             expires_at: None,
             managed_by: None,
             managed_resource_id: None,
             revealable: None,
-            slug: None,
             tags: None,
         }
     }
@@ -2079,8 +2035,9 @@ impl CreateTlsCertificateRequest {
         certificate: String,
         name: String,
         private_key: String,
+        slug: String,
     ) -> CreateTlsCertificateRequestBuilder {
-        CreateTlsCertificateRequestBuilder::new(certificate, name, private_key)
+        CreateTlsCertificateRequestBuilder::new(certificate, name, private_key, slug)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -2091,9 +2048,9 @@ pub struct CreateTlsCertificateRequestBuilder {
 }
 impl CreateTlsCertificateRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(certificate: String, name: String, private_key: String) -> Self {
+    pub fn new(certificate: String, name: String, private_key: String, slug: String) -> Self {
         Self {
-            value: CreateTlsCertificateRequest::new(certificate, name, private_key),
+            value: CreateTlsCertificateRequest::new(certificate, name, private_key, slug),
         }
     }
     #[doc = concat!("Set the optional `", "ca_certificate", "` request field.")]
@@ -2184,12 +2141,6 @@ impl CreateTlsCertificateRequestBuilder {
         self.value.revealable = Some(revealable);
         self
     }
-    #[doc = concat!("Set the optional `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(slug);
-        self
-    }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
     pub fn tags(mut self, tags: Vec<String>) -> Self {
@@ -2203,7 +2154,6 @@ impl CreateTlsCertificateRequestBuilder {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealBasicAuthResponse {
-    pub id: uuid::Uuid,
     pub password: String,
     pub slug: String,
     pub username: String,
@@ -2215,7 +2165,6 @@ pub struct RevealDockerRegistryResponse {
     ///Standard `.dockerconfigjson` document ready for container runtime or Kubernetes consumption.
     pub dockerconfigjson: String,
     pub email: String,
-    pub id: uuid::Uuid,
     pub password: String,
     pub server: String,
     pub slug: String,
@@ -2226,14 +2175,12 @@ pub struct RevealDockerRegistryResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealSecureNoteResponse {
     pub content: String,
-    pub id: uuid::Uuid,
     pub slug: String,
     ///Constraint: minimum=1
     pub version: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RevealSshKeyResponse {
-    pub id: uuid::Uuid,
     pub passphrase: String,
     pub private_key: String,
     pub public_key: String,
@@ -2245,7 +2192,6 @@ pub struct RevealSshKeyResponse {
 pub struct RevealTlsCertificateResponse {
     pub ca_certificate: String,
     pub certificate: String,
-    pub id: uuid::Uuid,
     pub private_key: String,
     pub slug: String,
     ///Constraint: minimum=1
