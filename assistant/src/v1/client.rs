@@ -465,16 +465,6 @@ pub enum CreateBindingCodeApiError {
 pub enum CreateChannelApiError {
     Default(Error),
 }
-///Typed error responses for `create-document`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateDocumentApiError {
-    Default(Error),
-}
-///Typed error responses for `create-document-collab-ticket`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateDocumentCollabTicketApiError {
-    Default(Error),
-}
 ///Typed error responses for `create-form`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateFormApiError {
@@ -483,6 +473,16 @@ pub enum CreateFormApiError {
 ///Typed error responses for `create-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateGroupApiError {
+    Default(Error),
+}
+///Typed error responses for `create-plan`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreatePlanApiError {
+    Default(Error),
+}
+///Typed error responses for `create-plan-collab-ticket`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreatePlanCollabTicketApiError {
     Default(Error),
 }
 ///Typed error responses for `create-schedule`. One variant per declared non-2xx response.
@@ -545,11 +545,6 @@ pub enum DeleteBindingApiError {
 pub enum DeleteChannelApiError {
     Default(Error),
 }
-///Typed error responses for `delete-document`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteDocumentApiError {
-    Default(Error),
-}
 ///Typed error responses for `delete-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteFileApiError {
@@ -568,6 +563,11 @@ pub enum DeleteGroupApiError {
 ///Typed error responses for `delete-memory`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteMemoryApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-plan`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeletePlanApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-schedule`. One variant per declared non-2xx response.
@@ -635,16 +635,6 @@ pub enum GetChannelApiError {
 pub enum GetCompanionThreadApiError {
     Default(Error),
 }
-///Typed error responses for `get-document`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetDocumentApiError {
-    Default(Error),
-}
-///Typed error responses for `get-document-revision`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetDocumentRevisionApiError {
-    Default(Error),
-}
 ///Typed error responses for `get-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetFileApiError {
@@ -658,6 +648,16 @@ pub enum GetFormApiError {
 ///Typed error responses for `get-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetGroupApiError {
+    Default(Error),
+}
+///Typed error responses for `get-plan`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPlanApiError {
+    Default(Error),
+}
+///Typed error responses for `get-plan-revision`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPlanRevisionApiError {
     Default(Error),
 }
 ///Typed error responses for `get-schedule`. One variant per declared non-2xx response.
@@ -765,11 +765,6 @@ pub enum ListChannelRejectionsApiError {
 pub enum ListChannelsApiError {
     Default(Error),
 }
-///Typed error responses for `list-document-revisions`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListDocumentRevisionsApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-forms`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListFormsApiError {
@@ -783,6 +778,11 @@ pub enum ListGroupsApiError {
 ///Typed error responses for `list-memories`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMemoriesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-plan-revisions`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListPlanRevisionsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-platforms`. One variant per declared non-2xx response.
@@ -890,9 +890,9 @@ pub enum RenewThreadPresenceApiError {
 pub enum ReplyAnnotationApiError {
     Default(Error),
 }
-///Typed error responses for `restore-document-revision`. One variant per declared non-2xx response.
+///Typed error responses for `restore-plan-revision`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum RestoreDocumentRevisionApiError {
+pub enum RestorePlanRevisionApiError {
     Default(Error),
 }
 ///Typed error responses for `resubmit-workflow-run`. One variant per declared non-2xx response.
@@ -955,14 +955,14 @@ pub enum RunScheduleApiError {
 pub enum RunTriggerApiError {
     Default(Error),
 }
-///Typed error responses for `search-documents`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SearchDocumentsApiError {
-    Default(Error),
-}
 ///Typed error responses for `search-files`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchFilesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-plans`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchPlansApiError {
     Default(Error),
 }
 ///Typed error responses for `search-schedules`. One variant per declared non-2xx response.
@@ -1045,11 +1045,6 @@ pub enum UpdateAnnotationApiError {
 pub enum UpdateChannelApiError {
     Default(Error),
 }
-///Typed error responses for `update-document`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateDocumentApiError {
-    Default(Error),
-}
 ///Typed error responses for `update-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateFileApiError {
@@ -1063,6 +1058,11 @@ pub enum UpdateFormApiError {
 ///Typed error responses for `update-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateGroupApiError {
+    Default(Error),
+}
+///Typed error responses for `update-plan`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdatePlanApiError {
     Default(Error),
 }
 ///Typed error responses for `update-schedule`. One variant per declared non-2xx response.
@@ -2243,7 +2243,7 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a document annotation
+    /// Create a plan annotation
     ///
     /// `POST /api/v1/annotations`
     pub async fn create_annotation(
@@ -2486,175 +2486,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a shared project document
-    ///
-    /// Creates a persistent shared project document or structured data asset (`markdown`, `json`,
-    /// `csv` or `text`) visible to project members and project agents, with revision 1, and publishes
-    /// `leaflow.assistant.document.updated`.
-    ///
-    /// `POST /api/v1/documents`
-    pub async fn create_document(
-        &self,
-        request: CreateDocumentRequestBody,
-    ) -> Result<DocumentResource, ApiOpError<CreateDocumentApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/documents");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateDocumentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateDocumentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Issue a collaborative editing ticket for a document
-    ///
-    /// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
-    /// `/api/v1/collab/ws/{room}?ticket=...` of this document.
-    ///
-    /// `POST /api/v1/documents/{document}:collabTicket`
-    pub async fn create_document_collab_ticket(
-        &self,
-        document: impl AsRef<str>,
-    ) -> Result<DocumentCollabTicketResponseBody, ApiOpError<CreateDocumentCollabTicketApiError>>
-    {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}:collabTicket",
-                __pct_encode_path_segment(document.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateDocumentCollabTicketApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateDocumentCollabTicketApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Create an information collection form or template
     ///
     /// `POST /api/v1/forms`
@@ -2796,6 +2627,173 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateGroupApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create an actionable project plan
+    ///
+    /// Creates an actionable Markdown plan blueprint visible to project members and project agents
+    /// (or isolated to a specific agent group when `groupId` is set), starting at revision 1.
+    ///
+    /// `POST /api/v1/plans`
+    pub async fn create_plan(
+        &self,
+        request: CreatePlanRequestBody,
+    ) -> Result<PlanResource, ApiOpError<CreatePlanApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/plans");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreatePlanApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreatePlanApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Issue a collaborative editing ticket for a plan
+    ///
+    /// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
+    /// `/api/v1/collab/ws/{room}?ticket=...` of this plan.
+    ///
+    /// `POST /api/v1/plans/{plan}:collabTicket`
+    pub async fn create_plan_collab_ticket(
+        &self,
+        plan: impl AsRef<str>,
+    ) -> Result<PlanCollabTicketResponseBody, ApiOpError<CreatePlanCollabTicketApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/plans/{}:collabTicket",
+                __pct_encode_path_segment(plan.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<CreatePlanCollabTicketApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreatePlanCollabTicketApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3068,9 +3066,7 @@ impl HttpClient {
     /// Create an event trigger
     ///
     /// Subscribes a conversation to EventBus messages (such as cloud resource events or
-    /// `leaflow.assistant.document.updated` for a specific document) with optional CEL filtering and cooldown.
-    /// Self-authored document updates by the same agent/conversation are automatically ignored to prevent
-    /// self-excitation loops.
+    /// `leaflow.assistant.task.updated`) with optional CEL filtering and cooldown.
     ///
     /// `POST /api/v1/triggers`
     pub async fn create_trigger(
@@ -3766,78 +3762,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete a shared project document
-    ///
-    /// `DELETE /api/v1/documents/{document}`
-    pub async fn delete_document(
-        &self,
-        document: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteDocumentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}",
-                __pct_encode_path_segment(document.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteDocumentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteDocumentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Remove a file from the library
     ///
     /// Hides the file from the library. Conversations that already use it keep it: the file stays
@@ -4129,6 +4053,75 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteMemoryApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a project plan
+    ///
+    /// `DELETE /api/v1/plans/{plan}`
+    pub async fn delete_plan(
+        &self,
+        plan: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeletePlanApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeletePlanApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeletePlanApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -5575,172 +5568,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Get a shared project document
-    ///
-    /// `GET /api/v1/documents/{document}`
-    pub async fn get_document(
-        &self,
-        document: impl AsRef<str>,
-    ) -> Result<DocumentResource, ApiOpError<GetDocumentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}",
-                __pct_encode_path_segment(document.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetDocumentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetDocumentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a document revision snapshot
-    ///
-    /// `GET /api/v1/documents/{document}/revisions/{revision}`
-    pub async fn get_document_revision(
-        &self,
-        document: impl AsRef<str>,
-        revision: impl AsRef<str>,
-    ) -> Result<DocumentRevisionResource, ApiOpError<GetDocumentRevisionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}/revisions/{}",
-                __pct_encode_path_segment(document.as_ref()),
-                __pct_encode_path_segment(revision.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetDocumentRevisionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetDocumentRevisionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Get a file
     ///
     /// Metadata for one file. The bytes are at /api/v1/files/{file}:download.
@@ -5972,6 +5799,169 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetGroupApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get a project plan
+    ///
+    /// `GET /api/v1/plans/{plan}`
+    pub async fn get_plan(
+        &self,
+        plan: impl AsRef<str>,
+    ) -> Result<PlanResource, ApiOpError<GetPlanApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPlanApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPlanApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get a plan revision snapshot
+    ///
+    /// `GET /api/v1/plans/{plan}/revisions/{revision}`
+    pub async fn get_plan_revision(
+        &self,
+        plan: impl AsRef<str>,
+        revision: impl AsRef<str>,
+    ) -> Result<PlanRevisionResource, ApiOpError<GetPlanRevisionApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/plans/{}/revisions/{}",
+                __pct_encode_path_segment(plan.as_ref()),
+                __pct_encode_path_segment(revision.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPlanRevisionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPlanRevisionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -7389,19 +7379,19 @@ impl HttpClient {
             }))
         }
     }
-    /// List annotations on a document
+    /// List annotations on a plan
     ///
     /// `GET /api/v1/annotations`
     pub async fn list_annotations(
         &self,
-        document_id: impl AsRef<str>,
+        plan_id: impl AsRef<str>,
         status: Option<AnnotationStatus>,
     ) -> Result<AnnotationListResponseBody, ApiOpError<ListAnnotationsApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/annotations");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("documentId".to_string(), document_id.as_ref().to_string()));
+            query_params.push(("planId".to_string(), plan_id.as_ref().to_string()));
             if let Some(v) = status {
                 query_params.push(("status".to_string(), v.to_string()));
             }
@@ -7767,104 +7757,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List document revision snapshots
-    ///
-    /// Timestamped editing snapshots of this document, newest first.
-    ///
-    /// `GET /api/v1/documents/{document}/revisions`
-    pub async fn list_document_revisions(
-        &self,
-        document: impl AsRef<str>,
-        cursor: Option<impl AsRef<str>>,
-        limit: Option<i64>,
-    ) -> Result<DocumentRevisionListResponseBody, ApiOpError<ListDocumentRevisionsApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}/revisions",
-                __pct_encode_path_segment(document.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cursor {
-                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListDocumentRevisionsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListDocumentRevisionsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List project information collection forms
     ///
     /// `GET /api/v1/forms`
@@ -7965,7 +7857,7 @@ impl HttpClient {
     ///
     /// Lists agent groups in this project, ordered by name. Each group is an independent entity backed
     /// 1:1 by its dedicated group-lead `Agent` (`agentId`, `threadId`, `serviceAccountId`, `mailbox`, `webhook`),
-    /// shares `@slug` mention space with project agents, holds group-scoped memories and isolated documents,
+    /// shares `@slug` mention space with project agents, holds group-scoped memories and isolated plans,
     /// and coordinates its member specialist agents.
     ///
     /// `GET /api/v1/groups`
@@ -8129,6 +8021,104 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListMemoriesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List plan revision snapshots
+    ///
+    /// Timestamped editing snapshots of this plan, newest first.
+    ///
+    /// `GET /api/v1/plans/{plan}/revisions`
+    pub async fn list_plan_revisions(
+        &self,
+        plan: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+    ) -> Result<PlanRevisionListResponseBody, ApiOpError<ListPlanRevisionsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/plans/{}/revisions",
+                __pct_encode_path_segment(plan.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListPlanRevisionsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListPlanRevisionsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10061,23 +10051,23 @@ impl HttpClient {
             }))
         }
     }
-    /// Restore a document to a historical snapshot
+    /// Restore a plan to a historical snapshot
     ///
-    /// Saves a snapshot of the current live state if needed, then restores the document's title and
+    /// Saves a snapshot of the current live state if needed, then restores the plan's title and
     /// content to the selected historical snapshot and broadcasts the update to any active Yjs session.
     ///
-    /// `POST /api/v1/documents/{document}/revisions/{revision}:restore`
-    pub async fn restore_document_revision(
+    /// `POST /api/v1/plans/{plan}/revisions/{revision}:restore`
+    pub async fn restore_plan_revision(
         &self,
-        document: impl AsRef<str>,
+        plan: impl AsRef<str>,
         revision: impl AsRef<str>,
-    ) -> Result<DocumentResource, ApiOpError<RestoreDocumentRevisionApiError>> {
+    ) -> Result<PlanResource, ApiOpError<RestorePlanRevisionApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/documents/{}/revisions/{}:restore",
-                __pct_encode_path_segment(document.as_ref()),
+                "/api/v1/plans/{}/revisions/{}:restore",
+                __pct_encode_path_segment(plan.as_ref()),
                 __pct_encode_path_segment(revision.as_ref())
             )
         );
@@ -10125,12 +10115,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<RestoreDocumentRevisionApiError>;
+            let typed: Option<RestorePlanRevisionApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(RestoreDocumentRevisionApiError::Default(v));
+                        typed = Some(RestorePlanRevisionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -11189,89 +11179,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Search shared project documents
-    ///
-    /// Persistent shared documents and structured data assets in this project, pinned and recently updated first.
-    ///
-    /// `QUERY /api/v1/documents`
-    pub async fn search_documents(
-        &self,
-        request: SearchDocumentsRequestBody,
-    ) -> Result<DocumentListResponseBody, ApiOpError<SearchDocumentsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/documents");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<SearchDocumentsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SearchDocumentsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Search files
     ///
     /// The caller's library in this project, most recently uploaded first: the files they attached to
@@ -11345,6 +11252,89 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchFilesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Search project plans
+    ///
+    /// Actionable Markdown plans in this project, pinned and recently updated first.
+    ///
+    /// `QUERY /api/v1/plans`
+    pub async fn search_plans(
+        &self,
+        request: SearchPlansRequestBody,
+    ) -> Result<PlanListResponseBody, ApiOpError<SearchPlansApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/plans");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchPlansApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchPlansApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -12758,96 +12748,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Update a shared project document
-    ///
-    /// Updates the document's metadata or content and increments `revision` when changed. When
-    /// `expectedRevision` is given and does not match the current revision, fails with 409 and code
-    /// DOCUMENT_REVISION_CONFLICT.
-    ///
-    /// `PATCH /api/v1/documents/{document}`
-    pub async fn update_document(
-        &self,
-        document: impl AsRef<str>,
-        request: UpdateDocumentRequestBody,
-    ) -> Result<DocumentResource, ApiOpError<UpdateDocumentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/documents/{}",
-                __pct_encode_path_segment(document.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateDocumentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateDocumentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Rename a file
     ///
     /// Changes the name shown in the library and given to the assistant. The bytes and the file id do
@@ -13088,6 +12988,93 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateGroupApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a project plan
+    ///
+    /// Updates the plan's metadata or Markdown content and increments `revision` when changed. When
+    /// `expectedRevision` is given and does not match the current revision, fails with 409 and code
+    /// PLAN_REVISION_CONFLICT.
+    ///
+    /// `PATCH /api/v1/plans/{plan}`
+    pub async fn update_plan(
+        &self,
+        plan: impl AsRef<str>,
+        request: UpdatePlanRequestBody,
+    ) -> Result<PlanResource, ApiOpError<UpdatePlanApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdatePlanApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdatePlanApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

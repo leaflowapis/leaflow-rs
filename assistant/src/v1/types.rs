@@ -630,14 +630,6 @@ pub struct UpdateTaskRequestBody {
     ///Constraint: maxLength=32768
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(
-        rename = "documentId",
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub document_id: Option<Option<String>>,
     #[serde(
         rename = "dueAt",
         skip_serializing_if = "Option::is_none",
@@ -656,6 +648,14 @@ pub struct UpdateTaskRequestBody {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub parent_id: Option<Option<String>>,
+    ///Constraint: maxLength=128
+    #[serde(
+        rename = "planId",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub plan_id: Option<Option<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<TaskPriority>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1831,7 +1831,7 @@ pub struct ThreadItemResource {
     ///The position in the transcript. Never renumbered. Null for a message waiting in the queue.
     pub ordinal: Option<i64>,
     /**Structured relational provenance for cross-delivered items (such as messages sent by a parent
-    conversation, subagent, project agent, personal companion AI, task, or future plan/document
+    conversation, subagent, project agent, personal companion AI, or task
     notification). Omitted or null for ordinary in-conversation items.*/
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -1904,10 +1904,10 @@ pub struct ToolCallResource {
     pub decided_at: Option<chrono::DateTime<chrono::Utc>>,
     ///A one-line description of what the call did.
     pub detail: Option<String>,
-    ///Shared project document or actionable plan created or updated by this tool call (`doc__create` / `doc__edit` / `doc__exit_plan_mode`), if any.
-    pub document: Option<DocumentResource>,
     ///The tool's group, for example `instance`, `leaflow`, `agent` or `client`. Empty for tools without one.
     pub namespace: String,
+    ///Actionable project plan created or updated by this tool call (`plan__create` / `plan__edit` / `plan__exit`), if any.
+    pub plan: Option<PlanResource>,
     pub presentation: Option<PresentationResource>,
     ///The questions of an `ask` call. Null for other calls.
     pub questions: Option<Vec<QuestionResource>>,
@@ -2271,9 +2271,6 @@ pub struct SearchTriggersRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
     ///Constraint: maxLength=128
-    #[serde(rename = "documentId", skip_serializing_if = "Option::is_none")]
-    pub document_id: Option<String>,
-    ///Constraint: maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event: Option<String>,
     ///Constraint: minimum=1, maximum=200
@@ -2507,9 +2504,6 @@ pub struct SearchTasksRequestBody {
     ///Constraint: maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(rename = "documentId", skip_serializing_if = "Option::is_none")]
-    pub document_id: Option<String>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<String>>,
@@ -2522,6 +2516,9 @@ pub struct SearchTasksRequestBody {
     ///Constraint: maxLength=64
     #[serde(rename = "parentId", skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
+    ///Constraint: maxLength=128
+    #[serde(rename = "planId", skip_serializing_if = "Option::is_none")]
+    pub plan_id: Option<String>,
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub q: Option<String>,
@@ -2710,35 +2707,6 @@ impl AsRef<str> for SearchFilesRequestBodyIncludeItem {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct SearchDocumentsRequestBody {
-    ///Constraint: maxLength=1024
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub format: Option<DocumentFormat>,
-    ///Filter by group id (`"none"` returns only project-wide documents with null `groupId`).
-    ///Constraint: maxLength=64
-    #[serde(rename = "groupId", skip_serializing_if = "Option::is_none")]
-    pub group_id: Option<String>,
-    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ids: Option<Vec<String>>,
-    ///Constraint: minimum=1, maximum=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
-    #[serde(rename = "pinnedOnly", skip_serializing_if = "Option::is_none")]
-    pub pinned_only: Option<bool>,
-    ///Constraint: maxLength=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub q: Option<String>,
-    ///Constraint: maxLength=64
-    #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
-    pub source_thread_id: Option<String>,
-    ///Constraint: maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tag: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ScheduleRunListResponseBody {
@@ -3252,9 +3220,116 @@ pub struct CredentialFieldResource {
     pub secret: bool,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanRevisionListResponseBody {
+    #[serde(rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+    pub revisions: Vec<PlanRevisionSummaryResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanRevisionSummaryResource {
+    ///IAM user id (personal account or agent/group service account) of this revision's author.
+    #[serde(rename = "authorId")]
+    pub author_id: Option<String>,
+    #[serde(rename = "createdAt")]
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub id: String,
+    #[serde(rename = "planId")]
+    pub plan_id: String,
+    pub summary: String,
+    pub title: String,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanResource {
+    #[serde(rename = "annotationCounts", skip_serializing_if = "Option::is_none")]
+    pub annotation_counts: Option<AnnotationCountsResource>,
+    pub content: String,
+    #[serde(rename = "contentHash")]
+    pub content_hash: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///IAM user id (personal account or agent/group service account) that created the plan.
+    #[serde(rename = "createdBy")]
+    pub created_by: Option<String>,
+    #[serde(rename = "createdFromItemId")]
+    pub created_from_item_id: Option<String>,
+    ///Optional group id isolating this plan to that group's agents; null for project-wide plans.
+    #[serde(rename = "groupId")]
+    pub group_id: Option<String>,
+    pub id: String,
+    pub pinned: bool,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    pub slug: Option<String>,
+    #[serde(rename = "sourceThreadId")]
+    pub source_thread_id: Option<String>,
+    pub summary: String,
+    pub tags: Vec<String>,
+    #[serde(rename = "taskCounts")]
+    pub task_counts: PlanTaskCountsResource,
+    pub title: String,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    ///IAM user id that last updated the plan.
+    #[serde(rename = "updatedBy")]
+    pub updated_by: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanListResponseBody {
+    #[serde(rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+    pub plans: Vec<PlanSummaryResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanSummaryResource {
+    #[serde(rename = "annotationCounts", skip_serializing_if = "Option::is_none")]
+    pub annotation_counts: Option<AnnotationCountsResource>,
+    ///Optional first inline image URL extracted from the plan body for card cover thumbnails.
+    #[serde(rename = "coverUrl")]
+    pub cover_url: Option<String>,
+    #[serde(rename = "createdAt")]
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///IAM user id (personal account or agent/group service account) that created the plan.
+    #[serde(rename = "createdBy")]
+    pub created_by: Option<String>,
+    #[serde(rename = "createdFromItemId")]
+    pub created_from_item_id: Option<String>,
+    ///Optional group id isolating this plan to that group's agents; null for project-wide plans.
+    #[serde(rename = "groupId")]
+    pub group_id: Option<String>,
+    pub id: String,
+    pub pinned: bool,
+    ///Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card previews without returning the full plan body.
+    pub preview: String,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    pub slug: Option<String>,
+    #[serde(rename = "sourceThreadId")]
+    pub source_thread_id: Option<String>,
+    pub summary: String,
+    pub tags: Vec<String>,
+    #[serde(rename = "taskCounts")]
+    pub task_counts: PlanTaskCountsResource,
+    pub title: String,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    ///IAM user id that last updated the plan.
+    #[serde(rename = "updatedBy")]
+    pub updated_by: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanTaskCountsResource {
+    ///Constraint: minimum=0
+    pub completed: i64,
+    ///Constraint: minimum=0
+    #[serde(rename = "inProgress")]
+    pub in_progress: i64,
+    ///Constraint: minimum=0
+    pub total: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PartResource {
-    ///For `document` parts. A shared project document or actionable plan referenced inline.
-    pub document: Option<DocumentRefResource>,
     ///For `file` parts. A file the person attached.
     pub file: Option<FileResource>,
     /**Addresses this part in the realtime stream: text arrives as `append` frames pointing at
@@ -3262,9 +3337,20 @@ pub struct PartResource {
     pub id: String,
     ///For `mention` parts. A project agent referenced inline.
     pub mention: Option<MentionResource>,
+    ///For `plan` parts. An actionable project plan referenced inline.
+    pub plan: Option<PlanRefResource>,
     ///For `text` parts. Grows as the answer is written.
     pub text: Option<String>,
     pub r#type: PartResourceType,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanRefResource {
+    #[serde(rename = "planId")]
+    pub plan_id: String,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    pub slug: Option<String>,
+    pub title: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum PartResourceType {
@@ -3275,8 +3361,8 @@ pub enum PartResourceType {
     File,
     #[serde(rename = "mention")]
     Mention,
-    #[serde(rename = "document")]
-    Document,
+    #[serde(rename = "plan")]
+    Plan,
 }
 impl PartResourceType {
     pub fn as_str(&self) -> &'static str {
@@ -3284,7 +3370,7 @@ impl PartResourceType {
             Self::Text => "text",
             Self::File => "file",
             Self::Mention => "mention",
-            Self::Document => "document",
+            Self::Plan => "plan",
         }
     }
 }
@@ -3436,7 +3522,7 @@ pub struct LengthAwarePageBindingResource {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ItemSourceResource {
-    ///The conversation, agent, group, task, channel or document the message came from.
+    ///The conversation, agent, group, task, channel or plan the message came from.
     pub id: String,
     ///For `agent` sources or agent-owned subagents, the sending agent's slug.
     #[serde(
@@ -3447,12 +3533,12 @@ pub struct ItemSourceResource {
     pub slug: Option<Option<String>>,
     /**`subagent` for a subagent or its parent conversation, `thread` for another conversation,
     `agent` for a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app,
-    or `document` for a shared document / actionable plan notification.*/
+    or `plan` for a plan notification.*/
     pub r#type: ItemSourceResourceType,
 }
 /**`subagent` for a subagent or its parent conversation, `thread` for another conversation,
 `agent` for a project agent, `group` for a group broadcast, `task` for a task, `channel` for a chat app,
-or `document` for a shared document / actionable plan notification.*/
+or `plan` for a plan notification.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ItemSourceResourceType {
     #[default]
@@ -3472,8 +3558,8 @@ pub enum ItemSourceResourceType {
     Channel,
     #[serde(rename = "mail")]
     Mail,
-    #[serde(rename = "document")]
-    Document,
+    #[serde(rename = "plan")]
+    Plan,
     #[serde(rename = "group")]
     Group,
     #[serde(rename = "webhook")]
@@ -3494,7 +3580,7 @@ impl ItemSourceResourceType {
             Self::Trigger => "trigger",
             Self::Channel => "channel",
             Self::Mail => "mail",
-            Self::Document => "document",
+            Self::Plan => "plan",
             Self::Group => "group",
             Self::Webhook => "webhook",
             Self::Workflow => "workflow",
@@ -3527,10 +3613,6 @@ pub struct ItemOriginResource {
     pub agent_slug: Option<String>,
     #[serde(rename = "dispatchedAt")]
     pub dispatched_at: Option<chrono::DateTime<chrono::Utc>>,
-    #[serde(rename = "documentId")]
-    pub document_id: Option<String>,
-    #[serde(rename = "documentRevision")]
-    pub document_revision: Option<i64>,
     #[serde(rename = "itemId")]
     pub item_id: Option<String>,
     ///Constraint: minimum=0
@@ -3538,6 +3620,10 @@ pub struct ItemOriginResource {
     pub item_ordinal: Option<i64>,
     #[serde(rename = "itemType")]
     pub item_type: Option<String>,
+    #[serde(rename = "planId")]
+    pub plan_id: Option<String>,
+    #[serde(rename = "planRevision")]
+    pub plan_revision: Option<i64>,
     #[serde(rename = "scheduleId")]
     pub schedule_id: Option<String>,
     #[serde(rename = "subagentName")]
@@ -3581,8 +3667,8 @@ pub enum ItemOriginResourceType {
     Channel,
     #[serde(rename = "mail")]
     Mail,
-    #[serde(rename = "document")]
-    Document,
+    #[serde(rename = "plan")]
+    Plan,
     #[serde(rename = "group")]
     Group,
     #[serde(rename = "webhook")]
@@ -3603,7 +3689,7 @@ impl ItemOriginResourceType {
             Self::Trigger => "trigger",
             Self::Channel => "channel",
             Self::Mail => "mail",
-            Self::Document => "document",
+            Self::Plan => "plan",
             Self::Group => "group",
             Self::Webhook => "webhook",
             Self::Workflow => "workflow",
@@ -3628,7 +3714,7 @@ pub struct GroupListResponseBody {
 /**A project group (`@slug`) backed 1:1 by its dedicated group-lead `Agent` (`agentId` and hydrated `agent`),
 which owns its own IAM `serviceAccountId`, single permanent main conversation (`agent.threadId`), dedicated
 `@agents.onleaflow.cloud` mailbox, and rotatable inbound webhook, while organizing specialist member agents,
-shared group memories, and group-isolated documents.*/
+shared group memories, and group-isolated plans.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct GroupResource {
     pub agent: AgentResource,
@@ -3815,8 +3901,8 @@ pub struct FileResource {
     pub byte_size: i64,
     #[serde(rename = "createdAt")]
     pub created_at: chrono::DateTime<chrono::Utc>,
-    /**When this upload is cleared if no message ever references it. Null once a message, shared
-    document/plan, or tool call uses it; such a file is kept until `expiresAt`.*/
+    /**When this upload is cleared if no message ever references it. Null once a message, actionable
+    plan, or tool call uses it; such a file is kept until `expiresAt`.*/
     #[serde(rename = "draftExpiresAt")]
     pub draft_expires_at: Option<chrono::DateTime<chrono::Utc>>,
     ///When the physical bytes in object storage expire and are automatically purged. Null when retained indefinitely.
@@ -4030,144 +4116,6 @@ pub struct FieldViolation {
     ///Why the field was rejected, such as `REQUIRED` or `OUT_OF_RANGE`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentRevisionResource {
-    ///IAM user id (personal account or agent/group service account) of this revision's author.
-    #[serde(rename = "authorId")]
-    pub author_id: Option<String>,
-    pub content: String,
-    #[serde(rename = "createdAt")]
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    #[serde(rename = "documentId")]
-    pub document_id: String,
-    pub format: DocumentFormat,
-    pub id: String,
-    pub summary: String,
-    pub title: String,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentRevisionListResponseBody {
-    #[serde(rename = "nextCursor")]
-    pub next_cursor: Option<String>,
-    pub revisions: Vec<DocumentRevisionSummaryResource>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentRevisionSummaryResource {
-    ///IAM user id (personal account or agent/group service account) of this revision's author.
-    #[serde(rename = "authorId")]
-    pub author_id: Option<String>,
-    #[serde(rename = "createdAt")]
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    #[serde(rename = "documentId")]
-    pub document_id: String,
-    pub id: String,
-    pub summary: String,
-    pub title: String,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentResource {
-    #[serde(rename = "annotationCounts", skip_serializing_if = "Option::is_none")]
-    pub annotation_counts: Option<AnnotationCountsResource>,
-    pub content: String,
-    #[serde(rename = "contentHash")]
-    pub content_hash: String,
-    #[serde(rename = "createdAt")]
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///IAM user id (personal account or agent/group service account) that created the document.
-    #[serde(rename = "createdBy")]
-    pub created_by: Option<String>,
-    #[serde(rename = "createdFromItemId")]
-    pub created_from_item_id: Option<String>,
-    pub format: DocumentFormat,
-    ///Optional group id isolating this document to that group's agents; null for project-wide documents.
-    #[serde(rename = "groupId")]
-    pub group_id: Option<String>,
-    pub id: String,
-    pub pinned: bool,
-    ///Constraint: minimum=1
-    pub revision: i64,
-    pub slug: Option<String>,
-    #[serde(rename = "sourceThreadId")]
-    pub source_thread_id: Option<String>,
-    pub summary: String,
-    pub tags: Vec<String>,
-    #[serde(rename = "taskCounts")]
-    pub task_counts: DocumentTaskCountsResource,
-    pub title: String,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    ///IAM user id that last updated the document.
-    #[serde(rename = "updatedBy")]
-    pub updated_by: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentRefResource {
-    #[serde(rename = "documentId")]
-    pub document_id: String,
-    pub format: DocumentFormat,
-    ///Constraint: minimum=1
-    pub revision: i64,
-    pub slug: Option<String>,
-    pub title: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentListResponseBody {
-    pub documents: Vec<DocumentSummaryResource>,
-    #[serde(rename = "nextCursor")]
-    pub next_cursor: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentSummaryResource {
-    #[serde(rename = "annotationCounts", skip_serializing_if = "Option::is_none")]
-    pub annotation_counts: Option<AnnotationCountsResource>,
-    ///Optional first inline image URL extracted from the document body for card cover thumbnails.
-    #[serde(rename = "coverUrl")]
-    pub cover_url: Option<String>,
-    #[serde(rename = "createdAt")]
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///IAM user id (personal account or agent/group service account) that created the document.
-    #[serde(rename = "createdBy")]
-    pub created_by: Option<String>,
-    #[serde(rename = "createdFromItemId")]
-    pub created_from_item_id: Option<String>,
-    pub format: DocumentFormat,
-    ///Optional group id isolating this document to that group's agents; null for project-wide documents.
-    #[serde(rename = "groupId")]
-    pub group_id: Option<String>,
-    pub id: String,
-    pub pinned: bool,
-    ///Bounded Markdown excerpt (up to ~900 runes, with any leading cover image stripped) for list card previews without returning the full document body.
-    pub preview: String,
-    ///Constraint: minimum=1
-    pub revision: i64,
-    pub slug: Option<String>,
-    #[serde(rename = "sourceThreadId")]
-    pub source_thread_id: Option<String>,
-    pub summary: String,
-    pub tags: Vec<String>,
-    #[serde(rename = "taskCounts")]
-    pub task_counts: DocumentTaskCountsResource,
-    pub title: String,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    ///IAM user id that last updated the document.
-    #[serde(rename = "updatedBy")]
-    pub updated_by: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentTaskCountsResource {
-    ///Constraint: minimum=0
-    pub completed: i64,
-    ///Constraint: minimum=0
-    #[serde(rename = "inProgress")]
-    pub in_progress: i64,
-    ///Constraint: minimum=0
-    pub total: i64,
 }
 ///The model and effort a new conversation gets when it names none.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -4882,10 +4830,6 @@ impl AsRef<str> for WorkflowAssigneeType {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateTriggerRequestBody {
     pub action: AutomationAction,
-    ///Optional shorthand that subscribes to `leaflow.assistant.document.updated` for this document.
-    ///Constraint: maxLength=128
-    #[serde(rename = "documentId", skip_serializing_if = "Option::is_none")]
-    pub document_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<TriggerFilter>,
     ///Constraint: minLength=1, maxLength=128
@@ -4905,7 +4849,6 @@ impl CreateTriggerRequestBody {
             action,
             name,
             thread_id,
-            document_id: None,
             filter: None,
             task_id: None,
         }
@@ -4931,12 +4874,6 @@ impl CreateTriggerRequestBodyBuilder {
         Self {
             value: CreateTriggerRequestBody::new(action, name, thread_id),
         }
-    }
-    #[doc = concat!("Set the optional `", "documentId", "` request field.")]
-    #[must_use]
-    pub fn document_id(mut self, document_id: String) -> Self {
-        self.value.document_id = Some(document_id);
-        self
     }
     #[doc = concat!("Set the optional `", "filter", "` request field.")]
     #[must_use]
@@ -5221,14 +5158,6 @@ pub struct MessagePart {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub data: Option<Option<MessagePartData>>,
-    ///For `document` parts. Identifies a shared project document or actionable plan by id or slug.
-    #[serde(
-        rename = "documentId",
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub document_id: Option<Option<String>>,
     ///The file must have been uploaded and not yet sent with another message.
     #[serde(
         rename = "fileId",
@@ -5237,6 +5166,14 @@ pub struct MessagePart {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub file_id: Option<Option<String>>,
+    ///For `plan` parts. Identifies an actionable project plan by id or slug.
+    #[serde(
+        rename = "planId",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub plan_id: Option<Option<String>>,
     ///For `mention` parts. Identifies the project agent by slug without `@`.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -6022,193 +5959,6 @@ impl AsRef<str> for FormColumnType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateDocumentRequestBody {
-    ///Constraint: maxLength=524288
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub content: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub format: Option<DocumentFormat>,
-    ///Optional group id or slug to isolate this document to a specific agent group. Omit or pass null for project-wide access.
-    ///Constraint: maxLength=64
-    #[serde(
-        rename = "groupId",
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub group_id: Option<Option<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pinned: Option<bool>,
-    ///Constraint: maxLength=128
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub slug: Option<Option<String>>,
-    ///Constraint: maxLength=64
-    #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
-    pub source_thread_id: Option<String>,
-    ///Constraint: maxLength=500
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub summary: Option<String>,
-    ///Constraint: maxItems=16
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<String>>,
-    ///Constraint: minLength=1, maxLength=200
-    pub title: String,
-}
-impl CreateDocumentRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(title: String) -> Self {
-        Self {
-            title,
-            content: None,
-            format: None,
-            group_id: None,
-            pinned: None,
-            slug: None,
-            source_thread_id: None,
-            summary: None,
-            tags: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(title: String) -> CreateDocumentRequestBodyBuilder {
-        CreateDocumentRequestBodyBuilder::new(title)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateDocumentRequestBodyBuilder {
-    value: CreateDocumentRequestBody,
-}
-impl CreateDocumentRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(title: String) -> Self {
-        Self {
-            value: CreateDocumentRequestBody::new(title),
-        }
-    }
-    #[doc = concat!("Set the optional `", "content", "` request field.")]
-    #[must_use]
-    pub fn content(mut self, content: String) -> Self {
-        self.value.content = Some(content);
-        self
-    }
-    #[doc = concat!("Set the optional `", "format", "` request field.")]
-    #[must_use]
-    pub fn format(mut self, format: DocumentFormat) -> Self {
-        self.value.format = Some(format);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "groupId", "` request field to a value."
-    )]
-    #[must_use]
-    pub fn group_id(mut self, group_id: String) -> Self {
-        self.value.group_id = Some(Some(group_id));
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "groupId", "` request field to JSON null."
-    )]
-    #[must_use]
-    pub fn group_id_null(mut self) -> Self {
-        self.value.group_id = Some(None);
-        self
-    }
-    #[doc = concat!("Omit the optional nullable `", "groupId", "` request field.")]
-    #[must_use]
-    pub fn group_id_absent(mut self) -> Self {
-        self.value.group_id = None;
-        self
-    }
-    #[doc = concat!("Set the optional `", "pinned", "` request field.")]
-    #[must_use]
-    pub fn pinned(mut self, pinned: bool) -> Self {
-        self.value.pinned = Some(pinned);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "slug", "` request field to a value."
-    )]
-    #[must_use]
-    pub fn slug(mut self, slug: String) -> Self {
-        self.value.slug = Some(Some(slug));
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "slug", "` request field to JSON null."
-    )]
-    #[must_use]
-    pub fn slug_null(mut self) -> Self {
-        self.value.slug = Some(None);
-        self
-    }
-    #[doc = concat!("Omit the optional nullable `", "slug", "` request field.")]
-    #[must_use]
-    pub fn slug_absent(mut self) -> Self {
-        self.value.slug = None;
-        self
-    }
-    #[doc = concat!("Set the optional `", "sourceThreadId", "` request field.")]
-    #[must_use]
-    pub fn source_thread_id(mut self, source_thread_id: String) -> Self {
-        self.value.source_thread_id = Some(source_thread_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "summary", "` request field.")]
-    #[must_use]
-    pub fn summary(mut self, summary: String) -> Self {
-        self.value.summary = Some(summary);
-        self
-    }
-    #[doc = concat!("Set the optional `", "tags", "` request field.")]
-    #[must_use]
-    pub fn tags(mut self, tags: Vec<String>) -> Self {
-        self.value.tags = Some(tags);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateDocumentRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum DocumentFormat {
-    #[default]
-    #[serde(rename = "markdown")]
-    Markdown,
-    #[serde(rename = "json")]
-    Json,
-    #[serde(rename = "csv")]
-    Csv,
-    #[serde(rename = "text")]
-    Text,
-}
-impl DocumentFormat {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Markdown => "markdown",
-            Self::Json => "json",
-            Self::Csv => "csv",
-            Self::Text => "text",
-        }
-    }
-}
-impl ::std::fmt::Display for DocumentFormat {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for DocumentFormat {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateChannelRequestBody {
     #[serde(
         rename = "allowFrom",
@@ -6418,8 +6168,8 @@ pub struct CreateAnnotationRequestBody {
     ///Constraint: minLength=1, maxLength=10000
     pub body: String,
     ///Constraint: minLength=1, maxLength=128
-    #[serde(rename = "documentId")]
-    pub document_id: String,
+    #[serde(rename = "planId")]
+    pub plan_id: String,
     ///Constraint: maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
@@ -6434,10 +6184,10 @@ pub struct CreateAnnotationRequestBody {
 }
 impl CreateAnnotationRequestBody {
     /// Construct this request with every required wire field.
-    pub fn new(body: String, document_id: String) -> Self {
+    pub fn new(body: String, plan_id: String) -> Self {
         Self {
             body,
-            document_id,
+            plan_id,
             anchor_heading: None,
             prefix: None,
             quote: None,
@@ -6446,8 +6196,8 @@ impl CreateAnnotationRequestBody {
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(body: String, document_id: String) -> CreateAnnotationRequestBodyBuilder {
-        CreateAnnotationRequestBodyBuilder::new(body, document_id)
+    pub fn builder(body: String, plan_id: String) -> CreateAnnotationRequestBodyBuilder {
+        CreateAnnotationRequestBodyBuilder::new(body, plan_id)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -6458,9 +6208,9 @@ pub struct CreateAnnotationRequestBodyBuilder {
 }
 impl CreateAnnotationRequestBodyBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(body: String, document_id: String) -> Self {
+    pub fn new(body: String, plan_id: String) -> Self {
         Self {
-            value: CreateAnnotationRequestBody::new(body, document_id),
+            value: CreateAnnotationRequestBody::new(body, plan_id),
         }
     }
     #[doc = concat!("Set the optional `", "anchorHeading", "` request field.")]
@@ -7275,9 +7025,6 @@ pub struct TaskResource {
     #[serde(rename = "createdFromItemId")]
     pub created_from_item_id: Option<String>,
     pub description: String,
-    ///Optional linked deliverable, specification, or actionable plan document id.
-    #[serde(rename = "documentId")]
-    pub document_id: Option<String>,
     #[serde(rename = "dueAt")]
     pub due_at: Option<chrono::DateTime<chrono::Utc>>,
     pub id: String,
@@ -7285,6 +7032,9 @@ pub struct TaskResource {
     pub ordinal: i64,
     #[serde(rename = "parentId")]
     pub parent_id: Option<String>,
+    ///Optional linked actionable plan id.
+    #[serde(rename = "planId")]
+    pub plan_id: Option<String>,
     pub priority: TaskPriority,
     pub status: TaskStatus,
     ///Ordered read-only execution steps maintained by the assigned agent.
@@ -7358,8 +7108,8 @@ pub struct BatchCreateTasksRequestBody {
     #[serde(rename = "assigneeId", skip_serializing_if = "Option::is_none")]
     pub assignee_id: Option<String>,
     ///Constraint: maxLength=128
-    #[serde(rename = "documentId", skip_serializing_if = "Option::is_none")]
-    pub document_id: Option<String>,
+    #[serde(rename = "planId", skip_serializing_if = "Option::is_none")]
+    pub plan_id: Option<String>,
     ///Constraint: minItems=1, maxItems=50
     pub tasks: Vec<CreateTaskRequestBody>,
     ///Constraint: maxLength=64
@@ -7372,7 +7122,7 @@ impl BatchCreateTasksRequestBody {
         Self {
             tasks,
             assignee_id: None,
-            document_id: None,
+            plan_id: None,
             thread_id: None,
         }
     }
@@ -7400,10 +7150,10 @@ impl BatchCreateTasksRequestBodyBuilder {
         self.value.assignee_id = Some(assignee_id);
         self
     }
-    #[doc = concat!("Set the optional `", "documentId", "` request field.")]
+    #[doc = concat!("Set the optional `", "planId", "` request field.")]
     #[must_use]
-    pub fn document_id(mut self, document_id: String) -> Self {
-        self.value.document_id = Some(document_id);
+    pub fn plan_id(mut self, plan_id: String) -> Self {
+        self.value.plan_id = Some(plan_id);
         self
     }
     #[doc = concat!("Set the optional `", "threadId", "` request field.")]
@@ -7426,9 +7176,6 @@ pub struct CreateTaskRequestBody {
     ///Constraint: maxLength=32768
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(rename = "documentId", skip_serializing_if = "Option::is_none")]
-    pub document_id: Option<String>,
     #[serde(rename = "dueAt", skip_serializing_if = "Option::is_none")]
     pub due_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Constraint: minimum=0
@@ -7437,6 +7184,9 @@ pub struct CreateTaskRequestBody {
     ///Constraint: maxLength=64
     #[serde(rename = "parentId", skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
+    ///Constraint: maxLength=128
+    #[serde(rename = "planId", skip_serializing_if = "Option::is_none")]
+    pub plan_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<TaskPriority>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -7454,10 +7204,10 @@ impl CreateTaskRequestBody {
             title,
             assignee_id: None,
             description: None,
-            document_id: None,
             due_at: None,
             ordinal: None,
             parent_id: None,
+            plan_id: None,
             priority: None,
             status: None,
             thread_id: None,
@@ -7493,12 +7243,6 @@ impl CreateTaskRequestBodyBuilder {
         self.value.description = Some(description);
         self
     }
-    #[doc = concat!("Set the optional `", "documentId", "` request field.")]
-    #[must_use]
-    pub fn document_id(mut self, document_id: String) -> Self {
-        self.value.document_id = Some(document_id);
-        self
-    }
     #[doc = concat!("Set the optional `", "dueAt", "` request field.")]
     #[must_use]
     pub fn due_at(mut self, due_at: chrono::DateTime<chrono::Utc>) -> Self {
@@ -7515,6 +7259,12 @@ impl CreateTaskRequestBodyBuilder {
     #[must_use]
     pub fn parent_id(mut self, parent_id: String) -> Self {
         self.value.parent_id = Some(parent_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "planId", "` request field.")]
+    #[must_use]
+    pub fn plan_id(mut self, plan_id: String) -> Self {
+        self.value.plan_id = Some(plan_id);
         self
     }
     #[doc = concat!("Set the optional `", "priority", "` request field.")]
@@ -7700,12 +7450,12 @@ pub struct AnnotationResource {
     pub body: String,
     #[serde(rename = "createdAt")]
     pub created_at: chrono::DateTime<chrono::Utc>,
-    #[serde(rename = "documentId")]
-    pub document_id: String,
-    ///Constraint: minimum=1
-    #[serde(rename = "documentRevision")]
-    pub document_revision: i64,
     pub id: String,
+    #[serde(rename = "planId")]
+    pub plan_id: String,
+    ///Constraint: minimum=1
+    #[serde(rename = "planRevision")]
+    pub plan_revision: i64,
     pub prefix: String,
     pub quote: String,
     pub replies: Vec<AnnotationReplyResource>,
@@ -8268,6 +8018,152 @@ pub struct CompleteUploadRequestBody {
     pub policy_id: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreatePlanRequestBody {
+    ///Constraint: maxLength=524288
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+    ///Optional group id or slug to isolate this plan to a specific agent group. Omit or pass null for project-wide access.
+    ///Constraint: maxLength=64
+    #[serde(
+        rename = "groupId",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub group_id: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
+    ///Constraint: maxLength=128
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub slug: Option<Option<String>>,
+    ///Constraint: maxLength=64
+    #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
+    pub source_thread_id: Option<String>,
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    ///Constraint: maxItems=16
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Constraint: minLength=1, maxLength=200
+    pub title: String,
+}
+impl CreatePlanRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(title: String) -> Self {
+        Self {
+            title,
+            content: None,
+            group_id: None,
+            pinned: None,
+            slug: None,
+            source_thread_id: None,
+            summary: None,
+            tags: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(title: String) -> CreatePlanRequestBodyBuilder {
+        CreatePlanRequestBodyBuilder::new(title)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreatePlanRequestBodyBuilder {
+    value: CreatePlanRequestBody,
+}
+impl CreatePlanRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(title: String) -> Self {
+        Self {
+            value: CreatePlanRequestBody::new(title),
+        }
+    }
+    #[doc = concat!("Set the optional `", "content", "` request field.")]
+    #[must_use]
+    pub fn content(mut self, content: String) -> Self {
+        self.value.content = Some(content);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "groupId", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn group_id(mut self, group_id: String) -> Self {
+        self.value.group_id = Some(Some(group_id));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "groupId", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn group_id_null(mut self) -> Self {
+        self.value.group_id = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "groupId", "` request field.")]
+    #[must_use]
+    pub fn group_id_absent(mut self) -> Self {
+        self.value.group_id = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "pinned", "` request field.")]
+    #[must_use]
+    pub fn pinned(mut self, pinned: bool) -> Self {
+        self.value.pinned = Some(pinned);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "slug", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn slug(mut self, slug: String) -> Self {
+        self.value.slug = Some(Some(slug));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "slug", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn slug_null(mut self) -> Self {
+        self.value.slug = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "slug", "` request field.")]
+    #[must_use]
+    pub fn slug_absent(mut self) -> Self {
+        self.value.slug = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "sourceThreadId", "` request field.")]
+    #[must_use]
+    pub fn source_thread_id(mut self, source_thread_id: String) -> Self {
+        self.value.source_thread_id = Some(source_thread_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "summary", "` request field.")]
+    #[must_use]
+    pub fn summary(mut self, summary: String) -> Self {
+        self.value.summary = Some(summary);
+        self
+    }
+    #[doc = concat!("Set the optional `", "tags", "` request field.")]
+    #[must_use]
+    pub fn tags(mut self, tags: Vec<String>) -> Self {
+        self.value.tags = Some(tags);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreatePlanRequestBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateUploadRequestBody {
     #[serde(rename = "byteSize")]
     pub byte_size: i64,
@@ -8334,11 +8230,27 @@ impl DecideToolCallsRequestBodyBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DocumentCollabTicketResponseBody {
+pub struct PlanCollabTicketResponseBody {
     ///Constraint: minimum=1
     pub revision: i64,
     pub room: String,
     pub ticket: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanRevisionResource {
+    ///IAM user id (personal account or agent/group service account) of this revision's author.
+    #[serde(rename = "authorId")]
+    pub author_id: Option<String>,
+    pub content: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub id: String,
+    #[serde(rename = "planId")]
+    pub plan_id: String,
+    pub summary: String,
+    pub title: String,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RemindFormResponseBody {
@@ -8426,6 +8338,33 @@ pub struct RotateSecretRequestBody {
     ///Required for platforms that generate the secret themselves (secretSource=supplied). Must be absent for `generated` ones
     #[serde(rename = "webhookSecret", skip_serializing_if = "Option::is_none")]
     pub webhook_secret: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SearchPlansRequestBody {
+    ///Constraint: maxLength=1024
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    ///Filter by group id (`"none"` returns only project-wide plans with null `groupId`).
+    ///Constraint: maxLength=64
+    #[serde(rename = "groupId", skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
+    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ids: Option<Vec<String>>,
+    ///Constraint: minimum=1, maximum=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    #[serde(rename = "pinnedOnly", skip_serializing_if = "Option::is_none")]
+    pub pinned_only: Option<bool>,
+    ///Constraint: maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
+    ///Constraint: maxLength=64
+    #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
+    pub source_thread_id: Option<String>,
+    ///Constraint: maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SkillEnabledRequestBody {
@@ -8544,15 +8483,20 @@ pub struct TurnStartedResponseBody {
     #[serde(rename = "turnId")]
     pub turn_id: String,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UpdateFileRequestBody {
+    ///Constraint: minLength=1, maxLength=255
+    pub filename: String,
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateDocumentRequestBody {
+pub struct UpdatePlanRequestBody {
     ///Constraint: maxLength=524288
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
     ///Constraint: minimum=1
     #[serde(rename = "expectedRevision", skip_serializing_if = "Option::is_none")]
     pub expected_revision: Option<i64>,
-    ///Move this document into a group (id or slug), or pass null to share across the whole project.
+    ///Move this plan into a group (id or slug), or pass null to share across the whole project.
     ///Constraint: maxLength=64
     #[serde(
         rename = "groupId",
@@ -8579,11 +8523,6 @@ pub struct UpdateDocumentRequestBody {
     ///Constraint: minLength=1, maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UpdateFileRequestBody {
-    ///Constraint: minLength=1, maxLength=255
-    pub filename: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateUploadRequestBody {
