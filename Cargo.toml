@@ -12,6 +12,7 @@ members = [
     "fleet",
     "iam",
     "mail",
+    "mail/webmail",
     "membership",
     "monitoring",
     "notification",
@@ -23,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.128.0"
+version = "1.130.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
