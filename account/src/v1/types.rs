@@ -26,38 +26,6 @@ pub struct SettingsResource {
     pub max_projects_per_user: i64,
     ///VERIFIED_ONLY requires identity verification to have completed; a submission under review does not qualify
     pub project_creation_mode: SettingsResourceProjectCreationMode,
-    ///INVITE_ONLY accepts only an email address holding a project invitation
-    pub registration_mode: SettingsResourceRegistrationMode,
-}
-///INVITE_ONLY accepts only an email address holding a project invitation
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SettingsResourceRegistrationMode {
-    #[default]
-    #[serde(rename = "OPEN")]
-    Open,
-    #[serde(rename = "INVITE_ONLY")]
-    InviteOnly,
-    #[serde(rename = "CLOSED")]
-    Closed,
-}
-impl SettingsResourceRegistrationMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Open => "OPEN",
-            Self::InviteOnly => "INVITE_ONLY",
-            Self::Closed => "CLOSED",
-        }
-    }
-}
-impl ::std::fmt::Display for SettingsResourceRegistrationMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SettingsResourceRegistrationMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 ///VERIFIED_ONLY requires identity verification to have completed; a submission under review does not qualify
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -120,15 +88,6 @@ pub struct ScopedTokenResponseBody {
     pub token: String,
     ///Always `Bearer`
     pub token_type: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RegisterRequestBody {
-    ///Must cover every agreement currently in force, at the versions returned by GET /account/v1/agreements
-    pub consents: Option<Vec<ConsentBody>>,
-    ///ISO 3166-1 alpha-2 (CN, HK, US). Must denote a country or territory that exists; codes such as EU and ZZ hold a place in the standard without denoting one and are refused
-    ///Constraint: minLength=2, maxLength=2
-    pub country: String,
-    pub locale: Locale,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectSlugAvailabilityResource {
@@ -487,74 +446,6 @@ pub struct FieldViolation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ConsentListResponseBody {
-    pub items: Option<Vec<ConsentResource>>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ConsentResource {
-    pub consented_at: chrono::DateTime<chrono::Utc>,
-    ///OFFLINE is a consent given off the platform and recorded by an operator
-    pub method: ConsentResourceMethod,
-    pub r#type: ConsentResourceType,
-    pub version: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ConsentResourceType {
-    #[default]
-    #[serde(rename = "TERMS")]
-    Terms,
-    #[serde(rename = "PRIVACY")]
-    Privacy,
-    #[serde(rename = "DPA")]
-    Dpa,
-}
-impl ConsentResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Terms => "TERMS",
-            Self::Privacy => "PRIVACY",
-            Self::Dpa => "DPA",
-        }
-    }
-}
-impl ::std::fmt::Display for ConsentResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ConsentResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///OFFLINE is a consent given off the platform and recorded by an operator
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ConsentResourceMethod {
-    #[default]
-    #[serde(rename = "CLICKWRAP")]
-    Clickwrap,
-    #[serde(rename = "OFFLINE")]
-    Offline,
-}
-impl ConsentResourceMethod {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Clickwrap => "CLICKWRAP",
-            Self::Offline => "OFFLINE",
-        }
-    }
-}
-impl ::std::fmt::Display for ConsentResourceMethod {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ConsentResourceMethod {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///An application that the account has authorized to act in one of its projects
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AuthorizedApplicationResource {
@@ -631,12 +522,8 @@ impl AsRef<str> for ApplicationResourceStatus {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AgreementListResponseBody {
-    pub items: Option<Vec<AgreementResource>>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AccountResource {
-    ///ISO 3166-1 alpha-2. Empty on an account that registered before this was required; such an account continues to work and can set it from the settings page
+    ///ISO 3166-1 alpha-2. Empty while never set; can be updated from the settings page
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country: Option<String>,
     pub created_at: chrono::DateTime<chrono::Utc>,
@@ -651,47 +538,7 @@ pub struct AccountResource {
     ///Empty while never set, in which case `Accept-Language` applies, and the platform default when that is absent as well
     #[serde(skip_serializing_if = "Option::is_none")]
     pub locale: Option<String>,
-    pub pending_agreements: Option<Vec<AgreementResource>>,
     pub status: AccountResourceStatus,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AgreementResource {
-    ///From this moment on, registration requires this version
-    pub effective_at: chrono::DateTime<chrono::Utc>,
-    pub r#type: AgreementResourceType,
-    ///Where the text is published
-    pub url: String,
-    ///Send this value back unchanged when consenting
-    pub version: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AgreementResourceType {
-    #[default]
-    #[serde(rename = "TERMS")]
-    Terms,
-    #[serde(rename = "PRIVACY")]
-    Privacy,
-    #[serde(rename = "DPA")]
-    Dpa,
-}
-impl AgreementResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Terms => "TERMS",
-            Self::Privacy => "PRIVACY",
-            Self::Dpa => "DPA",
-        }
-    }
-}
-impl ::std::fmt::Display for AgreementResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AgreementResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum AccountResourceStatus {
@@ -861,45 +708,6 @@ impl ::std::fmt::Display for ProjectStatus {
     }
 }
 impl AsRef<str> for ProjectStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AcceptConsentsRequestBody {
-    pub consents: Option<Vec<ConsentBody>>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ConsentBody {
-    pub r#type: ConsentBodyType,
-    ///Constraint: minLength=1, maxLength=32
-    pub version: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ConsentBodyType {
-    #[default]
-    #[serde(rename = "TERMS")]
-    Terms,
-    #[serde(rename = "PRIVACY")]
-    Privacy,
-    #[serde(rename = "DPA")]
-    Dpa,
-}
-impl ConsentBodyType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Terms => "TERMS",
-            Self::Privacy => "PRIVACY",
-            Self::Dpa => "DPA",
-        }
-    }
-}
-impl ::std::fmt::Display for ConsentBodyType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ConsentBodyType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

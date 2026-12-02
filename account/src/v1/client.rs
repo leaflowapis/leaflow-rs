@@ -324,11 +324,6 @@ impl AsRef<str> for ListSshKeysStatus {
         self.as_str()
     }
 }
-///Typed error responses for `accept-agreements`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum AcceptAgreementsApiError {
-    Default(Error),
-}
 ///Typed error responses for `accept-invitation`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AcceptInvitationApiError {
@@ -414,19 +409,9 @@ pub enum GetSettingsApiError {
 pub enum GetSshKeyApiError {
     Default(Error),
 }
-///Typed error responses for `list-agreements`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListAgreementsApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-authorized-applications`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListAuthorizedApplicationsApiError {
-    Default(Error),
-}
-///Typed error responses for `list-consents`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListConsentsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-locales`. One variant per declared non-2xx response.
@@ -452,11 +437,6 @@ pub enum ListSshKeysApiError {
 ///Typed error responses for `preview-invitation-by-token`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreviewInvitationByTokenApiError {
-    Default(Error),
-}
-///Typed error responses for `register`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RegisterApiError {
     Default(Error),
 }
 ///Typed error responses for `rename-ssh-key`. One variant per declared non-2xx response.
@@ -495,88 +475,6 @@ pub enum UpdateAccountApiError {
     Default(Error),
 }
 impl HttpClient {
-    /// Consent to the current agreements
-    ///
-    /// Call this once a new version is published, which is whenever `pending_agreements` on `GET /account/v1/me` is not empty.
-    ///
-    /// Only the version currently in force is accepted; consenting to an earlier one answers 409. Submitting the same version twice is not an error and leaves the first record in place.
-    ///
-    /// `POST /account/v1/me/consents`
-    pub async fn accept_agreements(
-        &self,
-        request: AcceptConsentsRequestBody,
-    ) -> Result<AccountResource, ApiOpError<AcceptAgreementsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/consents");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<AcceptAgreementsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(AcceptAgreementsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Accept an invitation listed against the caller
     ///
     /// No token is required; the invitation is addressed to the email address of the current account.
@@ -1254,7 +1152,7 @@ impl HttpClient {
     }
     /// Get the current account
     ///
-    /// `pending_agreements` holds the agreements not yet consented to. While it is not empty, obtain consent and call `POST /account/v1/me/consents`.
+    /// Provisions the account automatically on first sign-in using the name, email address and verification status from the token claims.
     ///
     /// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted account answers 410 `USER_DELETED`.
     ///
@@ -1841,11 +1739,11 @@ impl HttpClient {
             }))
         }
     }
-    /// Get registration and project creation settings
+    /// Get project creation and quota settings
     ///
     /// No token required.
     ///
-    /// While `registration_mode` is not `OPEN`, `POST /account/v1/me:register` answers 403: `CLOSED` refuses everyone, and `INVITE_ONLY` accepts only an email address holding a project invitation. `project_creation_mode` behaves the same way, and `VERIFIED_ONLY` requires identity verification to have completed.
+    /// While `project_creation_mode` is not `OPEN`, creating a project answers 403: `CLOSED` refuses everyone, and `VERIFIED_ONLY` requires identity verification to have completed.
     ///
     /// Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
     ///
@@ -2001,84 +1899,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List the agreements registration requires
-    ///
-    /// No token required. Send the `type` and `version` of each one back unchanged to `POST /account/v1/me:register`.
-    ///
-    /// The array is empty while no agreement is in force, and registration then takes no `consents`.
-    ///
-    /// `GET /account/v1/agreements`
-    pub async fn list_agreements(
-        &self,
-    ) -> Result<AgreementListResponseBody, ApiOpError<ListAgreementsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/agreements");
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListAgreementsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListAgreementsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List the applications the current account has authorized
     ///
     /// Returns one item for each application and project, most recent first. An authorization is omitted once it has been revoked, once the membership under which it was granted has ended, or once the application has been deleted.
@@ -2177,85 +1997,9 @@ impl HttpClient {
             }))
         }
     }
-    /// List the agreements the caller has consented to
+    /// List countries and languages for account settings
     ///
-    /// Every record, most recent first, including versions that are no longer current.
-    ///
-    /// `GET /account/v1/me/consents`
-    pub async fn list_consents(
-        &self,
-    ) -> Result<ConsentListResponseBody, ApiOpError<ListConsentsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/consents");
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListConsentsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListConsentsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List countries and languages for registration
-    ///
-    /// No token required: the registration page renders both lists before an account exists.
+    /// No token required.
     ///
     /// Country names and their order follow `Accept-Language`. A name is rendered in the requested language and the list is ordered by the rules of that language rather than by code point. Simplified Chinese applies when the header is absent.
     ///
@@ -2704,88 +2448,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Register an account
-    ///
-    /// Call this after signing in at auth.leaflow.net, carrying the access token. The name and email address are taken from the sign-in claims and are not read from the request body.
-    ///
-    /// `consents` must cover every agreement returned by `GET /account/v1/agreements`, at the same versions. A missing agreement answers 400 and a stale version answers 409, in which case fetch the list again. An account that already exists answers 409, and one that has been deleted answers 410 `USER_DELETED`: the same sign-in cannot register again.
-    ///
-    /// `POST /account/v1/me:register`
-    pub async fn register(
-        &self,
-        request: RegisterRequestBody,
-    ) -> Result<AccountResource, ApiOpError<RegisterApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me:register");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<RegisterApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RegisterApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Rename an SSH key of the current account
     ///
     /// Only the name can change. The key, its type and its fingerprint are three statements about one thing, and changing one of them would leave the row describing a key that does not exist.
@@ -2881,7 +2543,7 @@ impl HttpClient {
     /// - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and `objections` say why.
     /// - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days after the request. The conditions are checked once more at that time.
     ///
-    /// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not after. Once carried out it cannot be undone, and the same sign-in cannot register again. Any remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
+    /// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
     ///
     /// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS` while `blocking_projects` is not empty, and with 401 `INSUFFICIENT_USER_AUTHENTICATION` unless the caller signed in within the last `meta.max_age` seconds; sign in again with that `max_age` and retry.
     ///
