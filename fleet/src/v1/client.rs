@@ -327,6 +327,11 @@ impl AsRef<str> for ListToolsSource {
         self.as_str()
     }
 }
+///Typed error responses for `add-machine-group-member`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum AddMachineGroupMemberApiError {
+    Default(Error),
+}
 ///Typed error responses for `approve-enrollment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ApproveEnrollmentApiError {
@@ -367,6 +372,11 @@ pub enum CreateDirectoryGroupApiError {
 pub enum CreateDirectoryGroupMemberApiError {
     Default(Error),
 }
+///Typed error responses for `create-machine-group`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateMachineGroupApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-machine-registration`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateMachineRegistrationApiError {
@@ -405,6 +415,11 @@ pub enum DeleteDirectoryGroupMemberApiError {
 ///Typed error responses for `delete-machine`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteMachineApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-machine-group`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteMachineGroupApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-machine-local-account`. One variant per declared non-2xx response.
@@ -470,6 +485,11 @@ pub enum GetMachineApiError {
 ///Typed error responses for `get-machine-command`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetMachineCommandApiError {
+    Default(Error),
+}
+///Typed error responses for `get-machine-group`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetMachineGroupApiError {
     Default(Error),
 }
 ///Typed error responses for `get-machine-local-account`. One variant per declared non-2xx response.
@@ -542,6 +562,11 @@ pub enum ListMachineCommandsApiError {
 pub enum ListMachineEventsApiError {
     Default(Error),
 }
+///Typed error responses for `list-machine-groups`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListMachineGroupsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-machine-local-accounts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMachineLocalAccountsApiError {
@@ -597,6 +622,11 @@ pub enum PrepareParticipantMigrationApiError {
 pub enum ReadMachineCommandOutputApiError {
     Default(Error),
 }
+///Typed error responses for `remove-machine-group-member`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RemoveMachineGroupMemberApiError {
+    Default(Error),
+}
 ///Typed error responses for `renew-participant`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RenewParticipantApiError {
@@ -615,6 +645,16 @@ pub enum RunMachineCommandApiError {
 ///Typed error responses for `send-mcp-request`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SendMcpRequestApiError {
+    Default(Error),
+}
+///Typed error responses for `set-machine-group-members`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SetMachineGroupMembersApiError {
+    Default(Error),
+}
+///Typed error responses for `set-machine-groups`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SetMachineGroupsApiError {
     Default(Error),
 }
 ///Typed error responses for `stop-machine-command`. One variant per declared non-2xx response.
@@ -642,6 +682,11 @@ pub enum UpdateDirectoryGroupApiError {
 pub enum UpdateMachineApiError {
     Default(Error),
 }
+///Typed error responses for `update-machine-group`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateMachineGroupApiError {
+    Default(Error),
+}
 ///Typed error responses for `update-machine-local-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateMachineLocalAccountApiError {
@@ -658,6 +703,101 @@ pub enum UpdatePrivilegeAutoApprovalApiError {
     Default(Error),
 }
 impl HttpClient {
+    /// Add a machine to a machine group
+    ///
+    /// Adds one machine to the group.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// Fails with:
+    /// - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+    /// - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+    /// - `MACHINE_GROUP_MEMBER_EXISTS` when the machine is already in the group.
+    ///
+    /// `POST /api/v1/machine-groups/{machineGroupId}/members`
+    pub async fn add_machine_group_member(
+        &self,
+        machine_group_id: impl AsRef<str>,
+        request: AddMachineGroupMemberRequest,
+    ) -> Result<MachineGroupResource, ApiOpError<AddMachineGroupMemberApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}/members",
+                __pct_encode_path_segment(machine_group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<AddMachineGroupMemberApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(AddMachineGroupMemberApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Approve an enrollment request
     ///
     /// Adds the machine to the current project under the given name and returns it. The Agent
@@ -1390,6 +1530,93 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateDirectoryGroupMemberApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a machine group
+    ///
+    /// Creates a machine group in the current project for organizing machines. A machine may
+    /// belong to multiple groups. A project may have at most 200 machine groups.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// Fails with:
+    /// - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name;
+    /// - `MACHINE_GROUP_LIMIT_REACHED` when the project already has 200 machine groups.
+    ///
+    /// `POST /api/v1/machine-groups`
+    pub async fn create_machine_group(
+        &self,
+        request: CreateMachineGroupRequest,
+    ) -> Result<MachineGroupResource, ApiOpError<CreateMachineGroupApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/machine-groups");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateMachineGroupApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateMachineGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2146,6 +2373,83 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteMachineApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a machine group
+    ///
+    /// Deletes the machine group and detaches all of its machines; the machines themselves are not
+    /// removed.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// `DELETE /api/v1/machine-groups/{machineGroupId}`
+    pub async fn delete_machine_group(
+        &self,
+        machine_group_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteMachineGroupApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}",
+                __pct_encode_path_segment(machine_group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteMachineGroupApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteMachineGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3254,6 +3558,88 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetMachineCommandApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get a machine group
+    ///
+    /// `GET /api/v1/machine-groups/{machineGroupId}`
+    pub async fn get_machine_group(
+        &self,
+        machine_group_id: impl AsRef<str>,
+    ) -> Result<MachineGroupResource, ApiOpError<GetMachineGroupApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}",
+                __pct_encode_path_segment(machine_group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetMachineGroupApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetMachineGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4567,6 +4953,101 @@ impl HttpClient {
             }))
         }
     }
+    /// List machine groups
+    ///
+    /// Returns the machine groups of the current project, ordered by `sort_order` ascending and
+    /// then `name` ascending.
+    ///
+    /// `GET /api/v1/machine-groups`
+    pub async fn list_machine_groups(
+        &self,
+        page: Option<i64>,
+        page_size: Option<i64>,
+        keyword: Option<impl AsRef<str>>,
+    ) -> Result<MachineGroupList, ApiOpError<ListMachineGroupsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/machine-groups");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = keyword {
+                query_params.push(("keyword".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListMachineGroupsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListMachineGroupsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List bound local accounts on a machine
     ///
     /// Returns the existing local Linux accounts on the machine that are bound to members of the
@@ -4777,6 +5258,8 @@ impl HttpClient {
         page: Option<i64>,
         page_size: Option<i64>,
         keyword: Option<impl AsRef<str>>,
+        machine_group_id: Option<impl AsRef<str>>,
+        ungrouped: Option<bool>,
     ) -> Result<MachineList, ApiOpError<ListMachinesApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/machines");
         let mut req = self.http_client.get(request_url);
@@ -4790,6 +5273,12 @@ impl HttpClient {
             }
             if let Some(v) = keyword {
                 query_params.push(("keyword".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = machine_group_id {
+                query_params.push(("machine_group_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = ungrouped {
+                query_params.push(("ungrouped".to_string(), v.to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -5675,6 +6164,84 @@ impl HttpClient {
             }))
         }
     }
+    /// Remove a machine from a machine group
+    ///
+    /// Removes a machine from the group. Removing a machine that is not in the group succeeds.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// `DELETE /api/v1/machine-groups/{machineGroupId}/members/{machineId}`
+    pub async fn remove_machine_group_member(
+        &self,
+        machine_group_id: impl AsRef<str>,
+        machine_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<RemoveMachineGroupMemberApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}/members/{}",
+                __pct_encode_path_segment(machine_group_id.as_ref()),
+                __pct_encode_path_segment(machine_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<RemoveMachineGroupMemberApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(RemoveMachineGroupMemberApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Renew a participant
     ///
     /// Extends the participant's lease and returns renewed PeerAuthorizations for the
@@ -6106,6 +6673,197 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SendMcpRequestApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Replace the members of a machine group
+    ///
+    /// Replaces the set of machines in the group atomically. Pass an empty list to clear the
+    /// group.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// Fails with:
+    /// - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+    /// - `MACHINE_NOT_FOUND` when any machine id does not exist in the current project.
+    ///
+    /// `PUT /api/v1/machine-groups/{machineGroupId}/members`
+    pub async fn set_machine_group_members(
+        &self,
+        machine_group_id: impl AsRef<str>,
+        request: SetMachineGroupMembersRequest,
+    ) -> Result<MachineGroupResource, ApiOpError<SetMachineGroupMembersApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}/members",
+                __pct_encode_path_segment(machine_group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.put(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SetMachineGroupMembersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SetMachineGroupMembersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Replace a machine's groups
+    ///
+    /// Replaces the set of machine groups that the machine belongs to atomically. A machine may
+    /// belong to zero, one or multiple groups. Pass an empty list to remove the machine from all
+    /// groups.
+    ///
+    /// Requires `fleet:machines.manage` on the machine.
+    ///
+    /// Fails with:
+    /// - `MACHINE_NOT_FOUND` when the machine does not exist in the current project;
+    /// - `MACHINE_GROUP_NOT_FOUND` when any group id does not exist in the current project.
+    ///
+    /// `PUT /api/v1/machines/{machineId}/groups`
+    pub async fn set_machine_groups(
+        &self,
+        machine_id: impl AsRef<str>,
+        request: SetMachineGroupsRequest,
+    ) -> Result<MachineResource, ApiOpError<SetMachineGroupsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machines/{}/groups",
+                __pct_encode_path_segment(machine_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.put(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SetMachineGroupsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SetMachineGroupsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6557,6 +7315,100 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateMachineApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a machine group
+    ///
+    /// Changes the fields present in the request. Pass `color: null` to clear the color.
+    ///
+    /// Requires `fleet:machines.manage`.
+    ///
+    /// Fails with:
+    /// - `MACHINE_GROUP_NOT_FOUND` when the group does not exist in the current project;
+    /// - `MACHINE_GROUP_NAME_TAKEN` when another group in the project uses the name.
+    ///
+    /// `PATCH /api/v1/machine-groups/{machineGroupId}`
+    pub async fn update_machine_group(
+        &self,
+        machine_group_id: impl AsRef<str>,
+        request: UpdateMachineGroupRequest,
+    ) -> Result<MachineGroupResource, ApiOpError<UpdateMachineGroupApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/machine-groups/{}",
+                __pct_encode_path_segment(machine_group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateMachineGroupApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateMachineGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

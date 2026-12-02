@@ -128,6 +128,24 @@ pub struct UpdateMcpServerRequestEnv {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateMachineGroupRequest {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub color: Option<Option<MachineGroupColor>>,
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///Constraint: minimum=0, maximum=1000000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort_order: Option<i32>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateDirectoryGroupRequest {
     pub name: DirectoryName,
@@ -984,6 +1002,8 @@ pub struct MachineResource {
     pub id: uuid::Uuid,
     ///Such as `6.12.43+deb13-amd64`; empty until the machine has reported once
     pub kernel_release: String,
+    ///The machine groups this machine belongs to; empty when ungrouped
+    pub machine_group_ids: Vec<String>,
     ///Constraint: maxLength=128
     pub name: String,
     /**The machine's Agent is connected, or lost its connection less than a minute ago and
@@ -1003,6 +1023,34 @@ pub struct OperatingSystem {
     pub pretty_name: String,
     ///VERSION_ID=, such as `13`
     pub version_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineGroupList {
+    pub items: Vec<MachineGroupResource>,
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineGroupResource {
+    ///Display color token; null when unset
+    pub color: Option<MachineGroupColor>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=255
+    pub description: String,
+    pub id: uuid::Uuid,
+    ///Number of machines currently in this group
+    ///Constraint: minimum=0
+    pub machine_count: i64,
+    ///Constraint: maxLength=64
+    pub name: String,
+    ///Lower values appear earlier in group lists
+    ///Constraint: minimum=0, maximum=1000000
+    pub sort_order: i32,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MachineFeature {
@@ -1818,6 +1866,138 @@ impl AsRef<str> for MachineRegistrationState {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateMachineGroupRequest {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub color: Option<Option<MachineGroupColor>>,
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    ///Constraint: minimum=0, maximum=1000000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort_order: Option<i32>,
+}
+impl CreateMachineGroupRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            name,
+            color: None,
+            description: None,
+            sort_order: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(name: String) -> CreateMachineGroupRequestBuilder {
+        CreateMachineGroupRequestBuilder::new(name)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateMachineGroupRequestBuilder {
+    value: CreateMachineGroupRequest,
+}
+impl CreateMachineGroupRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            value: CreateMachineGroupRequest::new(name),
+        }
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "color", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn color(mut self, color: MachineGroupColor) -> Self {
+        self.value.color = Some(Some(color));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "color", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn color_null(mut self) -> Self {
+        self.value.color = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "color", "` request field.")]
+    #[must_use]
+    pub fn color_absent(mut self) -> Self {
+        self.value.color = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort_order", "` request field.")]
+    #[must_use]
+    pub fn sort_order(mut self, sort_order: i32) -> Self {
+        self.value.sort_order = Some(sort_order);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateMachineGroupRequest {
+        self.value
+    }
+}
+///Optional color token for displaying a machine group in the console
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MachineGroupColor {
+    #[default]
+    #[serde(rename = "slate")]
+    Slate,
+    #[serde(rename = "red")]
+    Red,
+    #[serde(rename = "orange")]
+    Orange,
+    #[serde(rename = "amber")]
+    Amber,
+    #[serde(rename = "emerald")]
+    Emerald,
+    #[serde(rename = "cyan")]
+    Cyan,
+    #[serde(rename = "blue")]
+    Blue,
+    #[serde(rename = "violet")]
+    Violet,
+    #[serde(rename = "pink")]
+    Pink,
+}
+impl MachineGroupColor {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Slate => "slate",
+            Self::Red => "red",
+            Self::Orange => "orange",
+            Self::Amber => "amber",
+            Self::Emerald => "emerald",
+            Self::Cyan => "cyan",
+            Self::Blue => "blue",
+            Self::Violet => "violet",
+            Self::Pink => "pink",
+        }
+    }
+}
+impl ::std::fmt::Display for MachineGroupColor {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MachineGroupColor {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateDirectoryGroupRequest {
     pub name: DirectoryName,
 }
@@ -2041,6 +2221,10 @@ pub struct CallMcpToolRequestArguments {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AddMachineGroupMemberRequest {
+    pub machine_id: uuid::Uuid,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ApproveEnrollmentRequest {
     ///The name of the machine in the project
     ///Constraint: minLength=1, maxLength=128
@@ -2187,6 +2371,18 @@ impl RunCommandRequestBuilder {
     pub fn build(self) -> RunCommandRequest {
         self.value
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SetMachineGroupMembersRequest {
+    ///Complete list of machines that should belong to the group
+    ///Constraint: maxItems=1000, uniqueItems=true
+    pub machine_ids: Vec<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SetMachineGroupsRequest {
+    ///Complete list of machine groups that the machine should belong to
+    ///Constraint: maxItems=200, uniqueItems=true
+    pub machine_group_ids: Vec<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateMachineLocalAccountRequest {
