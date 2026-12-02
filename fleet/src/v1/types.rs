@@ -129,11 +129,11 @@ pub struct UpdateMcpServerRequestEnv {
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UpdateGroupRequest {
+pub struct UpdateDirectoryGroupRequest {
     pub name: DirectoryName,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateAccountRequest {
+pub struct UpdateDirectoryAccountRequest {
     ///An absolute path, such as `/bin/bash`
     ///Constraint: minLength=2, maxLength=255, pattern=`^/[^\s:]+$`
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -947,9 +947,9 @@ pub struct MachineLocalAccountList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MachineLocalAccountResource {
-    ///The bound member's account id
-    pub account_id: uuid::Uuid,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    ///The bound member's directory account id
+    pub directory_account_id: uuid::Uuid,
     pub id: uuid::Uuid,
     pub machine_id: uuid::Uuid,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -1226,27 +1226,6 @@ impl AsRef<str> for CommandState {
         self.as_str()
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct GroupList {
-    pub items: Vec<GroupResource>,
-    ///Constraint: minimum=1
-    pub page: i64,
-    ///Constraint: minimum=1
-    pub page_size: i64,
-    ///Constraint: minimum=0
-    pub total_count: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct GroupResource {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///The group id on every machine of the project
-    pub gid: i64,
-    pub id: uuid::Uuid,
-    ///Constraint: minimum=0
-    pub member_count: i64,
-    pub name: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
 ///`enrollment` is the pending request with that pairing code, absent when there is none.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct FindEnrollmentResponse {
@@ -1362,6 +1341,56 @@ impl AsRef<str> for EnrollmentState {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DirectoryGroupList {
+    pub items: Vec<DirectoryGroupResource>,
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DirectoryGroupResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///The group id on every machine of the project
+    pub gid: i64,
+    pub id: uuid::Uuid,
+    ///Constraint: minimum=0
+    pub member_count: i64,
+    pub name: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DirectoryAccountList {
+    pub items: Vec<DirectoryAccountResource>,
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DirectoryAccountResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///The full name on the machines
+    pub display_name: String,
+    ///The id of the directory account's own group, which has its username as name
+    pub gid: i64,
+    ///The names of the project's directory groups the account is in, besides its own
+    pub groups: Vec<String>,
+    pub home_directory: String,
+    pub id: uuid::Uuid,
+    pub shell: String,
+    ///The user id on every machine
+    pub uid: i64,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub user: NamedIdentity,
+    ///The login name on every machine
+    pub username: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DesktopState {
@@ -1589,6 +1618,20 @@ pub struct ParticipantResource {
     pub source_address: String,
     pub user: NamedIdentity,
 }
+/**Which object this is, together with what a person currently calls it.
+
+The name is for display. It is chosen by whoever owns the object, it changes, it is not unique
+between objects, and it may be empty when nobody has named it yet — so it must not be used to
+address, match or deduplicate anything. Addressing is by id.
+
+This differs from an identity carrying a lookup key: a lookup key is written once by an operator,
+is unique, and can be used to fetch the object. A name cannot.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NamedIdentity {
+    pub id: uuid::Uuid,
+    ///Constraint: maxLength=255
+    pub name: String,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateParticipantRequest {
     ///A name for the client that joins, such as `console` or `assistant`, shown to the other participants. It is neither unique nor verified.
@@ -1775,7 +1818,7 @@ impl AsRef<str> for MachineRegistrationState {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateGroupRequest {
+pub struct CreateDirectoryGroupRequest {
     pub name: DirectoryName,
 }
 ///A username or a group name, as useradd(8) and groupadd(8) accept it
@@ -1998,57 +2041,14 @@ pub struct CallMcpToolRequestArguments {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AccountList {
-    pub items: Vec<AccountResource>,
-    ///Constraint: minimum=1
-    pub page: i64,
-    ///Constraint: minimum=1
-    pub page_size: i64,
-    ///Constraint: minimum=0
-    pub total_count: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AccountResource {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///The full name on the machines
-    pub display_name: String,
-    ///The id of the account's own group, which has its username as name
-    pub gid: i64,
-    ///The names of the project's groups the account is in, besides its own
-    pub groups: Vec<String>,
-    pub home_directory: String,
-    pub id: uuid::Uuid,
-    pub shell: String,
-    ///The user id on every machine
-    pub uid: i64,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub user: NamedIdentity,
-    ///The login name on every machine
-    pub username: String,
-}
-/**Which object this is, together with what a person currently calls it.
-
-The name is for display. It is chosen by whoever owns the object, it changes, it is not unique
-between objects, and it may be empty when nobody has named it yet — so it must not be used to
-address, match or deduplicate anything. Addressing is by id.
-
-This differs from an identity carrying a lookup key: a lookup key is written once by an operator,
-is unique, and can be used to fetch the object. A name cannot.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NamedIdentity {
-    pub id: uuid::Uuid,
-    ///Constraint: maxLength=255
-    pub name: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ApproveEnrollmentRequest {
     ///The name of the machine in the project
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateGroupMemberRequest {
-    pub account_id: uuid::Uuid,
+pub struct CreateDirectoryGroupMemberRequest {
+    pub directory_account_id: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateMachineRegistrationRequest {

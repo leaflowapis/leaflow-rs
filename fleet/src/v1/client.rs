@@ -357,14 +357,14 @@ pub enum CloseSessionApiError {
 pub enum CommitParticipantMigrationApiError {
     Default(Error),
 }
-///Typed error responses for `create-group`. One variant per declared non-2xx response.
+///Typed error responses for `create-directory-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum CreateGroupApiError {
+pub enum CreateDirectoryGroupApiError {
     Default(Error),
 }
-///Typed error responses for `create-group-member`. One variant per declared non-2xx response.
+///Typed error responses for `create-directory-group-member`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum CreateGroupMemberApiError {
+pub enum CreateDirectoryGroupMemberApiError {
     Default(Error),
 }
 ///Typed error responses for `create-machine-registration`. One variant per declared non-2xx response.
@@ -392,14 +392,14 @@ pub enum CreatePeerConnectionCandidatesApiError {
 pub enum CreateSessionApiError {
     Default(Error),
 }
-///Typed error responses for `delete-group`. One variant per declared non-2xx response.
+///Typed error responses for `delete-directory-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum DeleteGroupApiError {
+pub enum DeleteDirectoryGroupApiError {
     Default(Error),
 }
-///Typed error responses for `delete-group-member`. One variant per declared non-2xx response.
+///Typed error responses for `delete-directory-group-member`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum DeleteGroupMemberApiError {
+pub enum DeleteDirectoryGroupMemberApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-machine`. One variant per declared non-2xx response.
@@ -452,14 +452,14 @@ pub enum DenyPrivilegeRequestApiError {
 pub enum FindEnrollmentByPairingCodeApiError {
     Default(Error),
 }
-///Typed error responses for `get-account`. One variant per declared non-2xx response.
+///Typed error responses for `get-directory-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum GetAccountApiError {
+pub enum GetDirectoryAccountApiError {
     Default(Error),
 }
-///Typed error responses for `get-group`. One variant per declared non-2xx response.
+///Typed error responses for `get-directory-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum GetGroupApiError {
+pub enum GetDirectoryGroupApiError {
     Default(Error),
 }
 ///Typed error responses for `get-machine`. One variant per declared non-2xx response.
@@ -517,19 +517,19 @@ pub enum GetSessionApiError {
 pub enum GetSessionRtcConfigurationApiError {
     Default(Error),
 }
-///Typed error responses for `list-accounts`. One variant per declared non-2xx response.
+///Typed error responses for `list-directory-accounts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum ListAccountsApiError {
+pub enum ListDirectoryAccountsApiError {
     Default(Error),
 }
-///Typed error responses for `list-group-members`. One variant per declared non-2xx response.
+///Typed error responses for `list-directory-group-members`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum ListGroupMembersApiError {
+pub enum ListDirectoryGroupMembersApiError {
     Default(Error),
 }
-///Typed error responses for `list-groups`. One variant per declared non-2xx response.
+///Typed error responses for `list-directory-groups`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum ListGroupsApiError {
+pub enum ListDirectoryGroupsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-machine-commands`. One variant per declared non-2xx response.
@@ -627,14 +627,14 @@ pub enum StopMachineCommandApiError {
 pub enum TerminateSessionApiError {
     Default(Error),
 }
-///Typed error responses for `update-account`. One variant per declared non-2xx response.
+///Typed error responses for `update-directory-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum UpdateAccountApiError {
+pub enum UpdateDirectoryAccountApiError {
     Default(Error),
 }
-///Typed error responses for `update-group`. One variant per declared non-2xx response.
+///Typed error responses for `update-directory-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum UpdateGroupApiError {
+pub enum UpdateDirectoryGroupApiError {
     Default(Error),
 }
 ///Typed error responses for `update-machine`. One variant per declared non-2xx response.
@@ -1231,21 +1231,22 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a group
+    /// Create a directory group
     ///
-    /// Creates a group in the project's directory. It reaches the machines within about a minute.
+    /// Creates a group in the project's directory. Machines resolve it on demand as soon as it is
+    /// created.
     ///
-    /// Fails with `DIRECTORY_NAME_TAKEN` when an account, or another group of the project, uses the
-    /// name.
+    /// Fails with `DIRECTORY_NAME_TAKEN` when a directory account, or another directory group of
+    /// the project, uses the name.
     ///
     /// Requires `fleet:directory.manage`.
     ///
-    /// `POST /api/v1/groups`
-    pub async fn create_group(
+    /// `POST /api/v1/directory/groups`
+    pub async fn create_directory_group(
         &self,
-        request: CreateGroupRequest,
-    ) -> Result<GroupResource, ApiOpError<CreateGroupApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/groups");
+        request: CreateDirectoryGroupRequest,
+    ) -> Result<DirectoryGroupResource, ApiOpError<CreateDirectoryGroupApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/directory/groups");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -1292,12 +1293,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<CreateGroupApiError>;
+            let typed: Option<CreateDirectoryGroupApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateGroupApiError::Default(v));
+                        typed = Some(CreateDirectoryGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1316,25 +1317,25 @@ impl HttpClient {
             }))
         }
     }
-    /// Add an account to a group
+    /// Add a directory account to a directory group
     ///
-    /// The account must be a member's. Fails with `GROUP_MEMBER_EXISTS` when the account is
-    /// already in the group.
+    /// The directory account must be a member's. Fails with `DIRECTORY_GROUP_MEMBER_EXISTS` when
+    /// the directory account is already in the group.
     ///
     /// Requires `fleet:directory.manage`.
     ///
-    /// `POST /api/v1/groups/{groupId}/members`
-    pub async fn create_group_member(
+    /// `POST /api/v1/directory/groups/{directoryGroupId}/members`
+    pub async fn create_directory_group_member(
         &self,
-        group_id: impl AsRef<str>,
-        request: CreateGroupMemberRequest,
-    ) -> Result<AccountResource, ApiOpError<CreateGroupMemberApiError>> {
+        directory_group_id: impl AsRef<str>,
+        request: CreateDirectoryGroupMemberRequest,
+    ) -> Result<DirectoryAccountResource, ApiOpError<CreateDirectoryGroupMemberApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}/members",
-                __pct_encode_path_segment(group_id.as_ref())
+                "/api/v1/directory/groups/{}/members",
+                __pct_encode_path_segment(directory_group_id.as_ref())
             )
         );
         let mut req = self.http_client.post(request_url);
@@ -1383,12 +1384,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<CreateGroupMemberApiError>;
+            let typed: Option<CreateDirectoryGroupMemberApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateGroupMemberApiError::Default(v));
+                        typed = Some(CreateDirectoryGroupMemberApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1929,24 +1930,24 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete a group
+    /// Delete a directory group
     ///
-    /// Removes the group from the directory. Machines stop resolving it within about a minute;
-    /// files keep its gid.
+    /// Removes the group from the directory. Machines stop resolving it once cached entries are
+    /// invalidated; files keep its gid.
     ///
     /// Requires `fleet:directory.manage`.
     ///
-    /// `DELETE /api/v1/groups/{groupId}`
-    pub async fn delete_group(
+    /// `DELETE /api/v1/directory/groups/{directoryGroupId}`
+    pub async fn delete_directory_group(
         &self,
-        group_id: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteGroupApiError>> {
+        directory_group_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteDirectoryGroupApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group_id.as_ref())
+                "/api/v1/directory/groups/{}",
+                __pct_encode_path_segment(directory_group_id.as_ref())
             )
         );
         let mut req = self.http_client.delete(request_url);
@@ -1982,12 +1983,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<DeleteGroupApiError>;
+            let typed: Option<DeleteDirectoryGroupApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(DeleteGroupApiError::Default(v));
+                        typed = Some(DeleteDirectoryGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2006,25 +2007,25 @@ impl HttpClient {
             }))
         }
     }
-    /// Remove an account from a group
+    /// Remove a directory account from a directory group
     ///
-    /// Removing an account that is not in the group succeeds.
+    /// Removing a directory account that is not in the group succeeds.
     ///
     /// Requires `fleet:directory.manage`.
     ///
-    /// `DELETE /api/v1/groups/{groupId}/members/{accountId}`
-    pub async fn delete_group_member(
+    /// `DELETE /api/v1/directory/groups/{directoryGroupId}/members/{directoryAccountId}`
+    pub async fn delete_directory_group_member(
         &self,
-        group_id: impl AsRef<str>,
-        account_id: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteGroupMemberApiError>> {
+        directory_group_id: impl AsRef<str>,
+        directory_account_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteDirectoryGroupMemberApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}/members/{}",
-                __pct_encode_path_segment(group_id.as_ref()),
-                __pct_encode_path_segment(account_id.as_ref())
+                "/api/v1/directory/groups/{}/members/{}",
+                __pct_encode_path_segment(directory_group_id.as_ref()),
+                __pct_encode_path_segment(directory_account_id.as_ref())
             )
         );
         let mut req = self.http_client.delete(request_url);
@@ -2060,12 +2061,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<DeleteGroupMemberApiError>;
+            let typed: Option<DeleteDirectoryGroupMemberApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(DeleteGroupMemberApiError::Default(v));
+                        typed = Some(DeleteDirectoryGroupMemberApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2937,21 +2938,21 @@ impl HttpClient {
             }))
         }
     }
-    /// Get an account
+    /// Get a directory account
     ///
-    /// Returns the account of a member of the project.
+    /// Returns the directory account of a member of the project.
     ///
-    /// `GET /api/v1/accounts/{accountId}`
-    pub async fn get_account(
+    /// `GET /api/v1/directory/accounts/{directoryAccountId}`
+    pub async fn get_directory_account(
         &self,
-        account_id: impl AsRef<str>,
-    ) -> Result<AccountResource, ApiOpError<GetAccountApiError>> {
+        directory_account_id: impl AsRef<str>,
+    ) -> Result<DirectoryAccountResource, ApiOpError<GetDirectoryAccountApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/accounts/{}",
-                __pct_encode_path_segment(account_id.as_ref())
+                "/api/v1/directory/accounts/{}",
+                __pct_encode_path_segment(directory_account_id.as_ref())
             )
         );
         let mut req = self.http_client.get(request_url);
@@ -2997,12 +2998,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<GetAccountApiError>;
+            let typed: Option<GetDirectoryAccountApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetAccountApiError::Default(v));
+                        typed = Some(GetDirectoryAccountApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3021,19 +3022,19 @@ impl HttpClient {
             }))
         }
     }
-    /// Get a group
+    /// Get a directory group
     ///
-    /// `GET /api/v1/groups/{groupId}`
-    pub async fn get_group(
+    /// `GET /api/v1/directory/groups/{directoryGroupId}`
+    pub async fn get_directory_group(
         &self,
-        group_id: impl AsRef<str>,
-    ) -> Result<GroupResource, ApiOpError<GetGroupApiError>> {
+        directory_group_id: impl AsRef<str>,
+    ) -> Result<DirectoryGroupResource, ApiOpError<GetDirectoryGroupApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group_id.as_ref())
+                "/api/v1/directory/groups/{}",
+                __pct_encode_path_segment(directory_group_id.as_ref())
             )
         );
         let mut req = self.http_client.get(request_url);
@@ -3079,12 +3080,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<GetGroupApiError>;
+            let typed: Option<GetDirectoryGroupApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetGroupApiError::Default(v));
+                        typed = Some(GetDirectoryGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4080,20 +4081,20 @@ impl HttpClient {
             }))
         }
     }
-    /// List accounts
+    /// List directory accounts
     ///
-    /// Returns the accounts of the project's members, ordered by username. A member who has never
-    /// been able to log in to a machine has no account yet.
+    /// Returns the directory accounts of the project's members, ordered by username. A member who
+    /// has never been able to log in to a machine has no directory account yet.
     ///
-    /// `GET /api/v1/accounts`
-    pub async fn list_accounts(
+    /// `GET /api/v1/directory/accounts`
+    pub async fn list_directory_accounts(
         &self,
         page: Option<i64>,
         page_size: Option<i64>,
         user_id: Option<impl AsRef<str>>,
         keyword: Option<impl AsRef<str>>,
-    ) -> Result<AccountList, ApiOpError<ListAccountsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/accounts");
+    ) -> Result<DirectoryAccountList, ApiOpError<ListDirectoryAccountsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/directory/accounts");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -4155,12 +4156,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<ListAccountsApiError>;
+            let typed: Option<ListDirectoryAccountsApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListAccountsApiError::Default(v));
+                        typed = Some(ListDirectoryAccountsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4179,23 +4180,23 @@ impl HttpClient {
             }))
         }
     }
-    /// List the members of a group
+    /// List the members of a directory group
     ///
-    /// Returns the accounts in the group, ordered by username.
+    /// Returns the directory accounts in the group, ordered by username.
     ///
-    /// `GET /api/v1/groups/{groupId}/members`
-    pub async fn list_group_members(
+    /// `GET /api/v1/directory/groups/{directoryGroupId}/members`
+    pub async fn list_directory_group_members(
         &self,
-        group_id: impl AsRef<str>,
+        directory_group_id: impl AsRef<str>,
         page: Option<i64>,
         page_size: Option<i64>,
-    ) -> Result<AccountList, ApiOpError<ListGroupMembersApiError>> {
+    ) -> Result<DirectoryAccountList, ApiOpError<ListDirectoryGroupMembersApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}/members",
-                __pct_encode_path_segment(group_id.as_ref())
+                "/api/v1/directory/groups/{}/members",
+                __pct_encode_path_segment(directory_group_id.as_ref())
             )
         );
         let mut req = self.http_client.get(request_url);
@@ -4253,12 +4254,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<ListGroupMembersApiError>;
+            let typed: Option<ListDirectoryGroupMembersApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListGroupMembersApiError::Default(v));
+                        typed = Some(ListDirectoryGroupMembersApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4277,17 +4278,17 @@ impl HttpClient {
             }))
         }
     }
-    /// List groups
+    /// List directory groups
     ///
     /// Returns the groups of the project's directory, ordered by name.
     ///
-    /// `GET /api/v1/groups`
-    pub async fn list_groups(
+    /// `GET /api/v1/directory/groups`
+    pub async fn list_directory_groups(
         &self,
         page: Option<i64>,
         page_size: Option<i64>,
-    ) -> Result<GroupList, ApiOpError<ListGroupsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/groups");
+    ) -> Result<DirectoryGroupList, ApiOpError<ListDirectoryGroupsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/directory/groups");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -4343,12 +4344,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<ListGroupsApiError>;
+            let typed: Option<ListDirectoryGroupsApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListGroupsApiError::Default(v));
+                        typed = Some(ListDirectoryGroupsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6300,28 +6301,29 @@ impl HttpClient {
             }))
         }
     }
-    /// Update an account
+    /// Update a directory account
     ///
-    /// Changes the caller's own account, only the fields present in the request. The account is
-    /// the same in every project, and a new username takes effect on the machines of all of them
-    /// within about a minute; the uid stays, so files keep their owner.
+    /// Changes the caller's own directory account, only the fields present in the request. The
+    /// directory account is the same in every project, and a new username takes effect on the
+    /// machines of all of them shortly after; the uid stays, so files keep their owner.
     ///
     /// Fails with:
-    /// - `ACCOUNT_NOT_OWNED` when the account is another member's;
-    /// - `DIRECTORY_NAME_TAKEN` when another account or a group uses the username.
+    /// - `DIRECTORY_ACCOUNT_NOT_OWNED` when the directory account is another member's;
+    /// - `DIRECTORY_NAME_TAKEN` when another directory account or a directory group uses the
+    ///   username.
     ///
-    /// `PATCH /api/v1/accounts/{accountId}`
-    pub async fn update_account(
+    /// `PATCH /api/v1/directory/accounts/{directoryAccountId}`
+    pub async fn update_directory_account(
         &self,
-        account_id: impl AsRef<str>,
-        request: UpdateAccountRequest,
-    ) -> Result<AccountResource, ApiOpError<UpdateAccountApiError>> {
+        directory_account_id: impl AsRef<str>,
+        request: UpdateDirectoryAccountRequest,
+    ) -> Result<DirectoryAccountResource, ApiOpError<UpdateDirectoryAccountApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/accounts/{}",
-                __pct_encode_path_segment(account_id.as_ref())
+                "/api/v1/directory/accounts/{}",
+                __pct_encode_path_segment(directory_account_id.as_ref())
             )
         );
         let mut req = self.http_client.patch(request_url);
@@ -6370,12 +6372,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<UpdateAccountApiError>;
+            let typed: Option<UpdateDirectoryAccountApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateAccountApiError::Default(v));
+                        typed = Some(UpdateDirectoryAccountApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6394,25 +6396,25 @@ impl HttpClient {
             }))
         }
     }
-    /// Rename a group
+    /// Rename a directory group
     ///
     /// The gid stays, so files keep their group. Fails with `DIRECTORY_NAME_TAKEN` as for creating
-    /// a group.
+    /// a directory group.
     ///
     /// Requires `fleet:directory.manage`.
     ///
-    /// `PATCH /api/v1/groups/{groupId}`
-    pub async fn update_group(
+    /// `PATCH /api/v1/directory/groups/{directoryGroupId}`
+    pub async fn update_directory_group(
         &self,
-        group_id: impl AsRef<str>,
-        request: UpdateGroupRequest,
-    ) -> Result<GroupResource, ApiOpError<UpdateGroupApiError>> {
+        directory_group_id: impl AsRef<str>,
+        request: UpdateDirectoryGroupRequest,
+    ) -> Result<DirectoryGroupResource, ApiOpError<UpdateDirectoryGroupApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group_id.as_ref())
+                "/api/v1/directory/groups/{}",
+                __pct_encode_path_segment(directory_group_id.as_ref())
             )
         );
         let mut req = self.http_client.patch(request_url);
@@ -6461,12 +6463,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<UpdateGroupApiError>;
+            let typed: Option<UpdateDirectoryGroupApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateGroupApiError::Default(v));
+                        typed = Some(UpdateDirectoryGroupApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
