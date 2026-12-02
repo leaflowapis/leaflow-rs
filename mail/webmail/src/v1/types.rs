@@ -643,12 +643,16 @@ impl AsRef<str> for RecategorizeMessageRequestBodyScope {
 ///Structured query and search conditions for messages, combined with AND.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct MessageQueryRequestBody {
+    ///Target message ID to center the returned page around for deep links and cross-view jumps. Returns newer and older neighbors around the target with `has_newer`/`newer_cursor` and `pagination.next_cursor`. Mutually exclusive with `cursor` and `newer_cursor`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub around_message_id: Option<uuid::Uuid>,
     ///Constraint: minItems=1, maxItems=6, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub categories: Option<Vec<MessageCategory>>,
     ///Constraint: minLength=1, maxLength=320
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contact_email: Option<String>,
+    ///Forward pagination cursor (older messages) returned in `pagination.next_cursor`. Mutually exclusive with `newer_cursor` and `around_message_id`.
     ///Constraint: maxLength=512
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
@@ -670,6 +674,10 @@ pub struct MessageQueryRequestBody {
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mailbox_ids: Option<Vec<String>>,
+    ///Backward pagination cursor (newer messages) returned in `newer_cursor`. Mutually exclusive with `cursor` and `around_message_id`.
+    ///Constraint: maxLength=512
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub newer_cursor: Option<String>,
     ///Constraint: minItems=1, maxItems=3
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order_by: Option<Vec<MessageSort>>,
