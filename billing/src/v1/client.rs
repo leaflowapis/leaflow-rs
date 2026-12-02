@@ -9468,6 +9468,7 @@ impl HttpClient {
         billing_account_id: Option<i64>,
         from: Option<impl AsRef<str>>,
         to: Option<impl AsRef<str>>,
+        credit_grant_id: Option<impl AsRef<str>>,
         r#type: Option<Vec<TransactionType>>,
         status: Option<Vec<TransactionStatus>>,
     ) -> Result<TransactionList, ApiOpError<ListTransactionsApiError>> {
@@ -9489,6 +9490,9 @@ impl HttpClient {
             }
             if let Some(v) = to {
                 query_params.push(("to".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = credit_grant_id {
+                query_params.push(("credit_grant_id".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = r#type {
                 if v.is_empty() {

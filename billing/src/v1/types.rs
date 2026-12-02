@@ -1438,9 +1438,6 @@ pub struct Refund {
     ///The part restored to the credit grants that paid for it.
     pub credit_amount: Money,
     pub currency: String,
-    ///Use balance_amount, credit_amount and gateway_amount, which also show a refund split between destinations.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub destination: Option<RefundDestination>,
     ///The part returned to the payment method it was paid with.
     pub gateway_amount: Money,
     pub id: uuid::Uuid,
@@ -1578,33 +1575,6 @@ impl ::std::fmt::Display for RefundReason {
     }
 }
 impl AsRef<str> for RefundReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Use balance_amount, credit_amount and gateway_amount, which also show a refund split between destinations.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum RefundDestination {
-    #[default]
-    #[serde(rename = "balance")]
-    Balance,
-    #[serde(rename = "gateway")]
-    Gateway,
-}
-impl RefundDestination {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Balance => "balance",
-            Self::Gateway => "gateway",
-        }
-    }
-}
-impl ::std::fmt::Display for RefundDestination {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for RefundDestination {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2114,7 +2084,7 @@ pub struct Transaction {
     pub created_at: chrono::DateTime<chrono::Utc>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_grant: Option<ObjectIdentity>,
-    ///The credit grant that paid, or for a refund, the credit grant restored.
+    ///The credit grant that paid, or for a refund, the credit grant allocated back to.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credit_grant_id: Option<uuid::Uuid>,
     pub currency: String,
