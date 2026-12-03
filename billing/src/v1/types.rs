@@ -4588,33 +4588,6 @@ impl AsRef<str> for CheckoutSessionCreateInterval {
         self.as_str()
     }
 }
-///Whether a cancellation of a delivered purchase may take effect immediately or only at the end of its paid term; refunds follow the refund policy. When absent, no cancellation terms were agreed.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CancellationPolicy {
-    #[default]
-    #[serde(rename = "immediate")]
-    Immediate,
-    #[serde(rename = "period_end")]
-    PeriodEnd,
-}
-impl CancellationPolicy {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Immediate => "immediate",
-            Self::PeriodEnd => "period_end",
-        }
-    }
-}
-impl ::std::fmt::Display for CancellationPolicy {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CancellationPolicy {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CheckoutSessionConfirm {
     ///The session's `total` as read, after discounts and tax and before credit grants or balance.
@@ -5377,60 +5350,31 @@ impl AsRef<str> for CheckoutMode {
         self.as_str()
     }
 }
-///What ending these items together would return, for one mode; preview `immediate` and `period_end` separately to compare. Refused with 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item is already being canceled (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`) or the item has a paid change waiting to switch (`meta.order_id`).
+///Subscription items to preview ending together across both `immediate` and `period_end` modes. Refused with 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item is already being canceled (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`) or the item has a paid change waiting to switch (`meta.order_id`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationPreviewRequest {
-    ///A billing account you own that currently pays for every item.
-    ///Constraint: minimum=1
-    pub billing_account_id: i64,
     ///The items to end together, all of one service, including every item released with a resource.
     ///Constraint: minItems=1, maxItems=50
     pub items: Vec<CancellationItemInput>,
-    pub mode: CancellationMode,
 }
-/**What the cancellation would return, per item and in total, as of now. Give `proration_date` and
-`refundable_amount` when creating the cancellation.
-
-- `unused_amount`: before tax, the amount paid for the current periods in proportion to the time remaining.
-- `short_rate_surcharge_amount`: before tax, the part of `forfeited_amount` due to the short rate of the
-  refund policy.
-- `refundable_amount`: what is returned the way it was paid, tax included; `refund_amount` plus
-  `credit_amount`.
-- `refund_amount`: the part returned to the balance or the payment method.
-- `credit_amount`: the part restored to the credit grants that paid.
-- `tax_amount`: the tax included in `refundable_amount`.
-- `forfeited_amount`: before tax, the part of `unused_amount` the refund terms do not return.
-- `refund_quota`: the billing account's monthly refund quota and what this cancellation would cost of it;
-  absent when refunds are not limited.
-
-Metered and one-time items show zero; their usage until release is charged as usual.*/
+/**Both `immediate` and `period_end` cancellation previews for the requested items as of one moment. When creating
+the cancellation with an available option, pass its `mode`, its `refund.refundable_amount` as
+`expected_refundable_amount`, and for `immediate` its `proration_date`.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationPreview {
-    pub credit_amount: Money,
+    ///The billing account that currently pays for these items and whose monthly refund quota applies.
+    pub billing_account_id: i64,
     pub currency: String,
-    pub forfeited_amount: Money,
+    ///Shared details of each subscription item in the previewed set, in request order.
     pub items: Vec<CancellationPreviewItem>,
-    pub mode: CancellationMode,
-    ///For `immediate`, the second the refund is computed as of. Give it when creating the cancellation.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
-    pub refund_amount: Money,
+    ///Both cancellation modes evaluated against the same snapshot, always ordered `immediate` then `period_end`.
+    pub options: Vec<CancellationPreviewOption>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refund_quota: Option<RefundQuota>,
-    pub refundable_amount: Money,
-    ///For `period_end`, the release time if created now, resolved from the current terms. Creating the cancellation fixes its release time; later term changes do not move it.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub short_rate_surcharge_amount: Money,
-    pub tax_amount: Money,
-    pub unused_amount: Money,
 }
-///How many subscriptions the billing account may end early with a refund in the current UTC calendar month, and what the previewed cancellation would cost of it.
+///How many subscriptions the billing account may end early with a refund in the current UTC calendar month, before the previewed cancellation. Absent when refunds are not limited; each option carries its own `refund_quota_cost`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RefundQuota {
-    ///What creating the previewed cancellation would use, one for every subscription with a refund above zero. Zero for `period_end` and when nothing is refunded; creating it is refused when greater than `remaining`.
-    ///Constraint: minimum=0
-    pub cost: i64,
     ///The quota for the month.
     ///Constraint: minimum=1
     pub limit: i64,
@@ -5443,13 +5387,118 @@ pub struct RefundQuota {
     ///Constraint: minimum=0
     pub used: i64,
 }
-///One subscription item of the previewed cancellation.
+/**Evaluation of one cancellation mode for the previewed items. When `available` is true, `unavailable_reason` is
+absent and `refund` is present. When `available` is false, `unavailable_reason` explains why; `refund` is
+present only when `unavailable_reason` is `refund_quota_exceeded`.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CancellationPreviewOption {
+    ///Whether creating a cancellation with this mode is currently allowed.
+    pub available: bool,
+    pub mode: CancellationMode,
+    ///For `immediate`, the second the refund is computed as of. Present when `refund` is returned; pass it when creating an available `immediate` cancellation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refund: Option<CancellationPreviewRefund>,
+    ///How much of the monthly refund quota creating this option would use, one for every subscription with a refund above zero. Zero for `period_end` and when nothing is refunded. Present when `refund_quota` is present and `refund` is returned.
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refund_quota_cost: Option<i64>,
+    ///For `period_end`, the release time if created now, resolved from the current terms. Present when `refund` is returned. Creating the cancellation fixes its release time; later term changes do not move it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unavailable_reason: Option<CancellationModeUnavailableReason>,
+}
+/**Total and per-item refund amounts for a cancellation option.
+
+- `unused_amount`: before tax, the amount paid for the current periods in proportion to the time remaining.
+- `short_rate_surcharge_amount`: before tax, the part of `forfeited_amount` due to the short rate of the
+  refund policy.
+- `refundable_amount`: what is returned the way it was paid, tax included; `refund_amount` plus
+  `credit_amount`.
+- `refund_amount`: the part returned to the balance or the payment method.
+- `credit_amount`: the part restored to the credit grants that paid.
+- `tax_amount`: the tax included in `refundable_amount`.
+- `forfeited_amount`: before tax, the part of `unused_amount` the refund terms do not return.
+
+Metered and one-time items show zero; their usage until release is charged as usual.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CancellationPreviewRefund {
+    pub credit_amount: Money,
+    pub forfeited_amount: Money,
+    ///Per-item refund amounts, in the same order as `CancellationPreview.items`.
+    pub items: Vec<CancellationPreviewRefundItem>,
+    pub refund_amount: Money,
+    pub refundable_amount: Money,
+    pub short_rate_surcharge_amount: Money,
+    pub tax_amount: Money,
+    pub unused_amount: Money,
+}
+///Refund amounts for one subscription item under a cancellation option.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CancellationPreviewRefundItem {
+    pub credit_amount: Money,
+    pub forfeited_amount: Money,
+    pub refund_amount: Money,
+    pub refundable_amount: Money,
+    pub short_rate_surcharge_amount: Money,
+    pub subscription_item_id: uuid::Uuid,
+    pub tax_amount: Money,
+    pub unused_amount: Money,
+}
+/**Why a cancellation mode cannot be created for these items right now:
+
+- `period_end_only`: (`immediate`) a licensed item's agreed cancellation terms allow only `period_end` while its paid period remains.
+- `refund_quota_exceeded`: (`immediate`) `refund_quota_cost` exceeds `refund_quota.remaining`; `proration_date`, `refund_quota_cost` and `refund` are still returned.
+- `no_paid_term`: (`period_end`) none of the items is licensed, so there is no paid period to wait for.
+- `term_ended`: (`period_end`) a licensed item's current paid period has already ended.
+- `schedules_differ`: (`period_end`) the licensed items' current paid periods end at different times.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CancellationModeUnavailableReason {
+    #[default]
+    #[serde(rename = "period_end_only")]
+    PeriodEndOnly,
+    #[serde(rename = "refund_quota_exceeded")]
+    RefundQuotaExceeded,
+    #[serde(rename = "no_paid_term")]
+    NoPaidTerm,
+    #[serde(rename = "term_ended")]
+    TermEnded,
+    #[serde(rename = "schedules_differ")]
+    SchedulesDiffer,
+}
+impl CancellationModeUnavailableReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::PeriodEndOnly => "period_end_only",
+            Self::RefundQuotaExceeded => "refund_quota_exceeded",
+            Self::NoPaidTerm => "no_paid_term",
+            Self::TermEnded => "term_ended",
+            Self::SchedulesDiffer => "schedules_differ",
+        }
+    }
+}
+impl ::std::fmt::Display for CancellationModeUnavailableReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CancellationModeUnavailableReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Shared details of one subscription item in the previewed cancellation.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationPreviewItem {
     ///Whether the item's subscription renews automatically now. Creating a cancellation of every continuing item of the subscription turns it off; withdrawing it turns it back on for a subscription with only metered items but not for one with licensed items.
     pub auto_renew: bool,
-    pub credit_amount: Money,
-    pub forfeited_amount: Money,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cancellation_policy: Option<CancellationPolicy>,
+    ///End of the item's subscription's current paid or trial period. Absent for items without a paid term.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_term_end: Option<chrono::DateTime<chrono::Utc>>,
     pub plan_id: uuid::Uuid,
     pub plan_name: String,
     ///The project and its current name. Absent for an account-level purchase or when the project cannot be read.
@@ -5459,15 +5508,13 @@ pub struct CancellationPreviewItem {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub project: Option<Option<NamedIdentity>>,
-    pub refund_amount: Money,
-    pub refundable_amount: Money,
-    pub short_rate_surcharge_amount: Money,
     ///The subscription the item belongs to.
     pub subscription_id: uuid::Uuid,
     pub subscription_item_id: uuid::Uuid,
-    pub tax_amount: Money,
+    ///End of the active free trial while the item's subscription is trialing; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_end: Option<chrono::DateTime<chrono::Utc>>,
     pub r#type: PriceType,
-    pub unused_amount: Money,
     pub usage_type: UsageType,
 }
 /**Which object this is, together with what a person currently calls it.
@@ -5484,6 +5531,33 @@ pub struct NamedIdentity {
     ///Constraint: maxLength=255
     pub name: String,
 }
+///Whether a cancellation of a delivered purchase may take effect immediately or only at the end of its paid term; refunds follow the refund policy. When absent, no cancellation terms were agreed.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CancellationPolicy {
+    #[default]
+    #[serde(rename = "immediate")]
+    Immediate,
+    #[serde(rename = "period_end")]
+    PeriodEnd,
+}
+impl CancellationPolicy {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Immediate => "immediate",
+            Self::PeriodEnd => "period_end",
+        }
+    }
+}
+impl ::std::fmt::Display for CancellationPolicy {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CancellationPolicy {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationList {
     pub items: Vec<Cancellation>,
@@ -5491,13 +5565,13 @@ pub struct CancellationList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationCreate {
-    ///The preview's `refundable_amount`; the cancellation is refused when the refund differs.
+    ///The selected option's `refund.refundable_amount`; the cancellation is refused when the refund differs.
     pub expected_refundable_amount: serde_json::Value,
     ///As in the preview.
     ///Constraint: minItems=1, maxItems=50
     pub items: Vec<CancellationItemInput>,
     pub mode: CancellationMode,
-    ///For `immediate`, the preview's `proration_date`: a whole second, not in the future and at most ten minutes old; the refund is computed as of it. Now when omitted.
+    ///For `immediate`, the `immediate` option's `proration_date`: a whole second, not in the future and at most ten minutes old; the refund is computed as of it. Now when omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
     ///A note from the account holder, kept with the cancellation.
@@ -5775,10 +5849,10 @@ impl AsRef<str> for CancellationItemStatus {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancelSubscriptionRequest {
-    ///The preview's `refundable_amount`, including an explicit zero.
+    ///The selected option's `refund.refundable_amount`, including an explicit zero.
     pub expected_refundable_amount: serde_json::Value,
     pub mode: CancellationMode,
-    ///For immediate cancellation, the preview's `proration_date`, the whole second the refund is computed as of. Now when omitted.
+    ///For immediate cancellation, the `immediate` option's `proration_date`, the whole second the refund is computed as of. Now when omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
     ///Constraint: maxLength=1024

@@ -985,7 +985,7 @@ impl HttpClient {
     ///
     /// Requests cancellation of every continuing item of the subscription on their agreed terms, with the same rules
     /// as creating a cancellation, the monthly refund quota and its 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED`
-    /// included. Give the `proration_date` and `refundable_amount` of preview-cancellation for these items. Open to
+    /// included. Give the selected option's `proration_date` and `refund.refundable_amount` from preview-cancellation for these items. Open to
     /// the owner of the subscription's current billing account and to members of its project with the project
     /// permission `billing:finance.manage`.
     ///
@@ -10297,7 +10297,17 @@ impl HttpClient {
     }
     /// Preview a cancellation
     ///
-    /// What creating the cancellation now would return, per item and in total. Nothing is canceled, ended or refunded. Open to the owner of the items' current billing account and to members of their project; refused for the same states as creating it, including 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED`.
+    /// Evaluates both `immediate` and `period_end` cancellation modes for these items in one snapshot, per item and in
+    /// total. Nothing is canceled, ended or refunded. Open to the owner of the items' current billing account and to
+    /// members of their project.
+    ///
+    /// Mode-independent failures refuse the request as creating a cancellation does, including 400
+    /// `BILLING_CANCELLATION_INVALID`, 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended,
+    /// 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING`, 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT`, and 422
+    /// `BILLING_CANCELLATION_TERMS_UNSET`. Mode-specific restrictions are reported on each entry of `options` with
+    /// `available: false` and `unavailable_reason` instead of failing the request; when `immediate` hits the monthly
+    /// refund quota (`refund_quota_exceeded`), its `proration_date`, `refund_quota_cost` and `refund` amounts are still
+    /// returned.
     ///
     /// `QUERY /api/v1/cancellations:preview`
     pub async fn preview_cancellation(
