@@ -401,6 +401,31 @@ impl ::prost::Name for SuppressOutput {
             .into()
     }
 }
+/// Bandwidth and frame rate limits for graphical updates over relayed
+/// connections. Carried in the participant's signed authorization; omitted when
+/// unlimited.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DrawPolicy {
+    /// Maximum sustained drawing bitrate in kilobits per second when the active
+    /// PeerConnection uses a TURN relay. 0 means unlimited.
+    #[prost(uint32, tag = "1")]
+    pub relay_max_bitrate_kbps: u32,
+    /// Maximum drawing frame rate when the active PeerConnection uses a TURN
+    /// relay. 0 means unlimited.
+    #[prost(uint32, tag = "2")]
+    pub relay_max_fps: u32,
+}
+impl ::prost::Name for DrawPolicy {
+    const NAME: &'static str = "DrawPolicy";
+    const PACKAGE: &'static str = "leaflow.fleet.dataplane.virtualdesktop.draw.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.fleet.dataplane.virtualdesktop.draw.v1.DrawPolicy".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.fleet.dataplane.virtualdesktop.draw.v1.DrawPolicy"
+            .into()
+    }
+}
 /// How the pixels of a WindowDraw are encoded. Every draw decodes on its own;
 /// only video deltas depend on earlier video frames of the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]

@@ -875,6 +875,8 @@ pub enum ParticipantEndReason {
     UserInactive = 11,
     /// Deletion of the machine's project was requested.
     ProjectDeletionRequested = 12,
+    /// The project or account exhausted its relay allowance.
+    RelayQuotaExceeded = 13,
 }
 impl ParticipantEndReason {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -898,6 +900,7 @@ impl ParticipantEndReason {
             Self::ProjectDeletionRequested => {
                 "PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED"
             }
+            Self::RelayQuotaExceeded => "PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -919,6 +922,9 @@ impl ParticipantEndReason {
             "PARTICIPANT_END_REASON_USER_INACTIVE" => Some(Self::UserInactive),
             "PARTICIPANT_END_REASON_PROJECT_DELETION_REQUESTED" => {
                 Some(Self::ProjectDeletionRequested)
+            }
+            "PARTICIPANT_END_REASON_RELAY_QUOTA_EXCEEDED" => {
+                Some(Self::RelayQuotaExceeded)
             }
             _ => None,
         }

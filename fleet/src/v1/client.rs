@@ -352,6 +352,16 @@ pub enum CallMcpToolApiError {
 pub enum CallToolApiError {
     Default(Error),
 }
+///Typed error responses for `cancel-subscription-change`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CancelSubscriptionChangeApiError {
+    Default(Error),
+}
+///Typed error responses for `change-subscription`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ChangeSubscriptionApiError {
+    Default(Error),
+}
 ///Typed error responses for `close-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CloseSessionApiError {
@@ -400,6 +410,11 @@ pub enum CreatePeerConnectionCandidatesApiError {
 ///Typed error responses for `create-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSessionApiError {
+    Default(Error),
+}
+///Typed error responses for `create-subscription`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateSubscriptionApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-directory-group`. One variant per declared non-2xx response.
@@ -542,6 +557,11 @@ pub enum GetSessionApiError {
 pub enum GetSessionRtcConfigurationApiError {
     Default(Error),
 }
+///Typed error responses for `get-subscription`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetSubscriptionApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-directory-accounts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListDirectoryAccountsApiError {
@@ -585,6 +605,11 @@ pub enum ListMachineRegistrationsApiError {
 ///Typed error responses for `list-machines`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMachinesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-plans`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListPlansApiError {
     Default(Error),
 }
 ///Typed error responses for `list-privilege-auto-approvals`. One variant per declared non-2xx response.
@@ -1172,6 +1197,166 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CallToolApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Cancel a pending plan change
+    ///
+    /// Cancels an open or scheduled plan change on the project's active subscription. Requires
+    /// `fleet:subscription.manage`.
+    ///
+    /// `POST /api/v1/subscription:cancel-change`
+    pub async fn cancel_subscription_change(
+        &self,
+    ) -> Result<ProjectSubscriptionResource, ApiOpError<CancelSubscriptionChangeApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/subscription:cancel-change");
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<CancelSubscriptionChangeApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CancelSubscriptionChangeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Change the project's paid plan
+    ///
+    /// Starts a Billing modification checkout to switch an active subscription to another active
+    /// paid plan. Requires `fleet:subscription.manage`. Upgrades (higher rank) default to
+    /// `immediate`; downgrades (lower rank) default to `period_end`.
+    ///
+    /// `POST /api/v1/subscription:change`
+    pub async fn change_subscription(
+        &self,
+        request: ChangeSubscriptionRequest,
+    ) -> Result<SubscriptionCheckoutResponse, ApiOpError<ChangeSubscriptionApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/subscription:change");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<ChangeSubscriptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ChangeSubscriptionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2149,6 +2334,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateSessionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Subscribe a project to a paid plan
+    ///
+    /// Starts a Billing checkout to subscribe the current project to an active paid plan.
+    /// Requires `fleet:subscription.manage`. Returns 202 with the Checkout Session ID; complete
+    /// deferred checkout through Billing (where promotion codes and payment methods are applied).
+    ///
+    /// Fails with:
+    /// - `PLAN_NOT_FOUND` when `plan_id` does not exist;
+    /// - `PLAN_NOT_PURCHASABLE` when the plan is the default free plan or inactive;
+    /// - `SUBSCRIPTION_ALREADY_ACTIVE` (409) when the project already has a pending, active, or
+    ///   suspended subscription.
+    ///
+    /// `POST /api/v1/subscription`
+    pub async fn create_subscription(
+        &self,
+        request: CreateSubscriptionRequest,
+    ) -> Result<SubscriptionCheckoutResponse, ApiOpError<CreateSubscriptionApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/subscription");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateSubscriptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateSubscriptionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4489,12 +4762,19 @@ impl HttpClient {
     ///
     /// Fails with:
     /// - `SESSION_CLOSED` when the session has ended;
-    /// - `SESSION_ACCESS_DENIED` when the caller may not join the session.
+    /// - `SESSION_ACCESS_DENIED` when the caller may not join the session;
+    /// - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not
+    ///   permit relayed graphical sessions;
+    /// - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
+    ///   allowance;
+    /// - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active
+    ///   relayed connection limit.
     ///
     /// `GET /api/v1/sessions/{sessionId}/rtc-configuration`
     pub async fn get_session_rtc_configuration(
         &self,
         session_id: impl AsRef<str>,
+        relay: Option<bool>,
     ) -> Result<RtcConfiguration, ApiOpError<GetSessionRtcConfigurationApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4505,6 +4785,15 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = relay {
+                query_params.push(("relay".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -4553,6 +4842,85 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetSessionRtcConfigurationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get project plan subscription and usage
+    ///
+    /// Returns the current project's effective plan, underlying subscription state, and live
+    /// quota and relay usage. When a project's subscription is suspended due to billing arrears,
+    /// the effective `plan` falls back to the default plan without deleting existing machines or
+    /// data.
+    ///
+    /// `GET /api/v1/subscription`
+    pub async fn get_subscription(
+        &self,
+    ) -> Result<ProjectSubscriptionResource, ApiOpError<GetSubscriptionApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/subscription");
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetSubscriptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetSubscriptionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -5464,6 +5832,83 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListMachinesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List available plans
+    ///
+    /// Lists active Fleet plans ordered by rank, including the default free plan and paid plans.
+    /// Fleet does not store or return prices or currencies; use `billing_plan_id` (and optional
+    /// `billing_price_ids`) with the Billing API to query live prices, currencies, and checkout
+    /// previews.
+    ///
+    /// `GET /api/v1/plans`
+    pub async fn list_plans(&self) -> Result<PlanList, ApiOpError<ListPlansApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/plans");
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListPlansApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListPlansApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

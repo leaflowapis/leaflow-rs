@@ -664,6 +664,11 @@ pub struct PeerAuthorization {
     /// on once it holds a later one.
     #[prost(message, optional, tag = "11")]
     pub lease_expires_at: ::core::option::Option<::prost_types::Timestamp>,
+    /// True when this PeerConnection uses a TURN relay rather than direct
+    /// connectivity. Signed by the service so lease renewals account for relay
+    /// usage without trusting the client.
+    #[prost(bool, tag = "12")]
+    pub relay: bool,
 }
 impl ::prost::Name for PeerAuthorization {
     const NAME: &'static str = "PeerAuthorization";

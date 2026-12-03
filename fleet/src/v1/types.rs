@@ -318,6 +318,12 @@ pub struct ToolActivityListItemsItem {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SubscriptionCheckoutResponse {
+    pub checkout_session_id: uuid::Uuid,
+    pub order_id: Option<uuid::Uuid>,
+    pub subscription: ProjectSubscriptionResource,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionList {
     pub items: Vec<SessionResource>,
     ///Constraint: minimum=1
@@ -608,6 +614,148 @@ pub struct RenewParticipantRequest {
     pub peer_authorizations: Option<Vec<SignedMessage>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectSubscriptionResource {
+    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub billing_plan_id: Option<uuid::Uuid>,
+    pub checkout_session_id: Option<uuid::Uuid>,
+    pub current_period_end: Option<chrono::DateTime<chrono::Utc>>,
+    pub effective_until: Option<chrono::DateTime<chrono::Utc>>,
+    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub entitlement_source: SubscriptionEntitlementSource,
+    pub failure_reason: Option<SubscriptionFailureReason>,
+    pub order_id: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_change: Option<PendingSubscriptionChange>,
+    pub plan: PlanResource,
+    pub status: SubscriptionStatus,
+    pub subscribed_plan_id: Option<uuid::Uuid>,
+    pub subscription_id: Option<uuid::Uuid>,
+    pub usage: ProjectUsage,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionStatus {
+    #[default]
+    #[serde(rename = "free")]
+    Free,
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "suspended")]
+    Suspended,
+    #[serde(rename = "failed")]
+    Failed,
+    #[serde(rename = "ended")]
+    Ended,
+}
+impl SubscriptionStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Free => "free",
+            Self::Pending => "pending",
+            Self::Active => "active",
+            Self::Suspended => "suspended",
+            Self::Failed => "failed",
+            Self::Ended => "ended",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionFailureReason {
+    #[default]
+    #[serde(rename = "checkout_expired")]
+    CheckoutExpired,
+    #[serde(rename = "order_declined")]
+    OrderDeclined,
+    #[serde(rename = "order_canceled")]
+    OrderCanceled,
+    #[serde(rename = "order_expired")]
+    OrderExpired,
+    #[serde(rename = "null")]
+    NullValue,
+}
+impl SubscriptionFailureReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::CheckoutExpired => "checkout_expired",
+            Self::OrderDeclined => "order_declined",
+            Self::OrderCanceled => "order_canceled",
+            Self::OrderExpired => "order_expired",
+            Self::NullValue => "null",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionFailureReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionFailureReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionEntitlementSource {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "subscription")]
+    Subscription,
+    #[serde(rename = "grant")]
+    Grant,
+}
+impl SubscriptionEntitlementSource {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Subscription => "subscription",
+            Self::Grant => "grant",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionEntitlementSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionEntitlementSource {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectUsage {
+    ///Constraint: minimum=0
+    pub active_relay_sessions: i32,
+    ///Constraint: minimum=0
+    pub directory_groups_used: i32,
+    ///Constraint: minimum=0
+    pub machine_groups_used: i32,
+    ///Constraint: minimum=0
+    pub machines_used: i32,
+    ///Monthly relay limit in seconds for the effective plan; null means unlimited.
+    ///Constraint: minimum=0
+    pub relay_limit_seconds: Option<i64>,
+    ///Start of the next UTC month when monthly relay usage resets.
+    pub relay_reset_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0
+    pub relay_used_seconds: i64,
+    ///Calling user's monthly free-tier relay usage across all free projects in seconds; null when the project is on a paid plan.
+    ///Constraint: minimum=0
+    pub user_free_relay_used_seconds: Option<i64>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PrivilegeRequestList {
     pub items: Vec<PrivilegeRequestResource>,
     ///Constraint: minimum=1
@@ -774,6 +922,87 @@ impl AsRef<str> for PrivilegeAutoApprovalMode {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanList {
+    pub items: Vec<PlanResource>,
+}
+/**A Fleet plan tier. Prices and currencies are managed exclusively in Billing; query Billing
+using `billing_plan_id` (and optional `billing_price_ids`).*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanResource {
+    ///Optional Billing Feature lookup key mapped to this plan; null when unmapped.
+    pub billing_feature_key: Option<String>,
+    ///Billing Plan ID for paid plans; null for the default free plan.
+    pub billing_plan_id: Option<uuid::Uuid>,
+    ///Optional curated Billing Price IDs associated with this plan; when empty, query Billing for all active prices of `billing_plan_id`.
+    pub billing_price_ids: Vec<String>,
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub is_default: bool,
+    pub lookup_key: String,
+    pub name: String,
+    pub quotas: PlanQuotas,
+    pub rank: i32,
+}
+///Capability switches and quota limits enforced for a Fleet plan. Null limits mean unlimited.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanQuotas {
+    ///Whether AI automatic privilege review mode is allowed on project machines.
+    pub automatic_privilege_review_allowed: bool,
+    ///Maximum concurrent relayed connections in a project; 0 means unlimited.
+    ///Constraint: minimum=0
+    pub max_concurrent_relay_sessions: i32,
+    ///Maximum directory groups in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_directory_groups: Option<i32>,
+    ///Maximum machine groups in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_machine_groups: Option<i32>,
+    ///Maximum machines in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_machines: Option<i32>,
+    ///Maximum concurrent participants in a single session.
+    ///Constraint: minimum=1
+    pub max_participants_per_session: i32,
+    ///Maximum concurrent open sessions per user on one machine.
+    ///Constraint: minimum=1
+    pub max_sessions_per_account: i32,
+    ///Whether loopback port forwarding and Unix socket direct dial (used by web IDE and port preview) are allowed.
+    pub port_forward_allowed: bool,
+    ///Whether graphical desktop or seamless sessions are allowed over relayed connections.
+    pub relay_desktop_allowed: bool,
+    ///Sustained graphical bitrate cap in kbps over relayed connections; null means uncapped.
+    ///Constraint: minimum=1
+    pub relay_desktop_max_bitrate_kbps: Option<i32>,
+    ///Maximum graphical frame rate over relayed connections; null means uncapped.
+    ///Constraint: minimum=1
+    pub relay_desktop_max_fps: Option<i32>,
+    ///Whether file transfer and browsing are allowed over relayed connections.
+    pub relay_files_allowed: bool,
+    ///Maximum size in bytes of a single regular file transferred over a relayed connection; null means unlimited.
+    ///Constraint: minimum=1
+    pub relay_max_file_size_bytes: Option<i64>,
+    ///Maximum duration in minutes of a single relayed connection; null means unlimited per connection.
+    ///Constraint: minimum=1
+    pub relay_max_session_minutes: Option<i32>,
+    ///Monthly TURN relay allowance in minutes; 0 disables relay, null means unlimited.
+    ///Constraint: minimum=0
+    pub relay_minutes_per_month: Option<i32>,
+    ///Whether port forwarding is allowed over relayed connections (also requires `port_forward_allowed`).
+    pub relay_ports_allowed: bool,
+    ///Number of days machine events, privilege requests, and registrations are retained.
+    ///Constraint: minimum=1
+    pub retention_days: i32,
+    ///Whether creating unattended machine registration tokens through the tenant API is allowed.
+    pub unattended_registration_allowed: bool,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PendingSubscriptionChange {
+    pub checkout_session_id: uuid::Uuid,
+    pub effective: PlanChangeEffective,
+    pub order_id: Option<uuid::Uuid>,
+    pub plan_id: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ParticipantList {
@@ -1522,6 +1751,79 @@ pub struct DesktopState {
     pub mode: SessionMode,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateSubscriptionRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub checkout: Option<CheckoutOptions>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval: Option<SubscriptionBillingInterval>,
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval_count: Option<i32>,
+    ///Fleet plan ID from `list-plans`.
+    pub plan_id: uuid::Uuid,
+    ///Optional Billing Price ID chosen for the plan; when omitted, `interval` and `interval_count` select the active recurring price in the billing account currency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_id: Option<uuid::Uuid>,
+}
+impl CreateSubscriptionRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(plan_id: uuid::Uuid) -> Self {
+        Self {
+            plan_id,
+            checkout: None,
+            interval: None,
+            interval_count: None,
+            price_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(plan_id: uuid::Uuid) -> CreateSubscriptionRequestBuilder {
+        CreateSubscriptionRequestBuilder::new(plan_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateSubscriptionRequestBuilder {
+    value: CreateSubscriptionRequest,
+}
+impl CreateSubscriptionRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(plan_id: uuid::Uuid) -> Self {
+        Self {
+            value: CreateSubscriptionRequest::new(plan_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
+    #[must_use]
+    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
+        self.value.checkout = Some(checkout);
+        self
+    }
+    #[doc = concat!("Set the optional `", "interval", "` request field.")]
+    #[must_use]
+    pub fn interval(mut self, interval: SubscriptionBillingInterval) -> Self {
+        self.value.interval = Some(interval);
+        self
+    }
+    #[doc = concat!("Set the optional `", "interval_count", "` request field.")]
+    #[must_use]
+    pub fn interval_count(mut self, interval_count: i32) -> Self {
+        self.value.interval_count = Some(interval_count);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_id", "` request field.")]
+    #[must_use]
+    pub fn price_id(mut self, price_id: uuid::Uuid) -> Self {
+        self.value.price_id = Some(price_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateSubscriptionRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateSessionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub desktop: Option<DesktopOptions>,
@@ -1775,6 +2077,10 @@ pub struct CreateParticipantRequest {
     ///The participant only watches, even if the caller may operate the session
     #[serde(skip_serializing_if = "Option::is_none")]
     pub read_only: Option<bool>,
+    /**When false (default), uses direct STUN-only connectivity and rejects relay ICE
+    candidates. When true, uses a TURN relay and consumes the project's relay allowance.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relay: Option<bool>,
 }
 impl CreateParticipantRequest {
     /// Construct this request with every required wire field.
@@ -1785,6 +2091,7 @@ impl CreateParticipantRequest {
             client_name: None,
             permissions: None,
             read_only: None,
+            relay: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -1824,6 +2131,12 @@ impl CreateParticipantRequestBuilder {
     #[must_use]
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.value.read_only = Some(read_only);
+        self
+    }
+    #[doc = concat!("Set the optional `", "relay", "` request field.")]
+    #[must_use]
+    pub fn relay(mut self, relay: bool) -> Self {
+        self.value.relay = Some(relay);
         self
     }
     /// Finish building the request model.
@@ -2078,6 +2391,217 @@ pub struct CreateDirectoryGroupRequest {
 }
 ///A username or a group name, as useradd(8) and groupadd(8) accept it
 pub type DirectoryName = String;
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ChangeSubscriptionRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub checkout: Option<CheckoutOptions>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub effective: Option<PlanChangeEffective>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval: Option<SubscriptionBillingInterval>,
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval_count: Option<i32>,
+    ///Target Fleet plan ID from `list-plans`.
+    pub plan_id: uuid::Uuid,
+    ///Optional Billing Price ID for the target plan.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_id: Option<uuid::Uuid>,
+}
+impl ChangeSubscriptionRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(plan_id: uuid::Uuid) -> Self {
+        Self {
+            plan_id,
+            checkout: None,
+            effective: None,
+            interval: None,
+            interval_count: None,
+            price_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(plan_id: uuid::Uuid) -> ChangeSubscriptionRequestBuilder {
+        ChangeSubscriptionRequestBuilder::new(plan_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct ChangeSubscriptionRequestBuilder {
+    value: ChangeSubscriptionRequest,
+}
+impl ChangeSubscriptionRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(plan_id: uuid::Uuid) -> Self {
+        Self {
+            value: ChangeSubscriptionRequest::new(plan_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
+    #[must_use]
+    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
+        self.value.checkout = Some(checkout);
+        self
+    }
+    #[doc = concat!("Set the optional `", "effective", "` request field.")]
+    #[must_use]
+    pub fn effective(mut self, effective: PlanChangeEffective) -> Self {
+        self.value.effective = Some(effective);
+        self
+    }
+    #[doc = concat!("Set the optional `", "interval", "` request field.")]
+    #[must_use]
+    pub fn interval(mut self, interval: SubscriptionBillingInterval) -> Self {
+        self.value.interval = Some(interval);
+        self
+    }
+    #[doc = concat!("Set the optional `", "interval_count", "` request field.")]
+    #[must_use]
+    pub fn interval_count(mut self, interval_count: i32) -> Self {
+        self.value.interval_count = Some(interval_count);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_id", "` request field.")]
+    #[must_use]
+    pub fn price_id(mut self, price_id: uuid::Uuid) -> Self {
+        self.value.price_id = Some(price_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> ChangeSubscriptionRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionBillingInterval {
+    #[default]
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl SubscriptionBillingInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionBillingInterval {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionBillingInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PlanChangeEffective {
+    #[default]
+    #[serde(rename = "immediate")]
+    Immediate,
+    #[serde(rename = "period_end")]
+    PeriodEnd,
+}
+impl PlanChangeEffective {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Immediate => "immediate",
+            Self::PeriodEnd => "period_end",
+        }
+    }
+}
+impl ::std::fmt::Display for PlanChangeEffective {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PlanChangeEffective {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**Shared checkout choices for a product purchase. The service may set them or forward its client's
+choices unchanged; it does not need to read them, and Billing validates them. Omitting this object or
+mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes are supplied
+only to Billing. A service may retain a failed creation record when Billing refuses a purchase; no
+infrastructure is created for that refusal.*/
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct CheckoutOptions {
+    /**Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
+    when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
+    when the trial ends.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_renew: Option<bool>,
+    /**Expected invoice total after discounts and tax, before applying credit grants or balance.
+    A different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount.
+    Accepted only in automatic mode; with deferred it is refused with HTTP 400. For deferred
+    checkout, give the expected amount when completing it through Billing.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_amount: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode: Option<CheckoutMode>,
+    /**Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
+    scheme, including mobile and desktop application schemes. Billing stores it without checking the
+    target; each client validates its own.*/
+    ///Constraint: maxLength=2048
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub return_url: Option<url::Url>,
+    /**A free trial grant of the paying billing account that the customer chose to use. The first new
+    subscription of the purchase whose lines are all of plans the grant's offer lists, within each plan's
+    max_quantity, and that has a licensed line and no trial of its own, opens with the offer's free trial. Accepted only in automatic mode; with deferred it is refused with
+    HTTP 400, and the grant is chosen when completing the checkout through Billing. Refused with
+    BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_grant_id: Option<uuid::Uuid>,
+}
+/**A decimal string, in the currency stated alongside it.
+
+**The currency is not part of this type.** It is carried by a `currency` field next to the
+amount, or by the account the amount belongs to. Reading an amount without that field is
+reading a number with no unit.
+
+It is a string rather than a JSON number because a JSON number is a float in most parsers,
+and a float loses precision on the first arithmetic. Nothing on this platform puts an amount
+through a float.*/
+pub type Money = String;
+/**automatic completes checkout with the purchase: the best applicable account discount is applied, and the
+order is created with its invoice issued and paid from eligible credit grants and available balance.
+Insufficient funds fail the purchase with HTTP 422 BILLING_INSUFFICIENT_FUNDS; no Billing order, charge or
+discount redemption is committed.
+deferred creates an open Billing Checkout Session and charges nothing, even for a zero total. The customer
+completes it through Billing, where a promotion code can be applied, and then pays the issued invoice; a
+session not completed by its deadline expires.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CheckoutMode {
+    #[default]
+    #[serde(rename = "automatic")]
+    Automatic,
+    #[serde(rename = "deferred")]
+    Deferred,
+}
+impl CheckoutMode {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Deferred => "deferred",
+        }
+    }
+}
+impl ::std::fmt::Display for CheckoutMode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CheckoutMode {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CallToolResponse {
     pub content: Vec<ToolContent>,
@@ -2362,6 +2886,44 @@ pub struct CreatePeerConnectionRequest {
     far; it holds ICE credentials, so never log it*/
     ///Constraint: maxLength=65536
     pub offer: String,
+    /**When false (default), uses direct STUN-only connectivity and rejects relay ICE
+    candidates. When true, uses a TURN relay and consumes the project's relay allowance.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relay: Option<bool>,
+}
+impl CreatePeerConnectionRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(offer: String) -> Self {
+        Self { offer, relay: None }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(offer: String) -> CreatePeerConnectionRequestBuilder {
+        CreatePeerConnectionRequestBuilder::new(offer)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreatePeerConnectionRequestBuilder {
+    value: CreatePeerConnectionRequest,
+}
+impl CreatePeerConnectionRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(offer: String) -> Self {
+        Self {
+            value: CreatePeerConnectionRequest::new(offer),
+        }
+    }
+    #[doc = concat!("Set the optional `", "relay", "` request field.")]
+    #[must_use]
+    pub fn relay(mut self, relay: bool) -> Self {
+        self.value.relay = Some(relay);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreatePeerConnectionRequest {
+        self.value
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct DenyPrivilegeRequestRequest {

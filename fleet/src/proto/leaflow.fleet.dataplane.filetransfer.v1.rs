@@ -642,6 +642,9 @@ pub struct FileTransferPolicy {
     /// limits, as manifests stream over flow-controlled `content` channels.
     #[prost(uint32, tag = "4")]
     pub max_entries: u32,
+    /// Maximum size of a single regular file in bytes. 0 means unlimited.
+    #[prost(uint64, tag = "5")]
+    pub max_file_size_bytes: u64,
 }
 impl ::prost::Name for FileTransferPolicy {
     const NAME: &'static str = "FileTransferPolicy";
