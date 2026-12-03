@@ -62,6 +62,46 @@ mod tri_state_serde {
         T::deserialize(de).map(Some)
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct WatchTelemetryRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail_level: Option<TelemetryDetailLevel>,
+    ///Desired sampling interval in milliseconds; defaults to 2000
+    ///Constraint: minimum=1000, maximum=60000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval_ms: Option<i32>,
+    ///Optional subset of machine IDs in the current project to watch; omitted or empty watches all machines in the project
+    ///Constraint: maxItems=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub machine_ids: Option<Vec<String>>,
+}
+///Metric detail level requested for watched telemetry samples
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum TelemetryDetailLevel {
+    #[default]
+    #[serde(rename = "summary")]
+    Summary,
+    #[serde(rename = "full")]
+    Full,
+}
+impl TelemetryDetailLevel {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Summary => "summary",
+            Self::Full => "full",
+        }
+    }
+}
+impl ::std::fmt::Display for TelemetryDetailLevel {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for TelemetryDetailLevel {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdatePrivilegeAutoApprovalRequest {
     ///When the automatic approval ends; null for one that lasts until removed
@@ -991,12 +1031,18 @@ pub struct MachineResource {
     pub agent_version: String,
     ///Such as `x86_64`; empty until the machine has reported once
     pub architecture: String,
+    ///Inferred ISO 3166-1 alpha-2 country code of the machine's connection address; omitted when unknown
+    ///Constraint: pattern=`^[A-Z]{2}$`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country_code: Option<String>,
     ///When the machine was added to the project
     pub created_at: chrono::DateTime<chrono::Utc>,
     ///The machine serves the project's current directory
     pub directory_synced: bool,
     ///What the machine offers; empty until the machine has reported once
     pub features: Vec<MachineFeature>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hardware: Option<MachineHardware>,
     ///The host name the machine last reported
     pub hostname: String,
     pub id: uuid::Uuid,
@@ -1023,6 +1069,35 @@ pub struct OperatingSystem {
     pub pretty_name: String,
     ///VERSION_ID=, such as `13`
     pub version_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineHardware {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub booted_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Constraint: minimum=0
+    pub cpu_cores: i32,
+    ///Constraint: maxLength=255
+    pub cpu_model: String,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cpu_physical_cores: Option<i32>,
+    ///Constraint: minimum=0
+    pub disk_total_bytes: i64,
+    ///Constraint: maxItems=16
+    pub gpus: Vec<MachineGpu>,
+    ///Constraint: minimum=0
+    pub memory_total_bytes: i64,
+    ///Constraint: minimum=0
+    pub swap_total_bytes: i64,
+    ///Constraint: maxLength=64
+    pub virtualization: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineGpu {
+    ///Constraint: minimum=0
+    pub memory_total_bytes: i64,
+    ///Constraint: maxLength=128
+    pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MachineGroupList {
@@ -2296,6 +2371,27 @@ pub struct DenyPrivilegeRequestRequest {
     pub reason: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineSummary {
+    ///Number of matching machines currently offline
+    ///Constraint: minimum=0
+    pub offline_count: i64,
+    ///Number of matching machines currently online
+    ///Constraint: minimum=0
+    pub online_count: i64,
+    ///Total number of matching machines
+    ///Constraint: minimum=0
+    pub total_count: i64,
+    ///Sum of reported logical CPU cores across matching machines
+    ///Constraint: minimum=0
+    pub total_cpu_cores: i64,
+    ///Sum of reported total physical memory in bytes across matching machines
+    ///Constraint: minimum=0
+    pub total_memory_bytes: i64,
+    ///Number of matching machines not assigned to any machine group
+    ///Constraint: minimum=0
+    pub ungrouped_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MigrationStep {
     ///A serialized `Checkpoint` of `leaflow/fleet/transport/v1/transport.proto`
     ///Constraint: maxLength=262144
@@ -2393,4 +2489,12 @@ pub struct UpdateMachineLocalAccountRequest {
 pub struct UpdateMachineRequest {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct WatchTelemetryResponse {
+    ///Effective sampling interval in milliseconds
+    ///Constraint: minimum=1000, maximum=60000
+    pub interval_ms: i32,
+    ///When the watch lease expires unless renewed (RFC3339 UTC)
+    pub lease_expires_at: chrono::DateTime<chrono::Utc>,
 }

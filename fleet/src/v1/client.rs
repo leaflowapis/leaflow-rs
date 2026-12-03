@@ -502,6 +502,11 @@ pub enum GetMachineLocalAccountApiError {
 pub enum GetMachineRegistrationApiError {
     Default(Error),
 }
+///Typed error responses for `get-machine-summary`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetMachineSummaryApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-mcp-configuration`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetMcpConfigurationApiError {
@@ -700,6 +705,11 @@ pub enum UpdateMcpServerApiError {
 ///Typed error responses for `update-privilege-auto-approval`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdatePrivilegeAutoApprovalApiError {
+    Default(Error),
+}
+///Typed error responses for `watch-telemetry`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum WatchTelemetryApiError {
     Default(Error),
 }
 impl HttpClient {
@@ -3829,6 +3839,100 @@ impl HttpClient {
             }))
         }
     }
+    /// Summarize project machines
+    ///
+    /// Returns aggregate machine counts and reported static hardware capacity for the current project or a filtered subset.
+    ///
+    /// `GET /api/v1/machines:summary`
+    pub async fn get_machine_summary(
+        &self,
+        keyword: Option<impl AsRef<str>>,
+        machine_group_id: Option<impl AsRef<str>>,
+        ungrouped: Option<bool>,
+    ) -> Result<MachineSummary, ApiOpError<GetMachineSummaryApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/machines:summary");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = keyword {
+                query_params.push(("keyword".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = machine_group_id {
+                query_params.push(("machine_group_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = ungrouped {
+                query_params.push(("ungrouped".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetMachineSummaryApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetMachineSummaryApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get the caller's MCP configuration on a machine
     ///
     /// Returns the caller's MCP configuration file on the machine and every server in it, with
@@ -5260,6 +5364,8 @@ impl HttpClient {
         keyword: Option<impl AsRef<str>>,
         machine_group_id: Option<impl AsRef<str>>,
         ungrouped: Option<bool>,
+        online: Option<bool>,
+        ids: Option<Vec<String>>,
     ) -> Result<MachineList, ApiOpError<ListMachinesApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/machines");
         let mut req = self.http_client.get(request_url);
@@ -5279,6 +5385,32 @@ impl HttpClient {
             }
             if let Some(v) = ungrouped {
                 query_params.push(("ungrouped".to_string(), v.to_string()));
+            }
+            if let Some(v) = online {
+                query_params.push(("online".to_string(), v.to_string()));
+            }
+            if let Some(v) = ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("ids".to_string(), parts.join(",")));
+                }
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -7718,6 +7850,97 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdatePrivilegeAutoApprovalApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Watch live machine telemetry
+    ///
+    /// Starts or renews a short demand-driven telemetry lease for online machines in the current
+    /// project that advertise `leaflow.fleet.controlplane.telemetry.v1`. Live samples are delivered
+    /// over the project-scoped EventBus event `leaflow.fleet.machine.telemetry`.
+    ///
+    /// When `machine_ids` is omitted or empty, all online telemetry-capable machines in the current
+    /// project are watched; otherwise only the named machines belonging to the current project are
+    /// watched. Callers should renew periodically while the monitoring view is visible and pause
+    /// when hidden.
+    ///
+    /// `POST /api/v1/telemetry:watch`
+    pub async fn watch_telemetry(
+        &self,
+        request: Option<WatchTelemetryRequest>,
+    ) -> Result<WatchTelemetryResponse, ApiOpError<WatchTelemetryApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/telemetry:watch");
+        let mut req = self.http_client.post(request_url);
+        if let Some(request) = request {
+            req = req
+                .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+                .header("content-type", "application/json");
+        } else {
+            req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<WatchTelemetryApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(WatchTelemetryApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

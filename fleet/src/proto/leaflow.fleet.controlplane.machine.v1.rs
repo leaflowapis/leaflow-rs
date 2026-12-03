@@ -108,6 +108,68 @@ impl ::prost::Name for Feature {
         "type.googleapis.com/leaflow.fleet.controlplane.machine.v1.Feature".into()
     }
 }
+/// Static hardware inventory reported by a machine.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct HardwareInfo {
+    /// CPU model name, such as "AMD EPYC 7763 64-Core Processor"; at most 255 bytes.
+    #[prost(string, tag = "1")]
+    pub cpu_model: ::prost::alloc::string::String,
+    /// Logical CPU thread count.
+    #[prost(uint32, tag = "2")]
+    pub cpu_cores: u32,
+    /// Physical CPU core count, or 0 when unavailable.
+    #[prost(uint32, tag = "3")]
+    pub cpu_physical_cores: u32,
+    /// Total physical memory, in bytes.
+    #[prost(uint64, tag = "4")]
+    pub memory_total_bytes: u64,
+    /// Total swap space, in bytes.
+    #[prost(uint64, tag = "5")]
+    pub swap_total_bytes: u64,
+    /// Total disk capacity across deduplicated real filesystems, in bytes.
+    #[prost(uint64, tag = "6")]
+    pub disk_total_bytes: u64,
+    /// Virtualization environment, such as "kvm", "vmware", "xen", "hyperv",
+    /// "lxc", "docker", or "baremetal"; empty when unknown; at most 64 bytes.
+    #[prost(string, tag = "7")]
+    pub virtualization: ::prost::alloc::string::String,
+    /// Detected GPU devices, at most 16.
+    #[prost(message, repeated, tag = "8")]
+    pub gpus: ::prost::alloc::vec::Vec<GpuInfo>,
+    /// When the machine last booted, when known.
+    #[prost(message, optional, tag = "9")]
+    pub booted_at: ::core::option::Option<::prost_types::Timestamp>,
+}
+impl ::prost::Name for HardwareInfo {
+    const NAME: &'static str = "HardwareInfo";
+    const PACKAGE: &'static str = "leaflow.fleet.controlplane.machine.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.fleet.controlplane.machine.v1.HardwareInfo".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.fleet.controlplane.machine.v1.HardwareInfo".into()
+    }
+}
+/// Static hardware information for one detected GPU device.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GpuInfo {
+    /// Device model name, at most 128 bytes.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Total video memory, in bytes; 0 when unavailable.
+    #[prost(uint64, tag = "2")]
+    pub memory_total_bytes: u64,
+}
+impl ::prost::Name for GpuInfo {
+    const NAME: &'static str = "GpuInfo";
+    const PACKAGE: &'static str = "leaflow.fleet.controlplane.machine.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.fleet.controlplane.machine.v1.GpuInfo".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.fleet.controlplane.machine.v1.GpuInfo".into()
+    }
+}
 /// The request of ReportMachineStatus.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReportMachineStatusRequest {
@@ -139,6 +201,9 @@ pub struct ReportMachineStatusRequest {
     /// keeps its sequence.
     #[prost(uint64, tag = "8")]
     pub sequence: u64,
+    /// Static hardware inventory of the machine, when collected by the Agent.
+    #[prost(message, optional, tag = "9")]
+    pub hardware: ::core::option::Option<HardwareInfo>,
 }
 impl ::prost::Name for ReportMachineStatusRequest {
     const NAME: &'static str = "ReportMachineStatusRequest";

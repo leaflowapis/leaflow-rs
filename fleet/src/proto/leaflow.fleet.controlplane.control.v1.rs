@@ -3,7 +3,10 @@
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ClientMessage {
     /// The message.
-    #[prost(oneof = "client_message::Message", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+    #[prost(
+        oneof = "client_message::Message",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11"
+    )]
     pub message: ::core::option::Option<client_message::Message>,
 }
 /// Nested message and enum types in `ClientMessage`.
@@ -41,6 +44,9 @@ pub mod client_message {
         /// A piece of a message too large to send whole.
         #[prost(message, tag = "10")]
         Fragment(super::Fragment),
+        /// Live resource telemetry sample. Daemons only.
+        #[prost(message, tag = "11")]
+        MachineTelemetry(super::super::super::telemetry::v1::MachineTelemetry),
     }
 }
 impl ::prost::Name for ClientMessage {
@@ -59,7 +65,7 @@ pub struct ServerMessage {
     /// The message.
     #[prost(
         oneof = "server_message::Message",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12"
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13"
     )]
     pub message: ::core::option::Option<server_message::Message>,
 }
@@ -106,6 +112,9 @@ pub mod server_message {
         /// A piece of a message too large to send whole.
         #[prost(message, tag = "12")]
         Fragment(super::Fragment),
+        /// Starts or renews demand-driven telemetry sampling. To daemons only.
+        #[prost(message, tag = "13")]
+        TelemetryWatch(super::super::super::telemetry::v1::TelemetryWatch),
     }
 }
 impl ::prost::Name for ServerMessage {

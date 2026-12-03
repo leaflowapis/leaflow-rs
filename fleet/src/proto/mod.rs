@@ -52,6 +52,11 @@ pub mod leaflow {
                     include!("leaflow.fleet.controlplane.rpc.v1.rs");
                 }
             }
+            pub mod telemetry {
+                pub mod v1 {
+                    include!("leaflow.fleet.controlplane.telemetry.v1.rs");
+                }
+            }
             pub mod tool {
                 pub mod v1 {
                     include!("leaflow.fleet.controlplane.tool.v1.rs");
