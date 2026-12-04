@@ -705,6 +705,121 @@ pub struct PublicDashboardHardware {
     ///Constraint: maxLength=64
     pub virtualization: String,
 }
+///Anonymized platform-wide percentile comparison between the caller's project total capacity and a public dashboard's owning project total capacity. Never exposes target project IDs, cohort size, machine counts, or raw hardware totals.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublicDashboardComparisonResource {
+    ///True when percentile fields are populated and safe to display.
+    pub available: bool,
+    pub basis: CapacityComparisonBasis,
+    ///Timestamp of the cached platform capacity snapshot used for this comparison.
+    pub computed_at: chrono::DateTime<chrono::Utc>,
+    ///Signed difference (`viewer_percentile - target_percentile`); negative means the viewer is behind.
+    ///Constraint: minimum=-99, maximum=99
+    pub delta_percentile: Option<i32>,
+    ///Per-dimension percentile standings (CPU cores, RAM, disk); null when `available` is false.
+    pub dimensions: Option<CapacityComparisonDimensions>,
+    pub relation: Option<CapacityComparisonRelation>,
+    ///Percentage of eligible projects (`0`–`99`) strictly below the target project by composite score.
+    ///Constraint: minimum=0, maximum=99
+    pub target_percentile: Option<i32>,
+    pub unavailable_reason: Option<CapacityComparisonUnavailableReason>,
+    ///Percentage of eligible projects (`0`–`99`) strictly below the viewer's project by composite score.
+    ///Constraint: minimum=0, maximum=99
+    pub viewer_percentile: Option<i32>,
+}
+///Typed reason why percentile comparison values are omitted when `available` is false.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CapacityComparisonUnavailableReason {
+    #[default]
+    #[serde(rename = "same_project")]
+    SameProject,
+    #[serde(rename = "hardware_hidden")]
+    HardwareHidden,
+    #[serde(rename = "insufficient_cohort")]
+    InsufficientCohort,
+    #[serde(rename = "viewer_empty")]
+    ViewerEmpty,
+    #[serde(rename = "target_empty")]
+    TargetEmpty,
+}
+impl CapacityComparisonUnavailableReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::SameProject => "same_project",
+            Self::HardwareHidden => "hardware_hidden",
+            Self::InsufficientCohort => "insufficient_cohort",
+            Self::ViewerEmpty => "viewer_empty",
+            Self::TargetEmpty => "target_empty",
+        }
+    }
+}
+impl ::std::fmt::Display for CapacityComparisonUnavailableReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CapacityComparisonUnavailableReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Directional composite capacity relationship from the viewer project's perspective.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CapacityComparisonRelation {
+    #[default]
+    #[serde(rename = "ahead")]
+    Ahead,
+    #[serde(rename = "behind")]
+    Behind,
+    #[serde(rename = "tied")]
+    Tied,
+    #[serde(rename = "same_project")]
+    SameProject,
+}
+impl CapacityComparisonRelation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Ahead => "ahead",
+            Self::Behind => "behind",
+            Self::Tied => "tied",
+            Self::SameProject => "same_project",
+        }
+    }
+}
+impl ::std::fmt::Display for CapacityComparisonRelation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CapacityComparisonRelation {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Scope of hardware capacity aggregated for comparison.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CapacityComparisonBasis {
+    #[default]
+    #[serde(rename = "project_total")]
+    ProjectTotal,
+}
+impl CapacityComparisonBasis {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::ProjectTotal => "project_total",
+        }
+    }
+}
+impl ::std::fmt::Display for CapacityComparisonBasis {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CapacityComparisonBasis {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectSubscriptionResource {
     pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -2862,6 +2977,57 @@ impl ::std::fmt::Display for CheckoutMode {
     }
 }
 impl AsRef<str> for CheckoutMode {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Per-dimension anonymized percentile standings (CPU cores, RAM, disk).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CapacityComparisonDimensions {
+    pub cpu: CapacityDimensionComparison,
+    pub disk: CapacityDimensionComparison,
+    pub memory: CapacityDimensionComparison,
+}
+///Anonymized percentile standing on a single hardware dimension.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CapacityDimensionComparison {
+    ///Signed percentile-point gap (`viewer_percentile - target_percentile`).
+    ///Constraint: minimum=-99, maximum=99
+    pub delta_percentile: i32,
+    pub relation: CapacityDimensionRelation,
+    ///Percentage of eligible projects (`0`–`99`) strictly below the target dashboard's project on this dimension.
+    ///Constraint: minimum=0, maximum=99
+    pub target_percentile: i32,
+    ///Percentage of eligible projects (`0`–`99`) strictly below the viewer's project on this dimension.
+    ///Constraint: minimum=0, maximum=99
+    pub viewer_percentile: i32,
+}
+///Directional single-dimension capacity relationship from the viewer project's perspective.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CapacityDimensionRelation {
+    #[default]
+    #[serde(rename = "ahead")]
+    Ahead,
+    #[serde(rename = "behind")]
+    Behind,
+    #[serde(rename = "tied")]
+    Tied,
+}
+impl CapacityDimensionRelation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Ahead => "ahead",
+            Self::Behind => "behind",
+            Self::Tied => "tied",
+        }
+    }
+}
+impl ::std::fmt::Display for CapacityDimensionRelation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CapacityDimensionRelation {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
