@@ -3260,13 +3260,14 @@ impl HttpClient {
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the elastic IP working until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/elastic-ips/{elasticIpId}`
     pub async fn delete_elastic_ip(
         &self,
         elastic_ip_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteElasticIpResponseBody, ApiOpError<DeleteElasticIpApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3279,8 +3280,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -3370,13 +3374,14 @@ impl HttpClient {
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the instance working until `scheduled_at` and releases it then. Volumes and elastic IPs kept after the release keep their items, and the subscription continues with them. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Volumes and elastic IPs kept after the release keep their items, and the subscription continues with them. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/instances/{instanceId}`
     pub async fn delete_instance(
         &self,
         instance_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteInstanceResponseBody, ApiOpError<DeleteInstanceApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3389,8 +3394,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -3814,13 +3822,14 @@ impl HttpClient {
     ///
     /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
     ///
-    /// While subscription items pay for the private image (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the private image working until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the private image (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/private-images/{privateImageId}`
     pub async fn delete_private_image(
         &self,
         private_image_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeletePrivateImageResponseBody, ApiOpError<DeletePrivateImageApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3833,8 +3842,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -4411,13 +4423,14 @@ impl HttpClient {
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the volume working until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/volumes/{volumeId}`
     pub async fn delete_volume(
         &self,
         volume_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeResponseBody, ApiOpError<DeleteVolumeApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4430,8 +4443,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -4521,13 +4537,14 @@ impl HttpClient {
     ///
     /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
     ///
-    /// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the volume backup working until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/volume-backups/{volumeBackupId}`
     pub async fn delete_volume_backup(
         &self,
         volume_backup_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeBackupResponseBody, ApiOpError<DeleteVolumeBackupApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4540,8 +4557,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -4629,13 +4649,14 @@ impl HttpClient {
     ///
     /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
     ///
-    /// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them rather than being refused: Compute creates one Billing cancellation for the whole set and answers with it in `cancellation`. `cancellation_mode` chooses when: `immediate` cancels the set now, a licensed item being refunded under its terms, and `period_end` keeps the snapshot working until `scheduled_at` and releases it then. Asking again while that cancellation is pending answers with it again, whatever mode is asked for.
+    /// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
     ///
     /// `DELETE /api/v2/volume-snapshots/{volumeSnapshotId}`
     pub async fn delete_volume_snapshot(
         &self,
         volume_snapshot_id: impl AsRef<str>,
-        cancellation_mode: Option<CancellationMode>,
+        cancellation_execution: Option<impl AsRef<str>>,
+        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeSnapshotResponseBody, ApiOpError<DeleteVolumeSnapshotApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4648,8 +4669,11 @@ impl HttpClient {
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_mode {
-                query_params.push(("cancellation_mode".to_string(), v.to_string()));
+            if let Some(v) = cancellation_execution {
+                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = return_url {
+                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);

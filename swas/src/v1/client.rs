@@ -308,9 +308,9 @@ pub enum CreatePurchaseApiError {
     Status409(Error),
     Status503(Error),
 }
-///Typed error responses for `get-cancellation-refund-progress`. One variant per declared non-2xx response.
+///Typed error responses for `get-cancellation-session-refund-progress`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum GetCancellationRefundProgressApiError {
+pub enum GetCancellationSessionRefundProgressApiError {
     Status400(Error),
     Status401(Error),
     Status403(Error),
@@ -539,19 +539,19 @@ impl HttpClient {
     ///
     /// Returns cancellation and refund progress for the specified instance. Unknown refund amounts and currencies are null. A completed cancellation does not confirm that money has been returned.
     ///
-    /// `GET /api/v1/instances/{instanceId}/cancellations/{cancellationId}/refund-progress`
-    pub async fn get_cancellation_refund_progress(
+    /// `GET /api/v1/instances/{instanceId}/cancellation-sessions/{cancellationSessionId}/refund-progress`
+    pub async fn get_cancellation_session_refund_progress(
         &self,
         instance_id: impl AsRef<str>,
-        cancellation_id: impl AsRef<str>,
-    ) -> Result<RefundProgress, ApiOpError<GetCancellationRefundProgressApiError>> {
+        cancellation_session_id: impl AsRef<str>,
+    ) -> Result<RefundProgress, ApiOpError<GetCancellationSessionRefundProgressApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/instances/{}/cancellations/{}/refund-progress",
+                "/api/v1/instances/{}/cancellation-sessions/{}/refund-progress",
                 __pct_encode_path_segment(instance_id.as_ref()),
-                __pct_encode_path_segment(cancellation_id.as_ref())
+                __pct_encode_path_segment(cancellation_session_id.as_ref())
             )
         );
         let mut req = self.http_client.get(request_url);
@@ -597,12 +597,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<GetCancellationRefundProgressApiError>;
+            let typed: Option<GetCancellationSessionRefundProgressApiError>;
             let parse_error: Option<String>;
             match status_code {
                 400u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status400(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status400(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -612,7 +612,7 @@ impl HttpClient {
                 },
                 401u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status401(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status401(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -622,7 +622,7 @@ impl HttpClient {
                 },
                 403u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status403(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status403(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -632,7 +632,7 @@ impl HttpClient {
                 },
                 404u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status404(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status404(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -642,7 +642,7 @@ impl HttpClient {
                 },
                 409u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status409(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status409(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -652,7 +652,7 @@ impl HttpClient {
                 },
                 503u16 => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetCancellationRefundProgressApiError::Status503(v));
+                        typed = Some(GetCancellationSessionRefundProgressApiError::Status503(v));
                         parse_error = None;
                     }
                     Err(e) => {

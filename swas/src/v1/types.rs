@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 ///Cancellation and refund progress are independent. Unknown money amounts and currencies are null; cancellation completion does not confirm cash settlement.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RefundProgress {
-    pub cancellation_id: uuid::Uuid,
-    pub cancellation_state: RefundProgressCancellationState,
+    pub cancellation_session_id: uuid::Uuid,
+    pub cancellation_session_status: CancellationSessionStatus,
     pub customer_refund: CustomerRefundProgress,
     ///UTC RFC 3339 timestamp.
     pub observed_at: chrono::DateTime<chrono::Utc>,
@@ -70,9 +70,23 @@ impl AsRef<str> for SupplierRefundProgressReason {
         self.as_str()
     }
 }
+/**Lifecycle state of a Cancellation Session (and each of its items):
+
+- `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
+- `expired`: ended without confirmation.
+- `requested`: confirmed `immediate` cancellation; release has not begun.
+- `scheduled`: confirmed `period_end` cancellation; release has not begun.
+- `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
+- `completed`: all items have ended and any refunds or credit notes have been issued.
+- `canceled`: withdrawn before release began; the items continue.
+- `failed`: refused by the owning service before release; the items continue and can be canceled again.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum RefundProgressCancellationState {
+pub enum CancellationSessionStatus {
     #[default]
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "expired")]
+    Expired,
     #[serde(rename = "requested")]
     Requested,
     #[serde(rename = "scheduled")]
@@ -86,9 +100,11 @@ pub enum RefundProgressCancellationState {
     #[serde(rename = "failed")]
     Failed,
 }
-impl RefundProgressCancellationState {
+impl CancellationSessionStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
+            Self::Open => "open",
+            Self::Expired => "expired",
             Self::Requested => "requested",
             Self::Scheduled => "scheduled",
             Self::Releasing => "releasing",
@@ -98,12 +114,12 @@ impl RefundProgressCancellationState {
         }
     }
 }
-impl ::std::fmt::Display for RefundProgressCancellationState {
+impl ::std::fmt::Display for CancellationSessionStatus {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for RefundProgressCancellationState {
+impl AsRef<str> for CancellationSessionStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
