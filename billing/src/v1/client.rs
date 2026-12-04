@@ -1092,11 +1092,12 @@ impl HttpClient {
     }
     /// Confirm a Cancellation Session
     ///
-    /// Confirms an `open` Cancellation Session with the chosen cancellation mode, `proration_date` (for `immediate`),
-    /// and `expected_refundable_amount` from the preview, transitioning it to `requested` (for `immediate`) or
-    /// `scheduled` (for `period_end`). Confirming an already-confirmed session again with the same parameters returns
-    /// it unchanged; different parameters are refused with 409 `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired
-    /// session is refused with 409 `BILLING_CANCELLATION_SESSION_EXPIRED`.
+    /// Confirms an `open` Cancellation Session with the chosen cancellation mode, and optionally `proration_date` (for
+    /// `immediate`) and `expected_refundable_amount` from the preview, transitioning it to `requested` (for
+    /// `immediate`) or `scheduled` (for `period_end`). Confirming an already-confirmed session again with the same
+    /// parameters returns it unchanged; different parameters are refused with 409
+    /// `BILLING_CANCELLATION_SESSION_CONFIRMED`. An expired session is refused with 409
+    /// `BILLING_CANCELLATION_SESSION_EXPIRED`.
     ///
     /// Open to the user who requested the session, the owner of its current billing account, and members of its
     /// project with the project permission `billing:finance.manage`.
@@ -1427,7 +1428,8 @@ impl HttpClient {
     ///   the item has a paid change waiting to switch (`meta.order_id`);
     /// - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their subscriptions is in
     ///   progress;
-    /// - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when the refund no longer equals `expected_refundable_amount`;
+    /// - 409 `BILLING_CANCELLATION_REFUND_CHANGED` when `expected_refundable_amount` is supplied and the computed refund
+    ///   differs;
     /// - 422 `BILLING_CANCELLATION_REFUND_QUOTA_EXCEEDED` when the session costs more of the monthly refund quota than
     ///   remains, with `meta.limit`, `meta.used`, `meta.remaining`, `meta.cost` and `meta.reset_at` as in the
     ///   preview's `refund_quota`; `period_end` stays available where the items allow it;
@@ -1436,9 +1438,9 @@ impl HttpClient {
     ///   `meta.remaining`, `meta.cost` and `meta.reset_at` as in the preview's `cooling_off_quota`; `period_end` stays
     ///   available where the items allow it.
     ///
-    /// Repeating the request for the same items, mode and amount while the session is active returns it with 200. When
-    /// it covers every continuing item of a subscription, unpaid renewal orders of that subscription are canceled with
-    /// it and its automatic renewal is turned off.
+    /// Repeating the request for the same items, mode and `expected_refundable_amount` (including omitting it in both
+    /// calls) while the session is active returns it with 200. When it covers every continuing item of a subscription,
+    /// unpaid renewal orders of that subscription are canceled with it and its automatic renewal is turned off.
     ///
     /// `POST /api/v1/cancellation-sessions`
     pub async fn create_cancellation_session(
@@ -4195,9 +4197,10 @@ impl HttpClient {
     /// Get a Cancellation Session
     ///
     /// Returns a Cancellation Session. When `status` is `open`, `preview` contains a fresh cancellation preview for
-    /// the session's items. Once confirmed, schedule, expected refundable amount and per-item progress and refund
-    /// splits are populated directly on the session. Open to the user who requested the session, the owner of its
-    /// current billing account, and members of its project with the project permission `billing:finance.manage`.
+    /// the session's items. Once confirmed, schedule, expected refundable amount (when supplied), and per-item
+    /// progress and refund splits are populated directly on the session. Open to the user who requested the session,
+    /// the owner of its current billing account, and members of its project with the project permission
+    /// `billing:finance.manage`.
     ///
     /// `GET /api/v1/cancellation-sessions/{cancellationSessionId}`
     pub async fn get_cancellation_session(

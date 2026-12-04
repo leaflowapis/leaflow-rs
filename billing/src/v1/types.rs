@@ -5460,8 +5460,12 @@ pub struct CancellationSessionList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationSessionCreate {
-    ///The selected option's `refund.refundable_amount`; the session is refused when the refund differs.
-    pub expected_refundable_amount: serde_json::Value,
+    /**Optional expected refund total (`refund.refundable_amount` from the preview). When supplied, the session is
+    refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed refund differs; when omitted, the
+    session is confirmed with the refund computed as of `proration_date` (or now). `currency` and the full
+    refund breakdown remain returned by `:preview` and the session.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_refundable_amount: Option<serde_json::Value>,
     ///As in the preview.
     ///Constraint: minItems=1, maxItems=50
     pub items: Vec<CancellationSessionItemInput>,
@@ -5476,26 +5480,21 @@ pub struct CancellationSessionCreate {
 }
 impl CancellationSessionCreate {
     /// Construct this request with every required wire field.
-    pub fn new(
-        expected_refundable_amount: serde_json::Value,
-        items: Vec<CancellationSessionItemInput>,
-        mode: CancellationMode,
-    ) -> Self {
+    pub fn new(items: Vec<CancellationSessionItemInput>, mode: CancellationMode) -> Self {
         Self {
-            expected_refundable_amount,
             items,
             mode,
+            expected_refundable_amount: None,
             proration_date: None,
             reason: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(
-        expected_refundable_amount: serde_json::Value,
         items: Vec<CancellationSessionItemInput>,
         mode: CancellationMode,
     ) -> CancellationSessionCreateBuilder {
-        CancellationSessionCreateBuilder::new(expected_refundable_amount, items, mode)
+        CancellationSessionCreateBuilder::new(items, mode)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -5506,14 +5505,21 @@ pub struct CancellationSessionCreateBuilder {
 }
 impl CancellationSessionCreateBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(
-        expected_refundable_amount: serde_json::Value,
-        items: Vec<CancellationSessionItemInput>,
-        mode: CancellationMode,
-    ) -> Self {
+    pub fn new(items: Vec<CancellationSessionItemInput>, mode: CancellationMode) -> Self {
         Self {
-            value: CancellationSessionCreate::new(expected_refundable_amount, items, mode),
+            value: CancellationSessionCreate::new(items, mode),
         }
+    }
+    #[doc = concat!(
+        "Set the optional `", "expected_refundable_amount", "` request field."
+    )]
+    #[must_use]
+    pub fn expected_refundable_amount(
+        mut self,
+        expected_refundable_amount: serde_json::Value,
+    ) -> Self {
+        self.value.expected_refundable_amount = Some(expected_refundable_amount);
+        self
     }
     #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
     #[must_use]
@@ -5539,8 +5545,12 @@ pub struct CancellationSessionItemInput {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationSessionConfirm {
-    ///The selected option's `refund.refundable_amount` from the session's preview; confirmation is refused when the refund differs.
-    pub expected_refundable_amount: serde_json::Value,
+    /**Optional expected refund total (`refund.refundable_amount` from the session's preview). When supplied,
+    confirmation is refused with 409 `BILLING_CANCELLATION_REFUND_CHANGED` if the computed refund differs; when
+    omitted, the session is confirmed with the refund computed as of `proration_date` (or now). `currency` and
+    the full refund breakdown remain returned by `:preview` and the session.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_refundable_amount: Option<serde_json::Value>,
     pub mode: CancellationMode,
     ///For `immediate`, the `immediate` option's `proration_date` from the session's preview; a whole second, not in the future and at most ten minutes old.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5552,20 +5562,17 @@ pub struct CancellationSessionConfirm {
 }
 impl CancellationSessionConfirm {
     /// Construct this request with every required wire field.
-    pub fn new(expected_refundable_amount: serde_json::Value, mode: CancellationMode) -> Self {
+    pub fn new(mode: CancellationMode) -> Self {
         Self {
-            expected_refundable_amount,
             mode,
+            expected_refundable_amount: None,
             proration_date: None,
             reason: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        expected_refundable_amount: serde_json::Value,
-        mode: CancellationMode,
-    ) -> CancellationSessionConfirmBuilder {
-        CancellationSessionConfirmBuilder::new(expected_refundable_amount, mode)
+    pub fn builder(mode: CancellationMode) -> CancellationSessionConfirmBuilder {
+        CancellationSessionConfirmBuilder::new(mode)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -5576,10 +5583,21 @@ pub struct CancellationSessionConfirmBuilder {
 }
 impl CancellationSessionConfirmBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(expected_refundable_amount: serde_json::Value, mode: CancellationMode) -> Self {
+    pub fn new(mode: CancellationMode) -> Self {
         Self {
-            value: CancellationSessionConfirm::new(expected_refundable_amount, mode),
+            value: CancellationSessionConfirm::new(mode),
         }
+    }
+    #[doc = concat!(
+        "Set the optional `", "expected_refundable_amount", "` request field."
+    )]
+    #[must_use]
+    pub fn expected_refundable_amount(
+        mut self,
+        expected_refundable_amount: serde_json::Value,
+    ) -> Self {
+        self.value.expected_refundable_amount = Some(expected_refundable_amount);
+        self
     }
     #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
     #[must_use]
@@ -5615,7 +5633,7 @@ pub struct CancellationSession {
     pub cooling_off_quota_cost: i64,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub currency: String,
-    ///The refund confirmed when the session was confirmed; null while `open`, `expired`, or when created by the platform.
+    ///The expected refundable amount supplied when the session was confirmed; null while `open`, `expired`, or when omitted on creation or confirmation.
     pub expected_refundable_amount: Option<Money>,
     pub expired_at: Option<chrono::DateTime<chrono::Utc>>,
     pub expires_at: chrono::DateTime<chrono::Utc>,
@@ -5652,8 +5670,9 @@ pub struct CancellationSession {
     pub status: CancellationSessionStatus,
 }
 /**Both `immediate` and `period_end` cancellation previews for the requested items as of one moment. When creating
-or confirming a Cancellation Session with an available option, pass its `mode`, its `refund.refundable_amount`
-as `expected_refundable_amount`, and for `immediate` its `proration_date`.*/
+or confirming a Cancellation Session with an available option, pass its `mode`, optionally its
+`refund.refundable_amount` as `expected_refundable_amount` to reject refund drift, and for `immediate`
+optionally its `proration_date`.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationSessionPreview {
     ///The billing account that currently pays for these items and whose monthly refund quota applies.
