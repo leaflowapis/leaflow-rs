@@ -199,6 +199,21 @@ pub struct UpdateDirectoryAccountRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub username: Option<DirectoryName>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateDashboardRequest {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_public: Option<bool>,
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort_order: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<DashboardVisibilityPatch>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ToolList {
     pub items: Vec<ToolDescriptor>,
@@ -322,6 +337,23 @@ pub struct SubscriptionCheckoutResponse {
     pub checkout_session_id: uuid::Uuid,
     pub order_id: Option<uuid::Uuid>,
     pub subscription: ProjectSubscriptionResource,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SetDashboardMachinesRequest {
+    ///Constraint: maxItems=200
+    pub items: Vec<DashboardMachineInput>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardMachineInput {
+    ///Constraint: maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    pub machine_id: uuid::Uuid,
+    ///Constraint: maxLength=120
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub public_note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort_order: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionList {
@@ -614,6 +646,66 @@ pub struct RenewParticipantRequest {
     pub peer_authorizations: Option<Vec<SignedMessage>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublicDashboardResource {
+    ///Constraint: maxLength=255
+    pub description: String,
+    pub items: Vec<PublicDashboardMachineResource>,
+    ///Constraint: maxLength=64
+    pub name: String,
+    pub realtime: Option<PublicDashboardTicket>,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub visibility: DashboardVisibility,
+}
+///Short-lived read-only EventBus ticket restricted to a single opaque public dashboard topic.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublicDashboardTicket {
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=4096
+    pub ticket: String,
+    ///Constraint: maxLength=256
+    pub topic: String,
+    pub watch_lease_expires_at: chrono::DateTime<chrono::Utc>,
+}
+///Strictly sanitized public machine card. Never exposes project_id, machine_id, hostname, public_key, kernel_release, agent_version, features, or IP addresses.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublicDashboardMachineResource {
+    ///Constraint: maxLength=64
+    pub architecture: Option<String>,
+    ///Constraint: maxLength=8
+    pub country_code: Option<String>,
+    ///Constraint: maxLength=128
+    pub display_name: String,
+    pub hardware: Option<PublicDashboardHardware>,
+    pub item_id: uuid::Uuid,
+    pub online: bool,
+    ///Constraint: maxLength=64
+    pub os_id: Option<String>,
+    ///Constraint: maxLength=128
+    pub os_name: Option<String>,
+    ///Constraint: maxLength=120
+    pub public_note: String,
+    pub sort_order: i32,
+    pub telemetry_supported: bool,
+}
+///Sanitized static hardware subset allowed by the dashboard's visibility policy.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PublicDashboardHardware {
+    ///Constraint: minimum=0
+    pub cpu_cores: i32,
+    ///Constraint: maxLength=255
+    pub cpu_model: Option<String>,
+    ///Constraint: minimum=0
+    pub disk_total_bytes: i64,
+    ///Constraint: maxItems=16
+    pub gpus: Vec<MachineGpu>,
+    ///Constraint: minimum=0
+    pub memory_total_bytes: i64,
+    ///Constraint: minimum=0
+    pub swap_total_bytes: i64,
+    ///Constraint: maxLength=64
+    pub virtualization: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectSubscriptionResource {
     pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
     pub billing_plan_id: Option<uuid::Uuid>,
@@ -744,16 +836,12 @@ pub struct ProjectUsage {
     pub machine_groups_used: i32,
     ///Constraint: minimum=0
     pub machines_used: i32,
-    ///Monthly relay limit in seconds for the effective plan; null means unlimited.
+    ///Active free-tier relayed connections across all free projects owned by this project's owner; null when the project is on a paid plan.
     ///Constraint: minimum=0
-    pub relay_limit_seconds: Option<i64>,
-    ///Start of the next UTC month when monthly relay usage resets.
-    pub relay_reset_at: chrono::DateTime<chrono::Utc>,
+    pub owner_free_relay_sessions: Option<i32>,
+    ///Maximum simultaneous active relayed connections for the effective plan; 0 disables relay, null means unlimited.
     ///Constraint: minimum=0
-    pub relay_used_seconds: i64,
-    ///Calling user's monthly free-tier relay usage across all free projects in seconds; null when the project is on a paid plan.
-    ///Constraint: minimum=0
-    pub user_free_relay_used_seconds: Option<i64>,
+    pub relay_concurrency_limit: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PrivilegeRequestList {
@@ -950,9 +1038,9 @@ pub struct PlanResource {
 pub struct PlanQuotas {
     ///Whether AI automatic privilege review mode is allowed on project machines.
     pub automatic_privilege_review_allowed: bool,
-    ///Maximum concurrent relayed connections in a project; 0 means unlimited.
+    ///Maximum simultaneous active relayed connections in a project (also caps total free-tier relayed connections per owner); 0 disables relay, null means unlimited.
     ///Constraint: minimum=0
-    pub max_concurrent_relay_sessions: i32,
+    pub max_concurrent_relay_sessions: Option<i32>,
     ///Maximum directory groups in a project; null means unlimited.
     ///Constraint: minimum=1
     pub max_directory_groups: Option<i32>,
@@ -962,40 +1050,15 @@ pub struct PlanQuotas {
     ///Maximum machines in a project; null means unlimited.
     ///Constraint: minimum=1
     pub max_machines: Option<i32>,
-    ///Maximum concurrent participants in a single session.
+    ///Maximum distinct collaborating users in a single session (the session owner may still connect from multiple tabs or devices).
     ///Constraint: minimum=1
     pub max_participants_per_session: i32,
     ///Maximum concurrent open sessions per user on one machine.
     ///Constraint: minimum=1
     pub max_sessions_per_account: i32,
-    ///Whether loopback port forwarding and Unix socket direct dial (used by web IDE and port preview) are allowed.
-    pub port_forward_allowed: bool,
-    ///Whether graphical desktop or seamless sessions are allowed over relayed connections.
-    pub relay_desktop_allowed: bool,
-    ///Sustained graphical bitrate cap in kbps over relayed connections; null means uncapped.
+    ///Minutes of input inactivity after which relayed client connections automatically release their relay slot while keeping the remote session alive; null disables idle sleep.
     ///Constraint: minimum=1
-    pub relay_desktop_max_bitrate_kbps: Option<i32>,
-    ///Maximum graphical frame rate over relayed connections; null means uncapped.
-    ///Constraint: minimum=1
-    pub relay_desktop_max_fps: Option<i32>,
-    ///Whether file transfer and browsing are allowed over relayed connections.
-    pub relay_files_allowed: bool,
-    ///Maximum size in bytes of a single regular file transferred over a relayed connection; null means unlimited.
-    ///Constraint: minimum=1
-    pub relay_max_file_size_bytes: Option<i64>,
-    ///Maximum duration in minutes of a single relayed connection; null means unlimited per connection.
-    ///Constraint: minimum=1
-    pub relay_max_session_minutes: Option<i32>,
-    ///Monthly TURN relay allowance in minutes; 0 disables relay, null means unlimited.
-    ///Constraint: minimum=0
-    pub relay_minutes_per_month: Option<i32>,
-    ///Whether port forwarding is allowed over relayed connections (also requires `port_forward_allowed`).
-    pub relay_ports_allowed: bool,
-    ///Number of days machine events, privilege requests, and registrations are retained.
-    ///Constraint: minimum=1
-    pub retention_days: i32,
-    ///Whether creating unattended machine registration tokens through the tenant API is allowed.
-    pub unattended_registration_allowed: bool,
+    pub relay_idle_timeout_minutes: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PendingSubscriptionChange {
@@ -1288,45 +1351,6 @@ pub struct MachineResource {
     pub operating_system: Option<OperatingSystem>,
     pub public_key: PublicKey,
     pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-///The operating system, from the machine's /etc/os-release
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OperatingSystem {
-    ///ID=, such as `debian`
-    pub id: String,
-    ///PRETTY_NAME=, such as `Debian GNU/Linux 13 (trixie)`
-    pub pretty_name: String,
-    ///VERSION_ID=, such as `13`
-    pub version_id: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct MachineHardware {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub booted_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Constraint: minimum=0
-    pub cpu_cores: i32,
-    ///Constraint: maxLength=255
-    pub cpu_model: String,
-    ///Constraint: minimum=0
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cpu_physical_cores: Option<i32>,
-    ///Constraint: minimum=0
-    pub disk_total_bytes: i64,
-    ///Constraint: maxItems=16
-    pub gpus: Vec<MachineGpu>,
-    ///Constraint: minimum=0
-    pub memory_total_bytes: i64,
-    ///Constraint: minimum=0
-    pub swap_total_bytes: i64,
-    ///Constraint: maxLength=64
-    pub virtualization: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct MachineGpu {
-    ///Constraint: minimum=0
-    pub memory_total_bytes: i64,
-    ///Constraint: maxLength=128
-    pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MachineGroupList {
@@ -1749,6 +1773,132 @@ pub struct DesktopState {
     ///The X display, such as `:100`
     pub display: String,
     pub mode: SessionMode,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardList {
+    pub items: Vec<DashboardResource>,
+    ///Constraint: minimum=1
+    pub page: i32,
+    ///Constraint: minimum=1
+    pub page_size: i32,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=255
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub is_public: bool,
+    ///Constraint: minimum=0
+    pub machine_count: i64,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    ///Public share token when generated, or null when the dashboard has never been shared
+    ///Constraint: maxLength=64
+    pub share_token: Option<String>,
+    pub sort_order: i32,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub visibility: DashboardVisibility,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardDetailResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=255
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub is_public: bool,
+    pub items: Vec<DashboardMachineResource>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    ///Constraint: maxLength=64
+    pub share_token: Option<String>,
+    pub sort_order: i32,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub visibility: DashboardVisibility,
+}
+///Field whitelist applied when serving a dashboard publicly and pushing public telemetry.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardVisibility {
+    pub show_country: bool,
+    pub show_cpu: bool,
+    pub show_cpu_model: bool,
+    pub show_disk: bool,
+    pub show_gpu: bool,
+    pub show_hardware: bool,
+    pub show_load: bool,
+    pub show_memory: bool,
+    pub show_network: bool,
+    pub show_os: bool,
+    pub show_processes: bool,
+    pub show_rtt: bool,
+    pub show_temperatures: bool,
+    pub show_uptime: bool,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DashboardMachineResource {
+    ///Constraint: maxLength=64
+    pub architecture: String,
+    ///Constraint: maxLength=8
+    pub country_code: Option<String>,
+    ///Optional per-dashboard alias; empty means fall back to machine_name
+    ///Constraint: maxLength=64
+    pub display_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hardware: Option<MachineHardware>,
+    ///Opaque item identifier used as the card key on public shared views
+    pub item_id: uuid::Uuid,
+    pub machine_group_ids: Vec<String>,
+    pub machine_id: uuid::Uuid,
+    ///Constraint: maxLength=128
+    pub machine_name: String,
+    pub online: bool,
+    pub operating_system: Option<OperatingSystem>,
+    ///Optional short label shown on the public dashboard card
+    ///Constraint: maxLength=120
+    pub public_note: String,
+    pub sort_order: i32,
+    pub telemetry_supported: bool,
+}
+///The operating system, from the machine's /etc/os-release
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OperatingSystem {
+    ///ID=, such as `debian`
+    pub id: String,
+    ///PRETTY_NAME=, such as `Debian GNU/Linux 13 (trixie)`
+    pub pretty_name: String,
+    ///VERSION_ID=, such as `13`
+    pub version_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineHardware {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub booted_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Constraint: minimum=0
+    pub cpu_cores: i32,
+    ///Constraint: maxLength=255
+    pub cpu_model: String,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cpu_physical_cores: Option<i32>,
+    ///Constraint: minimum=0
+    pub disk_total_bytes: i64,
+    ///Constraint: maxItems=16
+    pub gpus: Vec<MachineGpu>,
+    ///Constraint: minimum=0
+    pub memory_total_bytes: i64,
+    ///Constraint: minimum=0
+    pub swap_total_bytes: i64,
+    ///Constraint: maxLength=64
+    pub virtualization: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MachineGpu {
+    ///Constraint: minimum=0
+    pub memory_total_bytes: i64,
+    ///Constraint: maxLength=128
+    pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateSubscriptionRequest {
@@ -2392,6 +2542,120 @@ pub struct CreateDirectoryGroupRequest {
 ///A username or a group name, as useradd(8) and groupadd(8) accept it
 pub type DirectoryName = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateDashboardRequest {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_public: Option<bool>,
+    ///Constraint: maxItems=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub machine_ids: Option<Vec<String>>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort_order: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<DashboardVisibilityPatch>,
+}
+impl CreateDashboardRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            name,
+            description: None,
+            is_public: None,
+            machine_ids: None,
+            sort_order: None,
+            visibility: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(name: String) -> CreateDashboardRequestBuilder {
+        CreateDashboardRequestBuilder::new(name)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateDashboardRequestBuilder {
+    value: CreateDashboardRequest,
+}
+impl CreateDashboardRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            value: CreateDashboardRequest::new(name),
+        }
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "is_public", "` request field.")]
+    #[must_use]
+    pub fn is_public(mut self, is_public: bool) -> Self {
+        self.value.is_public = Some(is_public);
+        self
+    }
+    #[doc = concat!("Set the optional `", "machine_ids", "` request field.")]
+    #[must_use]
+    pub fn machine_ids(mut self, machine_ids: Vec<String>) -> Self {
+        self.value.machine_ids = Some(machine_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort_order", "` request field.")]
+    #[must_use]
+    pub fn sort_order(mut self, sort_order: i32) -> Self {
+        self.value.sort_order = Some(sort_order);
+        self
+    }
+    #[doc = concat!("Set the optional `", "visibility", "` request field.")]
+    #[must_use]
+    pub fn visibility(mut self, visibility: DashboardVisibilityPatch) -> Self {
+        self.value.visibility = Some(visibility);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateDashboardRequest {
+        self.value
+    }
+}
+///Partial update to a dashboard's public field whitelist; omitted fields retain their default or current value.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct DashboardVisibilityPatch {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_country: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_cpu: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_cpu_model: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_disk: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_gpu: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_hardware: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_load: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_memory: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_network: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_os: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_processes: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_rtt: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_temperatures: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_uptime: Option<bool>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChangeSubscriptionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub checkout: Option<CheckoutOptions>,
@@ -2931,6 +3195,10 @@ pub struct DenyPrivilegeRequestRequest {
     ///Constraint: maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ImportDashboardGroupRequest {
+    pub machine_group_id: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MachineSummary {

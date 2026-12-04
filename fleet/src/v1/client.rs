@@ -372,6 +372,11 @@ pub enum CloseSessionApiError {
 pub enum CommitParticipantMigrationApiError {
     Default(Error),
 }
+///Typed error responses for `create-dashboard`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateDashboardApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-directory-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateDirectoryGroupApiError {
@@ -415,6 +420,11 @@ pub enum CreateSessionApiError {
 ///Typed error responses for `create-subscription`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSubscriptionApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-dashboard`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteDashboardApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-directory-group`. One variant per declared non-2xx response.
@@ -482,6 +492,11 @@ pub enum DenyPrivilegeRequestApiError {
 pub enum FindEnrollmentByPairingCodeApiError {
     Default(Error),
 }
+///Typed error responses for `get-dashboard`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetDashboardApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-directory-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetDirectoryAccountApiError {
@@ -547,6 +562,11 @@ pub enum GetPrivilegeAutoApprovalApiError {
 pub enum GetPrivilegeRequestApiError {
     Default(Error),
 }
+///Typed error responses for `get-public-dashboard`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPublicDashboardApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetSessionApiError {
@@ -560,6 +580,21 @@ pub enum GetSessionRtcConfigurationApiError {
 ///Typed error responses for `get-subscription`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetSubscriptionApiError {
+    Default(Error),
+}
+///Typed error responses for `import-dashboard-group`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ImportDashboardGroupApiError {
+    Default(Error),
+}
+///Typed error responses for `issue-public-dashboard-ticket`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum IssuePublicDashboardTicketApiError {
+    Default(Error),
+}
+///Typed error responses for `list-dashboards`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListDashboardsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-directory-accounts`. One variant per declared non-2xx response.
@@ -667,6 +702,11 @@ pub enum RenewParticipantApiError {
 pub enum ReplaceMcpConfigurationApiError {
     Default(Error),
 }
+///Typed error responses for `reset-dashboard-share-token`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ResetDashboardShareTokenApiError {
+    Default(Error),
+}
 ///Typed error responses for `run-machine-command`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RunMachineCommandApiError {
@@ -675,6 +715,11 @@ pub enum RunMachineCommandApiError {
 ///Typed error responses for `send-mcp-request`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SendMcpRequestApiError {
+    Default(Error),
+}
+///Typed error responses for `set-dashboard-machines`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SetDashboardMachinesApiError {
     Default(Error),
 }
 ///Typed error responses for `set-machine-group-members`. One variant per declared non-2xx response.
@@ -695,6 +740,11 @@ pub enum StopMachineCommandApiError {
 ///Typed error responses for `terminate-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum TerminateSessionApiError {
+    Default(Error),
+}
+///Typed error responses for `update-dashboard`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateDashboardApiError {
     Default(Error),
 }
 ///Typed error responses for `update-directory-account`. One variant per declared non-2xx response.
@@ -1548,6 +1598,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CommitParticipantMigrationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a custom telemetry dashboard
+    ///
+    /// Creates a custom monitoring dashboard in the current project. A project may have at most
+    /// 50 dashboards, and each dashboard may reference at most 200 machines.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// Fails with:
+    /// - `DASHBOARD_NAME_TAKEN` when another dashboard in the project uses the name;
+    /// - `DASHBOARD_LIMIT_REACHED` when the project already has 50 dashboards;
+    /// - `MACHINE_NOT_FOUND` when any requested machine does not belong to the project.
+    ///
+    /// `POST /api/v1/dashboards`
+    pub async fn create_dashboard(
+        &self,
+        request: CreateDashboardRequest,
+    ) -> Result<DashboardDetailResource, ApiOpError<CreateDashboardApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dashboards");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateDashboardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateDashboardApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2422,6 +2560,82 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateSubscriptionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a custom telemetry dashboard
+    ///
+    /// Permanently deletes a custom dashboard and revokes any active public sharing stream.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// `DELETE /api/v1/dashboards/{dashboardId}`
+    pub async fn delete_dashboard(
+        &self,
+        dashboard_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteDashboardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteDashboardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteDashboardApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3507,6 +3721,90 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(FindEnrollmentByPairingCodeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get a custom telemetry dashboard
+    ///
+    /// Returns the dashboard metadata, visibility policy, and ordered active machines.
+    ///
+    /// `GET /api/v1/dashboards/{dashboardId}`
+    pub async fn get_dashboard(
+        &self,
+        dashboard_id: impl AsRef<str>,
+    ) -> Result<DashboardDetailResource, ApiOpError<GetDashboardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetDashboardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetDashboardApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4670,6 +4968,93 @@ impl HttpClient {
             }))
         }
     }
+    /// Get a publicly shared telemetry dashboard
+    ///
+    /// Returns a strictly sanitized, read-only snapshot of a publicly shared dashboard together
+    /// with an optional short-lived, single-topic EventBus read ticket. Does not require
+    /// authentication. Returns `404 DASHBOARD_NOT_FOUND` whenever the token is unknown or public
+    /// sharing is disabled.
+    ///
+    /// `GET /api/v1/public/dashboards/{shareToken}`
+    pub async fn get_public_dashboard(
+        &self,
+        share_token: impl AsRef<str>,
+    ) -> Result<PublicDashboardResource, ApiOpError<GetPublicDashboardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/public/dashboards/{}",
+                __pct_encode_path_segment(share_token.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPublicDashboardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPublicDashboardApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get a session
     ///
     /// `GET /api/v1/sessions/{sessionId}`
@@ -4763,12 +5148,9 @@ impl HttpClient {
     /// Fails with:
     /// - `SESSION_CLOSED` when the session has ended;
     /// - `SESSION_ACCESS_DENIED` when the caller may not join the session;
-    /// - `RELAY_DESKTOP_NOT_ALLOWED` when `relay=true` on a graphical session whose plan does not
-    ///   permit relayed graphical sessions;
-    /// - `RELAY_QUOTA_EXCEEDED` when `relay=true` and the project or account exhausted its relay
-    ///   allowance;
-    /// - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project reached its active
-    ///   relayed connection limit.
+    /// - `RELAY_NOT_ALLOWED` when `relay=true` and the effective plan disables relayed connections;
+    /// - `RELAY_CONCURRENCY_LIMIT_REACHED` when `relay=true` and the project or free-tier owner
+    ///   reached its active relayed connection limit.
     ///
     /// `GET /api/v1/sessions/{sessionId}/rtc-configuration`
     pub async fn get_session_rtc_configuration(
@@ -4921,6 +5303,279 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetSubscriptionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Import machines from a machine group into a dashboard
+    ///
+    /// Appends active machines from the given machine group that are not already on the dashboard,
+    /// preserving existing items and respecting the 200-machine dashboard cap.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// `POST /api/v1/dashboards/{dashboardId}/import-group`
+    pub async fn import_dashboard_group(
+        &self,
+        dashboard_id: impl AsRef<str>,
+        request: ImportDashboardGroupRequest,
+    ) -> Result<DashboardDetailResource, ApiOpError<ImportDashboardGroupApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}/import-group",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ImportDashboardGroupApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ImportDashboardGroupApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Renew a read-only EventBus ticket for a public dashboard
+    ///
+    /// Issues a fresh read-only EventBus ticket scoped strictly to this public dashboard's opaque
+    /// broadcast stream key and renews its debounced telemetry watch lease. Does not require
+    /// authentication. Returns `404 DASHBOARD_NOT_FOUND` when unknown or disabled.
+    ///
+    /// `POST /api/v1/public/dashboards/{shareToken}/ticket`
+    pub async fn issue_public_dashboard_ticket(
+        &self,
+        share_token: impl AsRef<str>,
+    ) -> Result<PublicDashboardTicket, ApiOpError<IssuePublicDashboardTicketApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/public/dashboards/{}/ticket",
+                __pct_encode_path_segment(share_token.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<IssuePublicDashboardTicketApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(IssuePublicDashboardTicketApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List custom telemetry dashboards
+    ///
+    /// Returns the custom monitoring dashboards of the current project, ordered by `sort_order`
+    /// ascending and then `name` ascending.
+    ///
+    /// `GET /api/v1/dashboards`
+    pub async fn list_dashboards(
+        &self,
+        page: Option<i64>,
+        page_size: Option<i64>,
+        keyword: Option<impl AsRef<str>>,
+    ) -> Result<DashboardList, ApiOpError<ListDashboardsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dashboards");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = keyword {
+                query_params.push(("keyword".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListDashboardsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListDashboardsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -7030,6 +7685,94 @@ impl HttpClient {
             }))
         }
     }
+    /// Reset a dashboard share token
+    ///
+    /// Rotates both the public `share_token` and the underlying EventBus stream key so previous
+    /// links and real-time subscriptions are immediately revoked.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// `POST /api/v1/dashboards/{dashboardId}:resetShareToken`
+    pub async fn reset_dashboard_share_token(
+        &self,
+        dashboard_id: impl AsRef<str>,
+    ) -> Result<DashboardDetailResource, ApiOpError<ResetDashboardShareTokenApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}:resetShareToken",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ResetDashboardShareTokenApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ResetDashboardShareTokenApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Run a command
     ///
     /// Runs one command line on the machine as the caller's account, with its login shell, and
@@ -7250,6 +7993,97 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SendMcpRequestApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Replace ordered machines on a dashboard
+    ///
+    /// Atomically replaces the ordered machine list (with optional per-dashboard alias and public
+    /// note) on the specified dashboard. Supports up to 200 machines.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// `PUT /api/v1/dashboards/{dashboardId}/machines`
+    pub async fn set_dashboard_machines(
+        &self,
+        dashboard_id: impl AsRef<str>,
+        request: SetDashboardMachinesRequest,
+    ) -> Result<DashboardDetailResource, ApiOpError<SetDashboardMachinesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}/machines",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.put(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SetDashboardMachinesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SetDashboardMachinesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -7618,6 +8452,97 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(TerminateSessionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a custom telemetry dashboard
+    ///
+    /// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling
+    /// public sharing immediately revokes real-time broadcast across all replicas.
+    ///
+    /// Requires `fleet:dashboards.manage`.
+    ///
+    /// `PATCH /api/v1/dashboards/{dashboardId}`
+    pub async fn update_dashboard(
+        &self,
+        dashboard_id: impl AsRef<str>,
+        request: UpdateDashboardRequest,
+    ) -> Result<DashboardDetailResource, ApiOpError<UpdateDashboardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dashboards/{}",
+                __pct_encode_path_segment(dashboard_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateDashboardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateDashboardApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
