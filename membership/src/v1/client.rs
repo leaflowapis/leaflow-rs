@@ -308,6 +308,11 @@ pub enum CancelMembershipDowngradeApiError {
 pub enum CreateMembershipApiError {
     Default(Error),
 }
+///Typed error responses for `delete-membership`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteMembershipApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-membership`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetMembershipApiError {
@@ -496,6 +501,101 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateMembershipApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Cancel a membership
+    ///
+    /// Immediately cancels an active membership, revokes unused benefits, and ends its Billing subscription. Returns
+    /// 200 with the updated membership and `cancellation_id`. To preview refundable amounts first, call Billing's
+    /// `preview-cancellation`. Repeating this request on a membership that is already ended by cancellation returns it
+    /// with the same `cancellation_id`.
+    ///
+    /// Refused with 409 `MEMBERSHIP_NOT_ACTIVE` when the membership is not active (for a pending purchase awaiting
+    /// checkout or payment, expire its Checkout Session or cancel its order in Billing instead), or 422
+    /// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+    /// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is
+    /// exceeded (turn off `auto_renew` on the subscription in Billing to stop future renewals without canceling
+    /// early). Returns 403 `MEMBERSHIP_ACCOUNT_DELETING` while the caller's account deletion is pending, or 403
+    /// `MEMBERSHIP_ACCOUNT_UNUSABLE` when the account is deleted, suspended or banned.
+    ///
+    /// `DELETE /api/v1/memberships/{membershipId}`
+    pub async fn delete_membership(
+        &self,
+        membership_id: impl AsRef<str>,
+    ) -> Result<MembershipCancellation, ApiOpError<DeleteMembershipApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/memberships/{}",
+                __pct_encode_path_segment(membership_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteMembershipApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteMembershipApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

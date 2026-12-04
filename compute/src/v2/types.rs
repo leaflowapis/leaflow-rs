@@ -8,19 +8,6 @@
 #![allow(clippy::let_unit_value)]
 #![allow(unreachable_patterns)]
 use serde::{Deserialize, Serialize};
-/// Serde normally maps both a missing `Option<T>` field and an
-/// explicit JSON null to `None`. Wrapping the decoded value in
-/// `Some` retains the field-presence bit for `Option<Option<T>>`.
-mod tri_state_serde {
-    use serde::{Deserialize, Deserializer};
-    pub fn deserialize<'de, D, T>(de: D) -> Result<Option<T>, D::Error>
-    where
-        D: Deserializer<'de>,
-        T: Deserialize<'de>,
-    {
-        T::deserialize(de).map(Some)
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeTypeListResponseBody {
     pub items: Vec<VolumeTypeResource>,
@@ -1412,46 +1399,46 @@ pub struct ElasticIpChangeResponseBody {
 pub struct DisassociateIpv6CidrBlockRequestBody {
     pub ipv6_cidr_block_id: VirtualPrivateCloudIpv6CidrBlockId,
 }
-///The snapshot as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The snapshot as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteVolumeSnapshotResponseBody {
-    ///The Billing Cancellation Session for the snapshot's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the snapshot's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub volume_snapshot: VolumeSnapshotResource,
 }
-///The volume as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The volume as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteVolumeResponseBody {
-    ///The Billing Cancellation Session for the volume's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the volume's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub volume: VolumeResource,
 }
-///The volume backup as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The volume backup as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteVolumeBackupResponseBody {
-    ///The Billing Cancellation Session for the volume backup's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the volume backup's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub volume_backup: VolumeBackupResource,
 }
-///The private image as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The private image as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeletePrivateImageResponseBody {
-    ///The Billing Cancellation Session for the private image's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the private image's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub private_image: PrivateImageResource,
 }
-///The instance as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The instance as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteInstanceResponseBody {
-    ///The Billing Cancellation Session for the instance's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the instance's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub instance: Instance,
 }
-///The elastic IP as it is when the deletion is accepted, and the Billing Cancellation Session created or opened when subscription items pay for it.
+///The elastic IP as it is when the release is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteElasticIpResponseBody {
-    ///The Billing Cancellation Session for the elastic IP's subscription items; null when no subscription item pays for it.
-    pub cancellation_session: Option<BillingCancellationSession>,
+    ///The Billing cancellation ID started for the elastic IP's subscription items; null when no subscription item pays for it.
+    pub cancellation_id: Option<uuid::Uuid>,
     pub elastic_ip: ElasticIp,
 }
 ///The new snapshot, `pending` until its order is accepted, and its Checkout Session.
@@ -1481,7 +1468,7 @@ pub struct VolumeSnapshotResource {
     ///The Billing order item for this resource.
     pub order_item_id: Option<uuid::Uuid>,
     pub region_id: RegionId,
-    ///The subscription item that pays for this snapshot, with the resource it pays for, so that a cancellation through Billing can name what it releases. Empty when no subscription item pays for it, and once it is released.
+    ///The subscription item canceled in Billing when deleting this snapshot (pass it to Billing's `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no subscription item pays for it, and once it is released.
     pub release_set: Vec<ReleaseSetItem>,
     ///Capacity of the source volume when the snapshot was created. A volume restored from it cannot be smaller
     pub size_gib: i64,
@@ -1650,7 +1637,7 @@ pub struct VolumeResource {
     pub order_item_id: Option<uuid::Uuid>,
     pub performance: VolumePerformance,
     pub region_id: RegionId,
-    ///The subscription items a cancellation through Billing has to cover to release this volume: its own, each with the resource it pays for, so that each line of a cancellation can name what it releases. Snapshots have no individual items. A boot volume is released only with its instance, so for a boot volume the set is that of the instance. Items that have ended are not listed, and the set is empty when no item pays for any of them.
+    ///The subscription items canceled in Billing when deleting this volume (pass them to Billing's `preview-cancellation` to preview refunds): its own, each with the resource it pays for. Snapshots have their own subscription items when metered separately. A boot volume with `on_instance_release: delete` is released only with its instance, so for a boot volume the set is that of the instance. Items that have ended are not listed, and the set is empty when no item pays for any of them.
     pub release_set: Vec<ReleaseSetItem>,
     pub size_gib: i64,
     ///`pending` until the volume is created, with no storage allocated before the order is accepted; then `available`, or `in_use` once attached. `failed` means the volume was not created; `failure_reason` states why. `error` means the volume is broken. A value naming an operation in progress (`resizing`, `retyping`, `reverting`, `attaching`, `detaching`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the volume refuses another operation until it ends.
@@ -2024,7 +2011,7 @@ pub struct VolumeBackupResource {
     ///The Billing order item for this resource.
     pub order_item_id: Option<uuid::Uuid>,
     pub region_id: RegionId,
-    ///The subscription item that pays for this volume backup, with the resource it pays for, so that a cancellation through Billing can name what it releases. Empty when no subscription item pays for it, and once it is released.
+    ///The subscription item canceled in Billing when deleting this volume backup (pass it to Billing's `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no subscription item pays for it, and once it is released.
     pub release_set: Vec<ReleaseSetItem>,
     ///Capacity of the source volume when the backup was created. A restored volume cannot be smaller than this
     pub size_gib: i64,
@@ -2432,7 +2419,7 @@ pub struct PrivateImageResource {
     pub os_family: String,
     pub os_version: String,
     pub region_id: RegionId,
-    ///The subscription item that pays for this private image, with the resource it pays for, so that a cancellation through Billing can name what it releases. Empty when no subscription item pays for it, and once it is released.
+    ///The subscription item canceled in Billing when deleting this private image (pass it to Billing's `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no subscription item pays for it, and once it is released.
     pub release_set: Vec<ReleaseSetItem>,
     ///Storage occupied by the project image, in bytes. Zero until the capture reports its size. It does not change what the image costs.
     pub size_bytes: i64,
@@ -2800,9 +2787,9 @@ pub struct LaunchTemplateDataVolume {
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum LaunchTemplateDataVolumeOnInstanceRelease {
-    #[default]
     #[serde(rename = "delete")]
     Delete,
+    #[default]
     #[serde(rename = "detach")]
     Detach,
 }
@@ -3859,7 +3846,7 @@ pub struct CreateInstanceRequestBodyLabels {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NewDataVolume {
     pub billing: BillingChoice,
-    ///What releasing the instance does to this volume. `delete` deletes it with the instance; `detach` keeps it, still billed on its own terms, for you to attach elsewhere or delete.
+    ///What releasing the instance does to this volume. `detach` (the default) keeps it, still billed on its own terms, for you to attach elsewhere or delete; `delete` deletes it together with the instance.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub on_instance_release: Option<NewDataVolumeOnInstanceRelease>,
     ///Within the volume type's `min_size_gib` and `max_size_gib` and a multiple of its `size_step_gib`.
@@ -3867,12 +3854,12 @@ pub struct NewDataVolume {
     pub size_gib: i64,
     pub volume_type_id: VolumeTypeId,
 }
-///What releasing the instance does to this volume. `delete` deletes it with the instance; `detach` keeps it, still billed on its own terms, for you to attach elsewhere or delete.
+///What releasing the instance does to this volume. `detach` (the default) keeps it, still billed on its own terms, for you to attach elsewhere or delete; `delete` deletes it together with the instance.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum NewDataVolumeOnInstanceRelease {
-    #[default]
     #[serde(rename = "delete")]
     Delete,
+    #[default]
     #[serde(rename = "detach")]
     Detach,
 }
@@ -4180,7 +4167,7 @@ pub struct ElasticIp {
     pub line_id: InternetLineId,
     pub order_id: Option<uuid::Uuid>,
     pub region_id: RegionId,
-    ///The subscription items a cancellation through Billing has to cover to release this elastic IP, both the address's and the network's, each with the resource it pays for, so that each line of a cancellation can name what it releases. An item that has ended is not listed, and the set is empty when no item pays for the elastic IP.
+    ///The subscription items canceled in Billing when releasing this elastic IP (pass them to Billing's `preview-cancellation` to preview refunds), both the address's and the network's, each with the resource it pays for. An item that has ended is not listed, and the set is empty when no item pays for the elastic IP.
     pub release_set: Vec<ReleaseSetItem>,
     ///When the address was released; null while it is held.
     pub released_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -5822,6 +5809,9 @@ impl AsRef<str> for NewBootVolumeOnInstanceRelease {
 }
 ///Compute Image TypeID. UUID text is not accepted.
 pub type ImageId = String;
+/**An existing boot volume supplied at launch. It retains its own Billing subscription and always uses
+`on_instance_release: detach`. Separately billed prepaid volumes (whose `subscription_id` differs from the
+instance's) only allow `on_instance_release: detach` (422 if `delete` is requested).*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ExistingBootVolume {
     ///The existing account used to log in to this volume's operating system.
@@ -5954,118 +5944,6 @@ pub struct BillingComponentDimensions {
     /// `additionalProperties` value schema.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
-}
-/**A Billing Cancellation Session that Compute created or opened to release a resource and the subscription items
-in its release set. Billing owns it; read its preview, confirm, expire, or track its progress and any refund
-there by `id`.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct BillingCancellationSession {
-    ///When an `open` session expires if not confirmed.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
-    /**Confirmed cancellation mode (`immediate` or `period_end`). Absent or null while `status` is `open` or
-    `expired`.*/
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub mode: Option<Option<CancellationMode>>,
-    ///When the items end and the resources are released; absent or null while Billing has not fixed it.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub scheduled_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
-    pub status: CancellationSessionStatus,
-}
-/**Lifecycle state of a Cancellation Session (and each of its items):
-
-- `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
-- `expired`: ended without confirmation.
-- `requested`: confirmed `immediate` cancellation; release has not begun.
-- `scheduled`: confirmed `period_end` cancellation; release has not begun.
-- `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
-- `completed`: all items have ended and any refunds or credit notes have been issued.
-- `canceled`: withdrawn before release began; the items continue.
-- `failed`: refused by the owning service before release; the items continue and can be canceled again.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CancellationSessionStatus {
-    #[default]
-    #[serde(rename = "open")]
-    Open,
-    #[serde(rename = "expired")]
-    Expired,
-    #[serde(rename = "requested")]
-    Requested,
-    #[serde(rename = "scheduled")]
-    Scheduled,
-    #[serde(rename = "releasing")]
-    Releasing,
-    #[serde(rename = "completed")]
-    Completed,
-    #[serde(rename = "canceled")]
-    Canceled,
-    #[serde(rename = "failed")]
-    Failed,
-}
-impl CancellationSessionStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Open => "open",
-            Self::Expired => "expired",
-            Self::Requested => "requested",
-            Self::Scheduled => "scheduled",
-            Self::Releasing => "releasing",
-            Self::Completed => "completed",
-            Self::Canceled => "canceled",
-            Self::Failed => "failed",
-        }
-    }
-}
-impl ::std::fmt::Display for CancellationSessionStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CancellationSessionStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**When subscriptions end. `immediate` ends them now and refunds the unused value under their refund terms;
-`period_end` ends them at the end of their paid period. The cancellation terms fixed when a subscription was
-bought decide which modes it allows: a prepaid one whose terms allow only the end of its paid period ends only
-then. Pay-as-you-go items have no paid period: they end only immediately on their own, and at the end of the
-paid period when canceled together with prepaid items. Billing refuses a mode that is not allowed with HTTP 422
-`BILLING_CANCELLATION_MODE_FIXED`.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CancellationMode {
-    #[default]
-    #[serde(rename = "immediate")]
-    Immediate,
-    #[serde(rename = "period_end")]
-    PeriodEnd,
-}
-impl CancellationMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Immediate => "immediate",
-            Self::PeriodEnd => "period_end",
-        }
-    }
-}
-impl ::std::fmt::Display for CancellationMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CancellationMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AvailabilityZoneListResponseBody {
@@ -6219,6 +6097,9 @@ impl AsRef<str> for AttackDirection {
         self.as_str()
     }
 }
+/**Attaches an existing volume to the instance. Attached volumes default to `on_instance_release: detach`;
+separately billed prepaid volumes (whose `subscription_id` differs from the instance's) only allow
+`on_instance_release: detach` (422 if `delete` is requested).*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AttachVolumeRequestBody {
     pub volume_id: VolumeId,
@@ -6852,37 +6733,6 @@ impl ::std::fmt::Display for AttackEndSource {
     }
 }
 impl AsRef<str> for AttackEndSource {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**How a service executes a Billing Cancellation Session. `automatic` creates and confirms the session immediately
-under Billing's rules (`immediate` when allowed, `period_end` when terms allow only the end of the paid period,
-or refused when the cooling-off quota is exceeded). `deferred` opens a Cancellation Session in `open` status
-without locking or refunding yet so the customer can preview options and confirm in Billing; a session not
-confirmed by its deadline expires.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CancellationSessionMode {
-    #[default]
-    #[serde(rename = "automatic")]
-    Automatic,
-    #[serde(rename = "deferred")]
-    Deferred,
-}
-impl CancellationSessionMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Automatic => "automatic",
-            Self::Deferred => "deferred",
-        }
-    }
-}
-impl ::std::fmt::Display for CancellationSessionMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CancellationSessionMode {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

@@ -477,6 +477,11 @@ pub enum DeletePeerConnectionApiError {
 pub enum DeletePrivilegeAutoApprovalApiError {
     Default(Error),
 }
+///Typed error responses for `delete-subscription`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteSubscriptionApiError {
+    Default(Error),
+}
 ///Typed error responses for `deny-enrollment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DenyEnrollmentApiError {
@@ -3448,6 +3453,93 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeletePrivilegeAutoApprovalApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Cancel the project's paid plan subscription
+    ///
+    /// Immediately cancels the current project's active or suspended paid plan subscription in Billing
+    /// and falls back to the default free plan without deleting existing machines or data. Requires
+    /// `fleet:subscription.manage`. Returns 200 with the updated subscription state and `cancellation_id`.
+    /// To preview refundable amounts first, call Billing's `preview-cancellation`.
+    ///
+    /// Fails with:
+    /// - 409 when no paid subscription can be canceled (for a pending purchase awaiting checkout or
+    ///   payment, expire its Checkout Session or cancel its order in Billing instead);
+    /// - 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+    ///   `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
+    ///   refund quota is exceeded (turn off `auto_renew` on the subscription in Billing to stop future
+    ///   renewals without canceling early).
+    ///
+    /// `DELETE /api/v1/subscription`
+    pub async fn delete_subscription(
+        &self,
+    ) -> Result<DeleteSubscriptionResponse, ApiOpError<DeleteSubscriptionApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/subscription");
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteSubscriptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteSubscriptionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

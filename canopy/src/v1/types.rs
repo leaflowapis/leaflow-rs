@@ -2645,6 +2645,13 @@ impl AsRef<str> for EmbeddingRequestEncodingFormat {
         self.as_str()
     }
 }
+///The disabled enablement and its Billing cancellation ID.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DeleteEnablementResponseBody {
+    ///The Billing cancellation ID started for the enablement's subscription; null when no subscription item was canceled.
+    pub cancellation_id: Option<uuid::Uuid>,
+    pub enablement: EnablementResource,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DecisionResponse {
     pub answers: Vec<DecisionAnswer>,

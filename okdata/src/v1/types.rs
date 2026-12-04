@@ -9122,6 +9122,13 @@ pub struct FieldViolation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
+///The disabled enablement and its Billing cancellation ID.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DeleteEnablementResponseBody {
+    ///The Billing cancellation ID started for the enablement's subscription; null when no subscription item was canceled.
+    pub cancellation_id: Option<uuid::Uuid>,
+    pub enablement: EnablementResource,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatorResponse {
     ///Returned record, or null when meta.result_status is empty.

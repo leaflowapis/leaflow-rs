@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 ///Cancellation and refund progress are independent. Unknown money amounts and currencies are null; cancellation completion does not confirm cash settlement.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RefundProgress {
-    pub cancellation_session_id: uuid::Uuid,
-    pub cancellation_session_status: CancellationSessionStatus,
+    pub cancellation_id: uuid::Uuid,
+    pub cancellation_status: CancellationStatus,
     pub customer_refund: CustomerRefundProgress,
     ///UTC RFC 3339 timestamp.
     pub observed_at: chrono::DateTime<chrono::Utc>,
@@ -70,56 +70,36 @@ impl AsRef<str> for SupplierRefundProgressReason {
         self.as_str()
     }
 }
-/**Lifecycle state of a Cancellation Session (and each of its items):
+/**Lifecycle state of a cancellation (and each of its items):
 
-- `open`: deferred session waiting for confirmation; nothing is locked or refunded yet.
-- `expired`: ended without confirmation.
-- `requested`: confirmed `immediate` cancellation; release has not begun.
-- `scheduled`: confirmed `period_end` cancellation; release has not begun.
-- `releasing`: release has begun; irreversible and can no longer be withdrawn or refused.
-- `completed`: all items have ended and any refunds or credit notes have been issued.
-- `canceled`: withdrawn before release began; the items continue.
-- `failed`: refused by the owning service before release; the items continue and can be canceled again.*/
+- `releasing`: Cancellation is confirmed and locked; the owning service is releasing the resources.
+- `completed`: All items have ended and any applicable credit notes and refunds have been issued.
+- `canceled`: Aborted by the owning service before any destructive release began; items continue.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CancellationSessionStatus {
+pub enum CancellationStatus {
     #[default]
-    #[serde(rename = "open")]
-    Open,
-    #[serde(rename = "expired")]
-    Expired,
-    #[serde(rename = "requested")]
-    Requested,
-    #[serde(rename = "scheduled")]
-    Scheduled,
     #[serde(rename = "releasing")]
     Releasing,
     #[serde(rename = "completed")]
     Completed,
     #[serde(rename = "canceled")]
     Canceled,
-    #[serde(rename = "failed")]
-    Failed,
 }
-impl CancellationSessionStatus {
+impl CancellationStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Open => "open",
-            Self::Expired => "expired",
-            Self::Requested => "requested",
-            Self::Scheduled => "scheduled",
             Self::Releasing => "releasing",
             Self::Completed => "completed",
             Self::Canceled => "canceled",
-            Self::Failed => "failed",
         }
     }
 }
-impl ::std::fmt::Display for CancellationSessionStatus {
+impl ::std::fmt::Display for CancellationStatus {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for CancellationSessionStatus {
+impl AsRef<str> for CancellationStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -632,7 +612,7 @@ pub struct Plan {
     pub provider_plan_id: String,
     pub region_id: String,
 }
-///A verified price option for one billing period. Its Billing price must currently be available, use period-end cancellation without an automatic refund, and match this provider plan and region. Archived snapshots, unknown periods and unverified prices are excluded. Selection does not bypass current permissions, Price validation or disabled purchase controls. Billing owns prices and checkout amounts.
+///A verified price option for one billing period. Its Billing price must currently be available, have `early_cancellation_policy: disallowed` without an automatic refund, and match this provider plan and region. Archived snapshots, unknown periods and unverified prices are excluded. Selection does not bypass current permissions, Price validation or disabled purchase controls. Billing owns prices and checkout amounts.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PriceOption {
     #[serde(skip_serializing_if = "Option::is_none")]

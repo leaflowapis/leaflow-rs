@@ -198,6 +198,13 @@ impl MembershipCreateBuilder {
         self.value
     }
 }
+///The canceled membership and its Billing cancellation ID.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MembershipCancellation {
+    ///The Billing cancellation ID started for the membership's subscription; null when no subscription item was canceled.
+    pub cancellation_id: Option<uuid::Uuid>,
+    pub membership: Membership,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Membership {
     pub billing_account_id: i64,

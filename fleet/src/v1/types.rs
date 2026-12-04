@@ -821,144 +821,6 @@ impl AsRef<str> for CapacityComparisonBasis {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ProjectSubscriptionResource {
-    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub billing_plan_id: Option<uuid::Uuid>,
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub current_period_end: Option<chrono::DateTime<chrono::Utc>>,
-    pub effective_until: Option<chrono::DateTime<chrono::Utc>>,
-    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub entitlement_source: SubscriptionEntitlementSource,
-    pub failure_reason: Option<SubscriptionFailureReason>,
-    pub order_id: Option<uuid::Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pending_change: Option<PendingSubscriptionChange>,
-    pub plan: PlanResource,
-    pub status: SubscriptionStatus,
-    pub subscribed_plan_id: Option<uuid::Uuid>,
-    pub subscription_id: Option<uuid::Uuid>,
-    pub usage: ProjectUsage,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SubscriptionStatus {
-    #[default]
-    #[serde(rename = "free")]
-    Free,
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "ended")]
-    Ended,
-}
-impl SubscriptionStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Free => "free",
-            Self::Pending => "pending",
-            Self::Active => "active",
-            Self::Suspended => "suspended",
-            Self::Failed => "failed",
-            Self::Ended => "ended",
-        }
-    }
-}
-impl ::std::fmt::Display for SubscriptionStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SubscriptionStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SubscriptionFailureReason {
-    #[default]
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl SubscriptionFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::CheckoutExpired => "checkout_expired",
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for SubscriptionFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SubscriptionFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SubscriptionEntitlementSource {
-    #[default]
-    #[serde(rename = "default")]
-    Default,
-    #[serde(rename = "subscription")]
-    Subscription,
-    #[serde(rename = "grant")]
-    Grant,
-}
-impl SubscriptionEntitlementSource {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Default => "default",
-            Self::Subscription => "subscription",
-            Self::Grant => "grant",
-        }
-    }
-}
-impl ::std::fmt::Display for SubscriptionEntitlementSource {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SubscriptionEntitlementSource {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ProjectUsage {
-    ///Constraint: minimum=0
-    pub active_relay_sessions: i32,
-    ///Constraint: minimum=0
-    pub directory_groups_used: i32,
-    ///Constraint: minimum=0
-    pub machine_groups_used: i32,
-    ///Constraint: minimum=0
-    pub machines_used: i32,
-    ///Active free-tier relayed connections across all free projects owned by this project's owner; null when the project is on a paid plan.
-    ///Constraint: minimum=0
-    pub owner_free_relay_sessions: Option<i32>,
-    ///Maximum simultaneous active relayed connections for the effective plan; 0 disables relay, null means unlimited.
-    ///Constraint: minimum=0
-    pub relay_concurrency_limit: Option<i32>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PrivilegeRequestList {
     pub items: Vec<PrivilegeRequestResource>,
     ///Constraint: minimum=1
@@ -1129,58 +991,6 @@ impl AsRef<str> for PrivilegeAutoApprovalMode {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PlanList {
     pub items: Vec<PlanResource>,
-}
-/**A Fleet plan tier. Prices and currencies are managed exclusively in Billing; query Billing
-using `billing_plan_id` (and optional `billing_price_ids`).*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PlanResource {
-    ///Optional Billing Feature lookup key mapped to this plan; null when unmapped.
-    pub billing_feature_key: Option<String>,
-    ///Billing Plan ID for paid plans; null for the default free plan.
-    pub billing_plan_id: Option<uuid::Uuid>,
-    ///Optional curated Billing Price IDs associated with this plan; when empty, query Billing for all active prices of `billing_plan_id`.
-    pub billing_price_ids: Vec<String>,
-    pub description: String,
-    pub id: uuid::Uuid,
-    pub is_default: bool,
-    pub lookup_key: String,
-    pub name: String,
-    pub quotas: PlanQuotas,
-    pub rank: i32,
-}
-///Capability switches and quota limits enforced for a Fleet plan. Null limits mean unlimited.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PlanQuotas {
-    ///Whether AI automatic privilege review mode is allowed on project machines.
-    pub automatic_privilege_review_allowed: bool,
-    ///Maximum simultaneous active relayed connections in a project (also caps total free-tier relayed connections per owner); 0 disables relay, null means unlimited.
-    ///Constraint: minimum=0
-    pub max_concurrent_relay_sessions: Option<i32>,
-    ///Maximum directory groups in a project; null means unlimited.
-    ///Constraint: minimum=1
-    pub max_directory_groups: Option<i32>,
-    ///Maximum machine groups in a project; null means unlimited.
-    ///Constraint: minimum=1
-    pub max_machine_groups: Option<i32>,
-    ///Maximum machines in a project; null means unlimited.
-    ///Constraint: minimum=1
-    pub max_machines: Option<i32>,
-    ///Maximum distinct collaborating users in a single session (the session owner may still connect from multiple tabs or devices).
-    ///Constraint: minimum=1
-    pub max_participants_per_session: i32,
-    ///Maximum concurrent open sessions per user on one machine.
-    ///Constraint: minimum=1
-    pub max_sessions_per_account: i32,
-    ///Minutes of input inactivity after which relayed client connections automatically release their relay slot while keeping the remote session alive; null disables idle sleep.
-    ///Constraint: minimum=1
-    pub relay_idle_timeout_minutes: Option<i32>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PendingSubscriptionChange {
-    pub checkout_session_id: uuid::Uuid,
-    pub effective: PlanChangeEffective,
-    pub order_id: Option<uuid::Uuid>,
-    pub plan_id: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ParticipantList {
@@ -1888,6 +1698,203 @@ pub struct DesktopState {
     ///The X display, such as `:100`
     pub display: String,
     pub mode: SessionMode,
+}
+///The updated project subscription state and the Billing cancellation ID.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DeleteSubscriptionResponse {
+    ///The Billing cancellation ID started for the project's paid subscription; null when no subscription item was canceled.
+    pub cancellation_id: Option<uuid::Uuid>,
+    pub subscription: ProjectSubscriptionResource,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectSubscriptionResource {
+    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub billing_plan_id: Option<uuid::Uuid>,
+    pub checkout_session_id: Option<uuid::Uuid>,
+    pub current_period_end: Option<chrono::DateTime<chrono::Utc>>,
+    pub effective_until: Option<chrono::DateTime<chrono::Utc>>,
+    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub entitlement_source: SubscriptionEntitlementSource,
+    pub failure_reason: Option<SubscriptionFailureReason>,
+    pub order_id: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_change: Option<PendingSubscriptionChange>,
+    pub plan: PlanResource,
+    pub status: SubscriptionStatus,
+    pub subscribed_plan_id: Option<uuid::Uuid>,
+    pub subscription_id: Option<uuid::Uuid>,
+    pub usage: ProjectUsage,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionStatus {
+    #[default]
+    #[serde(rename = "free")]
+    Free,
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "suspended")]
+    Suspended,
+    #[serde(rename = "failed")]
+    Failed,
+    #[serde(rename = "ended")]
+    Ended,
+}
+impl SubscriptionStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Free => "free",
+            Self::Pending => "pending",
+            Self::Active => "active",
+            Self::Suspended => "suspended",
+            Self::Failed => "failed",
+            Self::Ended => "ended",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionFailureReason {
+    #[default]
+    #[serde(rename = "checkout_expired")]
+    CheckoutExpired,
+    #[serde(rename = "order_declined")]
+    OrderDeclined,
+    #[serde(rename = "order_canceled")]
+    OrderCanceled,
+    #[serde(rename = "order_expired")]
+    OrderExpired,
+    #[serde(rename = "null")]
+    NullValue,
+}
+impl SubscriptionFailureReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::CheckoutExpired => "checkout_expired",
+            Self::OrderDeclined => "order_declined",
+            Self::OrderCanceled => "order_canceled",
+            Self::OrderExpired => "order_expired",
+            Self::NullValue => "null",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionFailureReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionFailureReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SubscriptionEntitlementSource {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "subscription")]
+    Subscription,
+    #[serde(rename = "grant")]
+    Grant,
+}
+impl SubscriptionEntitlementSource {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Subscription => "subscription",
+            Self::Grant => "grant",
+        }
+    }
+}
+impl ::std::fmt::Display for SubscriptionEntitlementSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SubscriptionEntitlementSource {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectUsage {
+    ///Constraint: minimum=0
+    pub active_relay_sessions: i32,
+    ///Constraint: minimum=0
+    pub directory_groups_used: i32,
+    ///Constraint: minimum=0
+    pub machine_groups_used: i32,
+    ///Constraint: minimum=0
+    pub machines_used: i32,
+    ///Active free-tier relayed connections across all free projects owned by this project's owner; null when the project is on a paid plan.
+    ///Constraint: minimum=0
+    pub owner_free_relay_sessions: Option<i32>,
+    ///Maximum simultaneous active relayed connections for the effective plan; 0 disables relay, null means unlimited.
+    ///Constraint: minimum=0
+    pub relay_concurrency_limit: Option<i32>,
+}
+/**A Fleet plan tier. Prices and currencies are managed exclusively in Billing; query Billing
+using `billing_plan_id` (and optional `billing_price_ids`).*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanResource {
+    ///Optional Billing Feature lookup key mapped to this plan; null when unmapped.
+    pub billing_feature_key: Option<String>,
+    ///Billing Plan ID for paid plans; null for the default free plan.
+    pub billing_plan_id: Option<uuid::Uuid>,
+    ///Optional curated Billing Price IDs associated with this plan; when empty, query Billing for all active prices of `billing_plan_id`.
+    pub billing_price_ids: Vec<String>,
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub is_default: bool,
+    pub lookup_key: String,
+    pub name: String,
+    pub quotas: PlanQuotas,
+    pub rank: i32,
+}
+///Capability switches and quota limits enforced for a Fleet plan. Null limits mean unlimited.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlanQuotas {
+    ///Whether AI automatic privilege review mode is allowed on project machines.
+    pub automatic_privilege_review_allowed: bool,
+    ///Maximum simultaneous active relayed connections in a project (also caps total free-tier relayed connections per owner); 0 disables relay, null means unlimited.
+    ///Constraint: minimum=0
+    pub max_concurrent_relay_sessions: Option<i32>,
+    ///Maximum directory groups in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_directory_groups: Option<i32>,
+    ///Maximum machine groups in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_machine_groups: Option<i32>,
+    ///Maximum machines in a project; null means unlimited.
+    ///Constraint: minimum=1
+    pub max_machines: Option<i32>,
+    ///Maximum distinct collaborating users in a single session (the session owner may still connect from multiple tabs or devices).
+    ///Constraint: minimum=1
+    pub max_participants_per_session: i32,
+    ///Maximum concurrent open sessions per user on one machine.
+    ///Constraint: minimum=1
+    pub max_sessions_per_account: i32,
+    ///Minutes of input inactivity after which relayed client connections automatically release their relay slot while keeping the remote session alive; null disables idle sleep.
+    ///Constraint: minimum=1
+    pub relay_idle_timeout_minutes: Option<i32>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PendingSubscriptionChange {
+    pub checkout_session_id: uuid::Uuid,
+    pub effective: PlanChangeEffective,
+    pub order_id: Option<uuid::Uuid>,
+    pub plan_id: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DashboardList {

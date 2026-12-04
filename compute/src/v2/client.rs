@@ -3256,18 +3256,16 @@ impl HttpClient {
     }
     /// Release an elastic IP
     ///
-    /// Releases the elastic IP after dissociating it. The elastic IP is `deleting` until the release is complete. Deleting the association or replacing it alone does not release the address.
+    /// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the release is complete. Deleting the association or replacing it alone does not release the address.
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the elastic IP (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the elastic IP (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while release is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/elastic-ips/{elasticIpId}`
     pub async fn delete_elastic_ip(
         &self,
         elastic_ip_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteElasticIpResponseBody, ApiOpError<DeleteElasticIpApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3278,18 +3276,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -3368,20 +3354,35 @@ impl HttpClient {
     }
     /// Release an instance
     ///
-    /// The boot volume is deleted with the instance, and **snapshots created from the boot volume are deleted with it**. Data volumes are detached and kept, and their snapshots and backups are unaffected. The primary network interface is released with the instance.
+    /// Immediately releases the instance. The boot volume is deleted with the instance when its `on_instance_release`
+    /// is `delete` (the default for new boot volumes), and **snapshots created from a deleted boot volume are deleted
+    /// with it**; an existing boot volume supplied at launch is always detached and kept. Attached data volumes with
+    /// `on_instance_release` set to `delete` are deleted with the instance (together with their snapshots); attached
+    /// data volumes with `on_instance_release` set to `detach` (the default) are detached and kept, and their
+    /// snapshots and backups are unaffected. The primary network interface is released with the instance when created
+    /// with it, or detached and kept when an existing interface was supplied.
     ///
-    /// An instance being captured as a private image cannot be released. Wait for the capture to finish, or delete that image first.
+    /// An instance being captured as a private image cannot be released. Wait for the capture to finish, or delete
+    /// that image first.
     ///
-    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment;
+    /// `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created
+    /// one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the instance (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Volumes and elastic IPs kept after the release keep their items, and the subscription continues with them. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the instance and attached volumes deleted with it (those in its
+    /// `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the
+    /// instance to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable
+    /// amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422
+    /// `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
+    /// `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota
+    /// is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in
+    /// Billing. Volumes and elastic IPs kept after the release keep their items, and the subscription continues with
+    /// them. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/instances/{instanceId}`
     pub async fn delete_instance(
         &self,
         instance_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteInstanceResponseBody, ApiOpError<DeleteInstanceApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3392,18 +3393,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -3812,7 +3801,7 @@ impl HttpClient {
     }
     /// Delete a private image
     ///
-    /// Deletes a private image of this project; any other image, public images included, is reported as not found.
+    /// Immediately deletes a private image of this project; any other image, public images included, is reported as not found.
     ///
     /// Deletion is rejected while instances created from the image still exist, as they need it in order to be rebuilt.
     ///
@@ -3820,16 +3809,14 @@ impl HttpClient {
     ///
     /// Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the private image (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the private image (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the image to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/private-images/{privateImageId}`
     pub async fn delete_private_image(
         &self,
         private_image_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeletePrivateImageResponseBody, ApiOpError<DeletePrivateImageApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3840,18 +3827,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -4419,18 +4394,16 @@ impl HttpClient {
     }
     /// Delete a volume
     ///
-    /// Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
+    /// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the volume (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the volume (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/volumes/{volumeId}`
     pub async fn delete_volume(
         &self,
         volume_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeResponseBody, ApiOpError<DeleteVolumeApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4441,18 +4414,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -4531,20 +4492,18 @@ impl HttpClient {
     }
     /// Delete a volume backup
     ///
-    /// Independent of the source volume: deletion succeeds whether or not that volume still exists. Metering of the backup ends once it is deleted.
+    /// Immediately deletes this volume backup. Independent of the source volume: deletion succeeds whether or not that volume still exists. Metering of the backup ends once it is deleted.
     ///
     /// Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the volume backup (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the volume backup (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/volume-backups/{volumeBackupId}`
     pub async fn delete_volume_backup(
         &self,
         volume_backup_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeBackupResponseBody, ApiOpError<DeleteVolumeBackupApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4555,18 +4514,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -4645,18 +4592,16 @@ impl HttpClient {
     }
     /// Delete a snapshot
     ///
-    /// Deletes this resource. Quota capacity and storage metering are released only after cleanup is confirmed.
+    /// Immediately deletes this snapshot. Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead. A subscribed resource is released through its subscription cancellation.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
-    /// While subscription items pay for the snapshot (those in its `release_set`), deleting it cancels them rather than being refused: `cancellation_execution` chooses whether Compute creates and confirms a Billing Cancellation Session at once (`automatic`, the default) or opens one in `open` status (`deferred`) so the customer can preview both modes and confirm in Billing. Either way, the session is returned in `cancellation_session`. In `deferred` execution, `return_url` is saved on the session. Asking again while a cancellation session is active answers with it again.
+    /// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
     /// `DELETE /api/v2/volume-snapshots/{volumeSnapshotId}`
     pub async fn delete_volume_snapshot(
         &self,
         volume_snapshot_id: impl AsRef<str>,
-        cancellation_execution: Option<impl AsRef<str>>,
-        return_url: Option<impl AsRef<str>>,
     ) -> Result<DeleteVolumeSnapshotResponseBody, ApiOpError<DeleteVolumeSnapshotApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4667,18 +4612,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cancellation_execution {
-                query_params.push(("cancellation_execution".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = return_url {
-                query_params.push(("return_url".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -7780,6 +7713,7 @@ impl HttpClient {
     /// `GET /api/v2/elastic-ips`
     pub async fn list_elastic_ips(
         &self,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<ElasticIpListResponseBody, ApiOpError<ListElasticIpsApiError>> {
@@ -7787,6 +7721,29 @@ impl HttpClient {
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
+            }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
             }
@@ -8260,6 +8217,7 @@ impl HttpClient {
     pub async fn list_instances(
         &self,
         label: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<InstanceListResponseBody, ApiOpError<ListInstancesApiError>> {
@@ -8269,6 +8227,29 @@ impl HttpClient {
             let mut query_params: Vec<(String, String)> = Vec::new();
             if let Some(v) = label {
                 query_params.push(("label".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
@@ -8735,6 +8716,7 @@ impl HttpClient {
     pub async fn list_private_images(
         &self,
         region_id: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<PrivateImageListResponseBody, ApiOpError<ListPrivateImagesApiError>> {
@@ -8744,6 +8726,29 @@ impl HttpClient {
             let mut query_params: Vec<(String, String)> = Vec::new();
             if let Some(v) = region_id {
                 query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
@@ -9808,6 +9813,7 @@ impl HttpClient {
     pub async fn list_volume_backups(
         &self,
         volume_id: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<VolumeBackupListResponseBody, ApiOpError<ListVolumeBackupsApiError>> {
@@ -9817,6 +9823,29 @@ impl HttpClient {
             let mut query_params: Vec<(String, String)> = Vec::new();
             if let Some(v) = volume_id {
                 query_params.push(("volume_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
@@ -9900,6 +9929,7 @@ impl HttpClient {
     pub async fn list_volume_snapshots(
         &self,
         volume_id: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<VolumeSnapshotListResponseBody, ApiOpError<ListVolumeSnapshotsApiError>> {
@@ -9909,6 +9939,29 @@ impl HttpClient {
             let mut query_params: Vec<(String, String)> = Vec::new();
             if let Some(v) = volume_id {
                 query_params.push(("volume_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
@@ -10093,6 +10146,7 @@ impl HttpClient {
         &self,
         region_id: Option<impl AsRef<str>>,
         availability_zone_id: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<VolumeListResponseBody, ApiOpError<ListVolumesApiError>> {
@@ -10105,6 +10159,29 @@ impl HttpClient {
             }
             if let Some(v) = availability_zone_id {
                 query_params.push(("availability_zone_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));
