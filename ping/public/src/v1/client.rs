@@ -1943,7 +1943,7 @@ impl HttpClient {
     /// List public probe nodes
     ///
     /// Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically
-    /// detected geographic location, network carrier, and capability metadata.
+    /// detected geographic location, network carrier, and sponsor metadata.
     ///
     /// `GET /v1/nodes`
     pub async fn list_nodes(

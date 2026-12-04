@@ -28,7 +28,6 @@ pub struct PublicNodeListResponse {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublicNodeResource {
-    pub capabilities: Vec<ProbeType>,
     pub id: String,
     pub location: NodeLocation,
     pub name: String,
@@ -66,7 +65,6 @@ pub struct ViewerContext {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublicGeoNodeResource {
     pub asn: Option<i64>,
-    pub capabilities: Vec<ProbeType>,
     pub carrier_codes: Vec<String>,
     pub city: Option<String>,
     pub continent_code: Option<String>,
@@ -86,6 +84,7 @@ pub struct PublicGeoNodeResource {
     pub schedulable: bool,
     pub scope: PublicNodeScope,
     pub sponsor_name: Option<String>,
+    pub sponsor_url: Option<String>,
     pub supports_ipv4: bool,
     pub supports_ipv6: bool,
 }
