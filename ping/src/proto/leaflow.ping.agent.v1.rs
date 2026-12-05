@@ -671,6 +671,30 @@ impl ::prost::Name for FindPingOptions {
         "type.googleapis.com/leaflow.ping.agent.v1.FindPingOptions".into()
     }
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchTcpPingOptions {
+    #[prost(enumeration = "IpVersion", tag = "1")]
+    pub ip_version: i32,
+    #[prost(uint32, tag = "2")]
+    pub count: u32,
+    #[prost(uint32, tag = "3")]
+    pub timeout_ms: u32,
+    /// Ordered destination TCP ports tried per target (e.g. \[443, 80\]); defaults to \[443, 80\].
+    #[prost(uint32, repeated, tag = "4")]
+    pub ports: ::prost::alloc::vec::Vec<u32>,
+    #[prost(string, repeated, tag = "5")]
+    pub targets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+impl ::prost::Name for BatchTcpPingOptions {
+    const NAME: &'static str = "BatchTcpPingOptions";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchTcpPingOptions".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchTcpPingOptions".into()
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenDispatch {
     #[prost(string, tag = "1")]
@@ -685,7 +709,10 @@ pub struct OpenDispatch {
     pub lease: ::core::option::Option<::prost_types::Duration>,
     #[prost(bool, tag = "6")]
     pub allow_private_targets: bool,
-    #[prost(oneof = "open_dispatch::Options", tags = "10, 11, 12, 13, 14, 15, 16, 17")]
+    #[prost(
+        oneof = "open_dispatch::Options",
+        tags = "10, 11, 12, 13, 14, 15, 16, 17, 18"
+    )]
     pub options: ::core::option::Option<open_dispatch::Options>,
 }
 /// Nested message and enum types in `OpenDispatch`.
@@ -708,6 +735,8 @@ pub mod open_dispatch {
         BatchPing(super::BatchPingOptions),
         #[prost(message, tag = "17")]
         FindPing(super::FindPingOptions),
+        #[prost(message, tag = "18")]
+        BatchTcpping(super::BatchTcpPingOptions),
     }
 }
 impl ::prost::Name for OpenDispatch {
@@ -789,7 +818,7 @@ pub struct ProbeSample {
     pub error_code: ::prost::alloc::string::String,
     #[prost(string, tag = "7")]
     pub error_message: ::prost::alloc::string::String,
-    #[prost(oneof = "probe_sample::Result", tags = "10, 11, 12, 13, 14, 15, 16, 17")]
+    #[prost(oneof = "probe_sample::Result", tags = "10, 11, 12, 13, 14, 15, 16, 17, 18")]
     pub result: ::core::option::Option<probe_sample::Result>,
 }
 /// Nested message and enum types in `ProbeSample`.
@@ -812,6 +841,8 @@ pub mod probe_sample {
         BatchPing(super::BatchPingSample),
         #[prost(message, tag = "17")]
         FindPing(super::FindPingSample),
+        #[prost(message, tag = "18")]
+        BatchTcpping(super::BatchTcpPingSample),
     }
 }
 impl ::prost::Name for ProbeSample {
@@ -909,6 +940,76 @@ impl ::prost::Name for FindPingSample {
     }
     fn type_url() -> ::prost::alloc::string::String {
         "type.googleapis.com/leaflow.ping.agent.v1.FindPingSample".into()
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchTcpPingItem {
+    #[prost(uint32, tag = "1")]
+    pub index: u32,
+    #[prost(string, tag = "2")]
+    pub target: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub resolved_ip: ::prost::alloc::string::String,
+    #[prost(enumeration = "AddressFamily", tag = "4")]
+    pub address_family: i32,
+    #[prost(uint32, tag = "5")]
+    pub sent_count: u32,
+    #[prost(uint32, tag = "6")]
+    pub received_count: u32,
+    #[prost(uint32, tag = "7")]
+    pub lost_count: u32,
+    #[prost(double, tag = "8")]
+    pub packet_loss_rate: f64,
+    #[prost(uint32, optional, tag = "9")]
+    pub port: ::core::option::Option<u32>,
+    #[prost(enumeration = "BatchTcpPingStatus", tag = "10")]
+    pub status: i32,
+    #[prost(double, optional, tag = "11")]
+    pub min_ms: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "12")]
+    pub avg_ms: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "13")]
+    pub max_ms: ::core::option::Option<f64>,
+    #[prost(string, tag = "14")]
+    pub error_code: ::prost::alloc::string::String,
+    #[prost(string, tag = "15")]
+    pub error_message: ::prost::alloc::string::String,
+}
+impl ::prost::Name for BatchTcpPingItem {
+    const NAME: &'static str = "BatchTcpPingItem";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchTcpPingItem".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchTcpPingItem".into()
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchTcpPingSample {
+    #[prost(uint32, tag = "1")]
+    pub total_count: u32,
+    #[prost(uint32, tag = "2")]
+    pub completed_count: u32,
+    #[prost(uint32, tag = "3")]
+    pub alive_count: u32,
+    #[prost(uint32, tag = "4")]
+    pub open_count: u32,
+    #[prost(uint32, tag = "5")]
+    pub refused_count: u32,
+    #[prost(bool, tag = "6")]
+    pub delta: bool,
+    #[prost(message, repeated, tag = "7")]
+    pub items: ::prost::alloc::vec::Vec<BatchTcpPingItem>,
+}
+impl ::prost::Name for BatchTcpPingSample {
+    const NAME: &'static str = "BatchTcpPingSample";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchTcpPingSample".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchTcpPingSample".into()
     }
 }
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -1385,6 +1486,7 @@ pub enum ProbeType {
     Http = 6,
     BatchPing = 7,
     FindPing = 8,
+    BatchTcpping = 9,
 }
 impl ProbeType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1402,6 +1504,7 @@ impl ProbeType {
             Self::Http => "PROBE_TYPE_HTTP",
             Self::BatchPing => "PROBE_TYPE_BATCH_PING",
             Self::FindPing => "PROBE_TYPE_FIND_PING",
+            Self::BatchTcpping => "PROBE_TYPE_BATCH_TCPPING",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1416,6 +1519,7 @@ impl ProbeType {
             "PROBE_TYPE_HTTP" => Some(Self::Http),
             "PROBE_TYPE_BATCH_PING" => Some(Self::BatchPing),
             "PROBE_TYPE_FIND_PING" => Some(Self::FindPing),
+            "PROBE_TYPE_BATCH_TCPPING" => Some(Self::BatchTcpping),
             _ => None,
         }
     }
@@ -1683,6 +1787,45 @@ impl AddressFamily {
             "ADDRESS_FAMILY_UNSPECIFIED" => Some(Self::Unspecified),
             "ADDRESS_FAMILY_IPV4" => Some(Self::Ipv4),
             "ADDRESS_FAMILY_IPV6" => Some(Self::Ipv6),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BatchTcpPingStatus {
+    Unspecified = 0,
+    /// Remote accepted TCP 3-way handshake (SYN-ACK).
+    Open = 1,
+    /// Remote actively refused connection with TCP RST (ECONNREFUSED), yielding a 1-RTT sample.
+    Refused = 2,
+    /// No TCP SYN-ACK or RST received before timeout.
+    Timeout = 3,
+    /// Target could not be probed (invalid, policy blocked, DNS failure, rate limit, unreachable).
+    Error = 4,
+}
+impl BatchTcpPingStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "BATCH_TCP_PING_STATUS_UNSPECIFIED",
+            Self::Open => "BATCH_TCP_PING_STATUS_OPEN",
+            Self::Refused => "BATCH_TCP_PING_STATUS_REFUSED",
+            Self::Timeout => "BATCH_TCP_PING_STATUS_TIMEOUT",
+            Self::Error => "BATCH_TCP_PING_STATUS_ERROR",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BATCH_TCP_PING_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "BATCH_TCP_PING_STATUS_OPEN" => Some(Self::Open),
+            "BATCH_TCP_PING_STATUS_REFUSED" => Some(Self::Refused),
+            "BATCH_TCP_PING_STATUS_TIMEOUT" => Some(Self::Timeout),
+            "BATCH_TCP_PING_STATUS_ERROR" => Some(Self::Error),
             _ => None,
         }
     }

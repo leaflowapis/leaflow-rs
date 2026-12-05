@@ -339,6 +339,12 @@ pub struct NodeSample {
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
+    pub batch_tcpping: Option<Option<BatchTcpPingSample>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
     pub continuous_ping: Option<Option<ContinuousPingSample>>,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -665,7 +671,7 @@ pub struct ProbeOptions {
     ///Constraint: maxLength=16384
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
-    ///Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` (default `true`).
+    ///Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` / `batch_tcpping` (default `true`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cidr_filter: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -719,6 +725,10 @@ pub struct ProbeOptions {
     ///Constraint: minimum=1, maximum=65535
     #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i32>,
+    ///Ordered TCP destination ports for `batch_tcpping` (max 4, defaults to `[443, 80]` when both `ports` and `port` are omitted).
+    ///Constraint: maxItems=4
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ports: Option<Vec<i32>>,
     ///Constraint: maxLength=2048
     #[serde(skip_serializing_if = "Option::is_none")]
     pub referer: Option<String>,
@@ -1027,6 +1037,77 @@ pub struct CarrierResource {
     pub sort_order: i32,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchTcpPingSample {
+    ///Constraint: minimum=0
+    pub alive_count: i32,
+    ///Constraint: minimum=0
+    pub completed_count: i32,
+    ///True for incremental real-time stream updates; false for cumulative snapshots.
+    pub delta: bool,
+    pub items: Vec<BatchTcpPingItem>,
+    ///Constraint: minimum=0
+    pub open_count: i32,
+    ///Constraint: minimum=0
+    pub refused_count: i32,
+    ///Constraint: minimum=0
+    pub total_count: i32,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchTcpPingItem {
+    pub address_family: Option<AddressFamily>,
+    pub avg_ms: Option<f64>,
+    pub error_code: Option<String>,
+    pub error_message: Option<String>,
+    ///Constraint: minimum=0
+    pub index: i32,
+    ///Constraint: minimum=0
+    pub lost_count: i32,
+    pub max_ms: Option<f64>,
+    pub min_ms: Option<f64>,
+    pub packet_loss_rate: f64,
+    pub port: Option<i32>,
+    ///Constraint: minimum=0
+    pub received_count: i32,
+    pub resolved_ip: Option<String>,
+    ///Constraint: minimum=0
+    pub sent_count: i32,
+    pub status: BatchTcpPingStatus,
+    pub target: String,
+}
+///TCP handshake outcome observed for a `batch_tcpping` target (`open` = SYN-ACK, `refused` = TCP RST / ECONNREFUSED 1-RTT, `timeout` = no reply, `error` = resolution/policy/rate-limit failure).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum BatchTcpPingStatus {
+    #[default]
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "refused")]
+    Refused,
+    #[serde(rename = "timeout")]
+    Timeout,
+    #[serde(rename = "error")]
+    Error,
+}
+impl BatchTcpPingStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Open => "open",
+            Self::Refused => "refused",
+            Self::Timeout => "timeout",
+            Self::Error => "error",
+        }
+    }
+}
+impl ::std::fmt::Display for BatchTcpPingStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for BatchTcpPingStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchPingSample {
     ///Constraint: minimum=0
     pub alive_count: i32,
@@ -1272,6 +1353,8 @@ pub enum ProbeType {
     BatchPing,
     #[serde(rename = "find_ping")]
     FindPing,
+    #[serde(rename = "batch_tcpping")]
+    BatchTcpping,
 }
 impl ProbeType {
     pub fn as_str(&self) -> &'static str {
@@ -1284,6 +1367,7 @@ impl ProbeType {
             Self::Http => "http",
             Self::BatchPing => "batch_ping",
             Self::FindPing => "find_ping",
+            Self::BatchTcpping => "batch_tcpping",
         }
     }
 }
