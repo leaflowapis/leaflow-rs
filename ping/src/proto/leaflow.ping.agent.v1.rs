@@ -625,6 +625,52 @@ impl ::prost::Name for HttpOptions {
         "type.googleapis.com/leaflow.ping.agent.v1.HttpOptions".into()
     }
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchPingOptions {
+    #[prost(enumeration = "IpVersion", tag = "1")]
+    pub ip_version: i32,
+    #[prost(uint32, tag = "2")]
+    pub count: u32,
+    #[prost(uint32, tag = "3")]
+    pub timeout_ms: u32,
+    #[prost(uint32, optional, tag = "4")]
+    pub payload_bytes: ::core::option::Option<u32>,
+    #[prost(string, repeated, tag = "5")]
+    pub targets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+impl ::prost::Name for BatchPingOptions {
+    const NAME: &'static str = "BatchPingOptions";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchPingOptions".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchPingOptions".into()
+    }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FindPingOptions {
+    #[prost(uint32, tag = "1")]
+    pub count: u32,
+    #[prost(uint32, tag = "2")]
+    pub timeout_ms: u32,
+    #[prost(uint32, optional, tag = "3")]
+    pub payload_bytes: ::core::option::Option<u32>,
+    /// Compact IPv4 inclusive ranges or CIDRs assigned to this agent shard,
+    /// e.g. "203.0.113.0-203.0.113.255" or "203.0.113.0/24".
+    #[prost(string, repeated, tag = "4")]
+    pub ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+impl ::prost::Name for FindPingOptions {
+    const NAME: &'static str = "FindPingOptions";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.FindPingOptions".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.FindPingOptions".into()
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenDispatch {
     #[prost(string, tag = "1")]
@@ -639,7 +685,7 @@ pub struct OpenDispatch {
     pub lease: ::core::option::Option<::prost_types::Duration>,
     #[prost(bool, tag = "6")]
     pub allow_private_targets: bool,
-    #[prost(oneof = "open_dispatch::Options", tags = "10, 11, 12, 13, 14, 15")]
+    #[prost(oneof = "open_dispatch::Options", tags = "10, 11, 12, 13, 14, 15, 16, 17")]
     pub options: ::core::option::Option<open_dispatch::Options>,
 }
 /// Nested message and enum types in `OpenDispatch`.
@@ -658,6 +704,10 @@ pub mod open_dispatch {
         Dns(super::DnsOptions),
         #[prost(message, tag = "15")]
         Http(super::HttpOptions),
+        #[prost(message, tag = "16")]
+        BatchPing(super::BatchPingOptions),
+        #[prost(message, tag = "17")]
+        FindPing(super::FindPingOptions),
     }
 }
 impl ::prost::Name for OpenDispatch {
@@ -739,7 +789,7 @@ pub struct ProbeSample {
     pub error_code: ::prost::alloc::string::String,
     #[prost(string, tag = "7")]
     pub error_message: ::prost::alloc::string::String,
-    #[prost(oneof = "probe_sample::Result", tags = "10, 11, 12, 13, 14, 15")]
+    #[prost(oneof = "probe_sample::Result", tags = "10, 11, 12, 13, 14, 15, 16, 17")]
     pub result: ::core::option::Option<probe_sample::Result>,
 }
 /// Nested message and enum types in `ProbeSample`.
@@ -758,6 +808,10 @@ pub mod probe_sample {
         Dns(super::DnsSample),
         #[prost(message, tag = "15")]
         Http(super::HttpSample),
+        #[prost(message, tag = "16")]
+        BatchPing(super::BatchPingSample),
+        #[prost(message, tag = "17")]
+        FindPing(super::FindPingSample),
     }
 }
 impl ::prost::Name for ProbeSample {
@@ -768,6 +822,93 @@ impl ::prost::Name for ProbeSample {
     }
     fn type_url() -> ::prost::alloc::string::String {
         "type.googleapis.com/leaflow.ping.agent.v1.ProbeSample".into()
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchPingItem {
+    #[prost(uint32, tag = "1")]
+    pub index: u32,
+    #[prost(string, tag = "2")]
+    pub target: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub resolved_ip: ::prost::alloc::string::String,
+    #[prost(enumeration = "AddressFamily", tag = "4")]
+    pub address_family: i32,
+    #[prost(uint32, tag = "5")]
+    pub sent_count: u32,
+    #[prost(uint32, tag = "6")]
+    pub received_count: u32,
+    #[prost(uint32, tag = "7")]
+    pub lost_count: u32,
+    #[prost(double, tag = "8")]
+    pub packet_loss_rate: f64,
+    #[prost(double, optional, tag = "9")]
+    pub min_ms: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "10")]
+    pub avg_ms: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "11")]
+    pub max_ms: ::core::option::Option<f64>,
+    #[prost(uint32, optional, tag = "12")]
+    pub ttl: ::core::option::Option<u32>,
+    #[prost(string, tag = "13")]
+    pub error_code: ::prost::alloc::string::String,
+    #[prost(string, tag = "14")]
+    pub error_message: ::prost::alloc::string::String,
+}
+impl ::prost::Name for BatchPingItem {
+    const NAME: &'static str = "BatchPingItem";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchPingItem".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchPingItem".into()
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchPingSample {
+    #[prost(uint32, tag = "1")]
+    pub total_count: u32,
+    #[prost(uint32, tag = "2")]
+    pub completed_count: u32,
+    #[prost(uint32, tag = "3")]
+    pub alive_count: u32,
+    #[prost(bool, tag = "4")]
+    pub delta: bool,
+    #[prost(message, repeated, tag = "5")]
+    pub items: ::prost::alloc::vec::Vec<BatchPingItem>,
+}
+impl ::prost::Name for BatchPingSample {
+    const NAME: &'static str = "BatchPingSample";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.BatchPingSample".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.BatchPingSample".into()
+    }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FindPingSample {
+    #[prost(uint32, tag = "1")]
+    pub total_count: u32,
+    #[prost(uint32, tag = "2")]
+    pub scanned_count: u32,
+    #[prost(uint32, tag = "3")]
+    pub alive_count: u32,
+    #[prost(bool, tag = "4")]
+    pub delta: bool,
+    #[prost(string, repeated, tag = "5")]
+    pub alive_ips: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+impl ::prost::Name for FindPingSample {
+    const NAME: &'static str = "FindPingSample";
+    const PACKAGE: &'static str = "leaflow.ping.agent.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.ping.agent.v1.FindPingSample".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.ping.agent.v1.FindPingSample".into()
     }
 }
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -1242,6 +1383,8 @@ pub enum ProbeType {
     Tcp = 4,
     Dns = 5,
     Http = 6,
+    BatchPing = 7,
+    FindPing = 8,
 }
 impl ProbeType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1257,6 +1400,8 @@ impl ProbeType {
             Self::Tcp => "PROBE_TYPE_TCP",
             Self::Dns => "PROBE_TYPE_DNS",
             Self::Http => "PROBE_TYPE_HTTP",
+            Self::BatchPing => "PROBE_TYPE_BATCH_PING",
+            Self::FindPing => "PROBE_TYPE_FIND_PING",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1269,6 +1414,8 @@ impl ProbeType {
             "PROBE_TYPE_TCP" => Some(Self::Tcp),
             "PROBE_TYPE_DNS" => Some(Self::Dns),
             "PROBE_TYPE_HTTP" => Some(Self::Http),
+            "PROBE_TYPE_BATCH_PING" => Some(Self::BatchPing),
+            "PROBE_TYPE_FIND_PING" => Some(Self::FindPing),
             _ => None,
         }
     }

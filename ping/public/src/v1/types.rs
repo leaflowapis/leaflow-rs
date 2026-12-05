@@ -116,6 +116,8 @@ impl AsRef<str> for PublicNodeScope {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublicDispatchResource {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub batch_meta: Option<BatchMeta>,
     pub canonical_target: String,
     ///Present when `wait` is supplied; true once all dispatched nodes have emitted a terminal sample.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -159,6 +161,8 @@ pub struct PublicDispatchResourceIpMetadata {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PreflightPublicDispatchResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub batch_meta: Option<BatchMeta>,
     pub canonical_target: String,
     ///Constraint: minimum=0
     pub eligible_node_count: i32,
@@ -308,6 +312,8 @@ impl AsRef<str> for EnrollmentState {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DispatchSamplesResponse {
     pub active: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub batch_meta: Option<BatchMeta>,
     pub canonical_target: String,
     pub ip_metadata: DispatchSamplesResponseIpMetadata,
     pub probe_type: ProbeType,
@@ -327,6 +333,12 @@ pub struct NodeSample {
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
+    pub batch_ping: Option<Option<BatchPingSample>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
     pub continuous_ping: Option<Option<ContinuousPingSample>>,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -337,6 +349,12 @@ pub struct NodeSample {
     pub emitted_at: chrono::DateTime<chrono::Utc>,
     pub error_code: Option<String>,
     pub error_message: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub find_ping: Option<Option<FindPingSample>>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -461,6 +479,18 @@ pub struct HttpTlsInfo {
     pub version: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FindPingSample {
+    ///Constraint: minimum=0
+    pub alive_count: i32,
+    pub alive_ips: Vec<String>,
+    ///True for incremental real-time stream updates; false for cumulative snapshots.
+    pub delta: bool,
+    ///Constraint: minimum=0
+    pub scanned_count: i32,
+    ///Constraint: minimum=0
+    pub total_count: i32,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DnsSample {
     pub additionals: Vec<DnsRecord>,
     pub answers: Vec<DnsRecord>,
@@ -516,7 +546,7 @@ pub struct CreatePublicDispatchRequest {
     pub probe_type: ProbeType,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selector: Option<PublicNodeSelector>,
-    ///Constraint: minLength=1, maxLength=2048
+    ///Constraint: minLength=1, maxLength=16384
     pub target: String,
 }
 impl CreatePublicDispatchRequest {
@@ -635,6 +665,11 @@ pub struct ProbeOptions {
     ///Constraint: maxLength=16384
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
+    ///Exclude network, gateway, and broadcast addresses when expanding IPv4 CIDRs in `batch_ping` (default `true`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cidr_filter: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cidr_gateway: Option<CidrGateway>,
     ///Constraint: maxLength=256
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content_type: Option<String>,
@@ -916,6 +951,34 @@ impl AsRef<str> for DnsRecordType {
         self.as_str()
     }
 }
+/**Which usable IPv4 host inside an expanded CIDR block is treated as the gateway when
+`cidr_filter` is enabled (`probe_type == "batch_ping"` only). Defaults to `first`.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CidrGateway {
+    #[default]
+    #[serde(rename = "first")]
+    First,
+    #[serde(rename = "last")]
+    Last,
+}
+impl CidrGateway {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::First => "first",
+            Self::Last => "last",
+        }
+    }
+}
+impl ::std::fmt::Display for CidrGateway {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CidrGateway {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateAccountNodeRegistrationResponse {
     pub install_command: String,
@@ -946,6 +1009,56 @@ pub struct ContinuousPingSample {
     pub rtt_ms: Option<f64>,
     pub ttl: Option<i32>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CarrierListResponse {
+    pub items: Vec<CarrierResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CarrierResource {
+    pub code: String,
+    pub country_code: Option<String>,
+    pub display_name: String,
+    pub id: uuid::Uuid,
+    ///Constraint: minimum=0
+    pub node_count: i64,
+    ///Constraint: minimum=0
+    pub schedulable_node_count: i64,
+    pub short_name: String,
+    pub sort_order: i32,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchPingSample {
+    ///Constraint: minimum=0
+    pub alive_count: i32,
+    ///Constraint: minimum=0
+    pub completed_count: i32,
+    ///True for incremental real-time stream updates; false for cumulative snapshots.
+    pub delta: bool,
+    pub items: Vec<BatchPingItem>,
+    ///Constraint: minimum=0
+    pub total_count: i32,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchPingItem {
+    pub address_family: Option<AddressFamily>,
+    pub avg_ms: Option<f64>,
+    pub error_code: Option<String>,
+    pub error_message: Option<String>,
+    ///Constraint: minimum=0
+    pub index: i32,
+    ///Constraint: minimum=0
+    pub lost_count: i32,
+    pub max_ms: Option<f64>,
+    pub min_ms: Option<f64>,
+    pub packet_loss_rate: f64,
+    ///Constraint: minimum=0
+    pub received_count: i32,
+    pub resolved_ip: Option<String>,
+    ///Constraint: minimum=0
+    pub sent_count: i32,
+    pub target: String,
+    pub ttl: Option<i32>,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum AddressFamily {
     #[default]
@@ -972,22 +1085,37 @@ impl AsRef<str> for AddressFamily {
         self.as_str()
     }
 }
+///Server-expanded target metadata for `batch_ping` and `find_ping` dispatches.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CarrierListResponse {
-    pub items: Vec<CarrierResource>,
+pub struct BatchMeta {
+    ///Covered `/24` CIDR buckets for `find_ping`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cidr_list: Option<Vec<String>>,
+    ///Inclusive end IPv4 address for `find_ping`.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub range_end: Option<Option<String>>,
+    ///Inclusive start IPv4 address for `find_ping`.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub range_start: Option<Option<String>>,
+    pub skipped: Vec<BatchSkippedTarget>,
+    ///Ordered expanded targets for `batch_ping`; empty for `find_ping`.
+    pub targets: Vec<String>,
+    ///Constraint: minimum=0
+    pub total_targets: i32,
 }
+///An input entry excluded while expanding a `batch_ping` or `find_ping` request.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CarrierResource {
-    pub code: String,
-    pub country_code: Option<String>,
-    pub display_name: String,
-    pub id: uuid::Uuid,
-    ///Constraint: minimum=0
-    pub node_count: i64,
-    ///Constraint: minimum=0
-    pub schedulable_node_count: i64,
-    pub short_name: String,
-    pub sort_order: i32,
+pub struct BatchSkippedTarget {
+    pub input: String,
+    pub reason: String,
 }
 ///Standard Altcha v2 proof-of-work challenge payload.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -1140,6 +1268,10 @@ pub enum ProbeType {
     Dns,
     #[serde(rename = "http")]
     Http,
+    #[serde(rename = "batch_ping")]
+    BatchPing,
+    #[serde(rename = "find_ping")]
+    FindPing,
 }
 impl ProbeType {
     pub fn as_str(&self) -> &'static str {
@@ -1150,6 +1282,8 @@ impl ProbeType {
             Self::Tcp => "tcp",
             Self::Dns => "dns",
             Self::Http => "http",
+            Self::BatchPing => "batch_ping",
+            Self::FindPing => "find_ping",
         }
     }
 }
