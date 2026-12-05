@@ -1230,6 +1230,8 @@ pub struct ProbeOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub http_method: Option<HttpMethod>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub http_pacing: Option<HttpPacing>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub http_version: Option<HttpVersion>,
     ///Constraint: minimum=200, maximum=10000
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1317,6 +1319,36 @@ impl ::std::fmt::Display for HttpVersion {
     }
 }
 impl AsRef<str> for HttpVersion {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**Dispatch pacing strategy for HTTP probes (`probe_type == "http"` only).
+Defaults to `fast` when omitted:
+- `fast`: fan out to all selected nodes concurrently.
+- `slow`: stagger node fan-out in small batches across regions/carriers to avoid triggering target WAF or rate limits.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum HttpPacing {
+    #[default]
+    #[serde(rename = "fast")]
+    Fast,
+    #[serde(rename = "slow")]
+    Slow,
+}
+impl HttpPacing {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Fast => "fast",
+            Self::Slow => "slow",
+        }
+    }
+}
+impl ::std::fmt::Display for HttpPacing {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for HttpPacing {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
