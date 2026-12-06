@@ -6406,6 +6406,9 @@ pub struct CreditGroup {
 ///Covers anything not excluded that matches an inclusion, or anything not excluded when no inclusion is given, subject to the price type, usage type, operation and term conditions. Archived plans and prices stay listed with active false.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct Applicability {
+    ///Meter selectors excluded from this applicability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_meters: Option<Vec<ApplicableMeter>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub excluded_plans: Option<Vec<ApplicablePlan>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6415,6 +6418,9 @@ pub struct Applicability {
     ///The longest term a purchase may have, in months.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_term_months: Option<i64>,
+    ///Meter selectors included in this applicability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meters: Option<Vec<ApplicableMeter>>,
     ///The shortest term a purchase may have, in months. Purchases without a term, such as metered usage, do not qualify while this is set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_term_months: Option<i64>,
@@ -6632,6 +6638,22 @@ pub struct ApplicablePlan {
     pub active: bool,
     pub id: uuid::Uuid,
     pub name: String,
+}
+///A meter and optional dimension subset referenced by an applicability; empty dimensions matches every reading of that meter.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ApplicableMeter {
+    pub active: bool,
+    pub dimensions: ApplicableMeterDimensions,
+    pub id: uuid::Uuid,
+    pub name: String,
+    pub product_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ApplicableMeterDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BillingAccountCreate {
