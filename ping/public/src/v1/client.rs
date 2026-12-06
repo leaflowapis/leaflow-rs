@@ -378,11 +378,6 @@ pub enum ListAccountNodeRegistrationsApiError {
 pub enum ListAccountNodesApiError {
     Default(Error),
 }
-///Typed error responses for `list-carriers`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListCarriersApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-geo-nodes`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListGeoNodesApiError {
@@ -1088,7 +1083,7 @@ impl HttpClient {
     }
     /// Get a contributed node owned by the caller
     ///
-    /// Returns metadata, automatically detected egress IP/ISP/location details, active taints,
+    /// Returns metadata, automatically detected egress IP, ASN, and location, active taints,
     /// and live connection status for a contributed node owned by the caller.
     ///
     /// `GET /v1/account/nodes/{nodeId}`
@@ -1766,97 +1761,11 @@ impl HttpClient {
             }))
         }
     }
-    /// List network carriers
-    ///
-    /// Returns recognized network carriers and their active public node counts.
-    ///
-    /// `GET /v1/carriers`
-    pub async fn list_carriers(
-        &self,
-        country_code: Option<impl AsRef<str>>,
-    ) -> Result<CarrierListResponse, ApiOpError<ListCarriersApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/v1/carriers");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = country_code {
-                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListCarriersApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListCarriersApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Get compact geographic snapshot of public probe nodes
     ///
     /// Returns a compact list of public nodes with automatically detected coordinates, ISO 3166-2
-    /// subdivision codes, and carrier codes optimized for rendering global and regional probe
-    /// maps with instant client-side carrier slicing.
+    /// subdivision codes, and ASNs optimized for rendering global and regional probe
+    /// maps with instant client-side ASN slicing.
     ///
     /// `GET /v1/nodes/geo`
     pub async fn list_geo_nodes(
@@ -1943,7 +1852,7 @@ impl HttpClient {
     /// List public probe nodes
     ///
     /// Returns cursor-paged public (`official` and `contributed`) probe nodes with automatically
-    /// detected geographic location, network carrier, and sponsor metadata.
+    /// detected geographic location, routing ASN, and sponsor metadata.
     ///
     /// `GET /v1/nodes`
     pub async fn list_nodes(
@@ -1951,8 +1860,7 @@ impl HttpClient {
         continent_code: Option<impl AsRef<str>>,
         country_code: Option<impl AsRef<str>>,
         region_code: Option<impl AsRef<str>>,
-        carrier_code: Option<impl AsRef<str>>,
-        network_type: Option<NetworkType>,
+        asn: Option<i64>,
         probe_type: Option<ProbeType>,
         online: Option<bool>,
         schedulable_only: Option<bool>,
@@ -1972,11 +1880,8 @@ impl HttpClient {
             if let Some(v) = region_code {
                 query_params.push(("region_code".to_string(), v.as_ref().to_string()));
             }
-            if let Some(v) = carrier_code {
-                query_params.push(("carrier_code".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = network_type {
-                query_params.push(("network_type".to_string(), v.to_string()));
+            if let Some(v) = asn {
+                query_params.push(("asn".to_string(), v.to_string()));
             }
             if let Some(v) = probe_type {
                 query_params.push(("probe_type".to_string(), v.to_string()));
@@ -2149,7 +2054,7 @@ impl HttpClient {
     /// Update contributed node display metadata
     ///
     /// Updates the display name or optional sponsor attribution of a contributed node.
-    /// Geographic location, ASN, ISP, and network carriers are automatically detected from the
+    /// Geographic location and ASN are automatically detected from the
     /// agent's live egress IP and cannot be edited manually.
     ///
     /// `PATCH /v1/account/nodes/{nodeId}`

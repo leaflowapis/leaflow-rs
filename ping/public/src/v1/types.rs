@@ -37,6 +37,14 @@ pub struct PublicNodeResource {
     pub scope: PublicNodeScope,
     pub sponsor: Option<NodeSponsor>,
 }
+///Automatically detected routing ASN derived from the node's live egress IP. Read-only.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NodeNetworkSummary {
+    pub asn: Option<i64>,
+    pub supports_http3: bool,
+    pub supports_ipv4: bool,
+    pub supports_ipv6: bool,
+}
 ///Pagination metadata for keyset traversal. Pass next_cursor as cursor to read the following page; null means there is no following page.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CursorPagination {
@@ -61,23 +69,18 @@ pub struct ViewerContext {
     pub continent_code: Option<String>,
     pub country_code: Option<String>,
 }
-///Compact automatically detected public node geography and carrier descriptor for map visualization.
+///Compact automatically detected public node geography and routing ASN for map visualization.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublicGeoNodeResource {
     pub asn: Option<i64>,
-    pub carrier_codes: Vec<String>,
     pub city: Option<String>,
     pub continent_code: Option<String>,
     pub country_code: Option<String>,
     pub id: String,
-    pub isp_name: Option<String>,
     pub latitude: Option<f64>,
     pub longitude: Option<f64>,
     pub name: String,
-    pub network_type: NetworkType,
     pub online: bool,
-    ///Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-    pub primary_carrier_code: Option<String>,
     ///ISO 3166-2 subdivision code (e.g. `CN-GD`), or `null` when unknown.
     pub region_code: Option<String>,
     pub region_name: Option<String>,
@@ -170,19 +173,6 @@ pub struct PreflightPublicDispatchResponse {
     ///Constraint: minimum=0
     pub selected_node_count: i32,
     pub selection_strategy_applied: PublicSelectionStrategy,
-}
-///Automatically detected ASN, ISP, network type, and carrier classification derived from the node's live egress IP. Read-only.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NodeNetworkSummary {
-    pub asn: Option<i64>,
-    pub carriers: Vec<CarrierBrief>,
-    pub isp_name: Option<String>,
-    pub network_type: NetworkType,
-    ///Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-    pub primary_carrier_code: Option<String>,
-    pub supports_http3: bool,
-    pub supports_ipv4: bool,
-    pub supports_ipv6: bool,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct HeartbeatDispatchResponse {
@@ -604,7 +594,7 @@ impl CreatePublicDispatchRequestBuilder {
 pub struct PublicNodeSelector {
     ///Constraint: maxItems=32
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub carrier_codes: Option<Vec<String>>,
+    pub asns: Option<Vec<i64>>,
     ///Constraint: maxItems=7
     #[serde(skip_serializing_if = "Option::is_none")]
     pub continents: Option<Vec<String>>,
@@ -629,18 +619,18 @@ pub struct PublicNodeSelector {
     pub selection_strategy: Option<PublicSelectionStrategy>,
 }
 /**Controls how candidate public nodes are stratified and capped:
-- `auto` (default): `per_region_carrier` for single-country/subdivision filters (such as
-  China provinces x carriers) and `global_balanced` for global or multi-continent probes.
-- `per_region_carrier`: one optimal representative per `(country, region, carrier)` bucket.
+- `auto` (default): `per_region_asn` for single-country/subdivision filters (such as
+  China provinces and ASNs) and `global_balanced` for global or multi-continent probes.
+- `per_region_asn`: one optimal representative per `(country, region, ASN)` bucket.
 - `global_balanced`: continent-balanced country representatives (1-2 per country) up to `max_nodes`.
-- `per_country`: one representative per `(country, primary_carrier)` bucket up to `max_nodes`.*/
+- `per_country`: one representative per `country` bucket up to `max_nodes`.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum PublicSelectionStrategy {
     #[default]
     #[serde(rename = "auto")]
     Auto,
-    #[serde(rename = "per_region_carrier")]
-    PerRegionCarrier,
+    #[serde(rename = "per_region_asn")]
+    PerRegionAsn,
     #[serde(rename = "global_balanced")]
     GlobalBalanced,
     #[serde(rename = "per_country")]
@@ -650,7 +640,7 @@ impl PublicSelectionStrategy {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Auto => "auto",
-            Self::PerRegionCarrier => "per_region_carrier",
+            Self::PerRegionAsn => "per_region_asn",
             Self::GlobalBalanced => "global_balanced",
             Self::PerCountry => "per_country",
         }
@@ -804,7 +794,7 @@ impl AsRef<str> for HttpVersion {
 /**Dispatch pacing strategy for HTTP probes (`probe_type == "http"` only).
 Defaults to `fast` when omitted:
 - `fast`: fan out to all selected nodes concurrently.
-- `slow`: stagger node fan-out in small batches across regions/carriers to avoid triggering target WAF or rate limits.*/
+- `slow`: stagger node fan-out in small batches across regions/ASNs to avoid triggering target WAF or rate limits.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum HttpPacing {
     #[default]
@@ -1018,23 +1008,6 @@ pub struct ContinuousPingSample {
     pub resolved_ip: Option<String>,
     pub rtt_ms: Option<f64>,
     pub ttl: Option<i32>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CarrierListResponse {
-    pub items: Vec<CarrierResource>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CarrierResource {
-    pub code: String,
-    pub country_code: Option<String>,
-    pub display_name: String,
-    pub id: uuid::Uuid,
-    ///Constraint: minimum=0
-    pub node_count: i64,
-    ///Constraint: minimum=0
-    pub schedulable_node_count: i64,
-    pub short_name: String,
-    pub sort_order: i32,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchTcpPingSample {
@@ -1381,59 +1354,16 @@ impl AsRef<str> for ProbeType {
         self.as_str()
     }
 }
-///Automatically detected egress IP, ASN, ISP, network type, and carrier metadata visible to the node owner. Read-only.
+///Automatically detected egress IP and ASN visible to the node owner. Read-only.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OwnedNodeNetwork {
     pub asn: Option<i64>,
-    pub carriers: Vec<CarrierBrief>,
     pub detected_at: Option<chrono::DateTime<chrono::Utc>>,
     pub egress_ipv4: Option<String>,
     pub egress_ipv6: Option<String>,
-    pub isp_name: Option<String>,
-    pub network_type: NetworkType,
-    ///Normalized `<iso2>.<slug>` carrier code (e.g. `cn.telecom`), or `null` when uncategorized.
-    pub primary_carrier_code: Option<String>,
     pub supports_http3: bool,
     pub supports_ipv4: bool,
     pub supports_ipv6: bool,
-}
-///Automatically derived network access classification (`eyeball`, `datacenter`, or `education`).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkType {
-    #[default]
-    #[serde(rename = "eyeball")]
-    Eyeball,
-    #[serde(rename = "datacenter")]
-    Datacenter,
-    #[serde(rename = "education")]
-    Education,
-}
-impl NetworkType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Eyeball => "eyeball",
-            Self::Datacenter => "datacenter",
-            Self::Education => "education",
-        }
-    }
-}
-impl ::std::fmt::Display for NetworkType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NetworkType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CarrierBrief {
-    pub code: String,
-    pub display_name: String,
-    pub id: uuid::Uuid,
-    pub is_primary: bool,
-    pub short_name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NodeTaintBrief {
@@ -1656,7 +1586,7 @@ impl HeartbeatDispatchRequestBuilder {
         self.value
     }
 }
-///Editable display and sponsor attribution fields. Location, ASN, ISP, and carriers are automatically detected and read-only.
+///Editable display and sponsor attribution fields. Location and ASN are automatically detected and read-only.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateAccountNodeRequest {
     ///Constraint: minLength=1, maxLength=64

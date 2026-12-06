@@ -208,12 +208,6 @@ pub struct DetectedNetworkIdentity {
     pub city: ::prost::alloc::string::String,
     #[prost(uint32, tag = "4")]
     pub asn: u32,
-    #[prost(string, tag = "5")]
-    pub isp_name: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "6")]
-    pub carrier_codes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration = "NetworkType", tag = "7")]
-    pub network_type: i32,
     #[prost(string, tag = "8")]
     pub egress_ipv4: ::prost::alloc::string::String,
     #[prost(string, tag = "9")]
@@ -1406,38 +1400,6 @@ impl NodeScope {
             "NODE_SCOPE_OFFICIAL" => Some(Self::Official),
             "NODE_SCOPE_CONTRIBUTED" => Some(Self::Contributed),
             "NODE_SCOPE_PROJECT" => Some(Self::Project),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum NetworkType {
-    Unspecified = 0,
-    Eyeball = 1,
-    Datacenter = 2,
-    Education = 3,
-}
-impl NetworkType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "NETWORK_TYPE_UNSPECIFIED",
-            Self::Eyeball => "NETWORK_TYPE_EYEBALL",
-            Self::Datacenter => "NETWORK_TYPE_DATACENTER",
-            Self::Education => "NETWORK_TYPE_EDUCATION",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "NETWORK_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "NETWORK_TYPE_EYEBALL" => Some(Self::Eyeball),
-            "NETWORK_TYPE_DATACENTER" => Some(Self::Datacenter),
-            "NETWORK_TYPE_EDUCATION" => Some(Self::Education),
             _ => None,
         }
     }
