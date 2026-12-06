@@ -3085,8 +3085,25 @@ impl AsRef<str> for WorkflowInFlightPolicy {
 pub struct PresentationResource {
     #[serde(rename = "fileDiff")]
     pub file_diff: Option<FileDiffResource>,
+    #[serde(
+        rename = "remoteSession",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub remote_session: Option<Option<RemoteSessionResource>>,
     ///Determines which of the remaining fields is populated.
     pub r#type: PresentationResourceType,
+}
+///A remote host session associated with a tool call, allowing authorized readers to open or take over it.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RemoteSessionResource {
+    ///Identifier of the remote host running the session.
+    #[serde(rename = "hostId")]
+    pub host_id: String,
+    ///Identifier of the remote session.
+    #[serde(rename = "sessionId")]
+    pub session_id: String,
 }
 ///Determines which of the remaining fields is populated.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -3094,11 +3111,14 @@ pub enum PresentationResourceType {
     #[default]
     #[serde(rename = "file_diff")]
     FileDiff,
+    #[serde(rename = "remote_session")]
+    RemoteSession,
 }
 impl PresentationResourceType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::FileDiff => "file_diff",
+            Self::RemoteSession => "remote_session",
         }
     }
 }

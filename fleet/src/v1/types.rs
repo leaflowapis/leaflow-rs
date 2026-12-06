@@ -214,6 +214,19 @@ pub struct UpdateDashboardRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub visibility: Option<DashboardVisibilityPatch>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateAccountDelegationRequest {
+    ///Constraint: minItems=1, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capabilities: Option<Vec<AccountDelegationCapability>>,
+    ///Optional new expiration timestamp (UTC); pass null to clear expiration
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ToolList {
     pub items: Vec<ToolDescriptor>,
@@ -356,6 +369,22 @@ pub struct DashboardMachineInput {
     pub sort_order: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SessionShareList {
+    pub items: Vec<SessionShareResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SessionShareResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_by: NamedIdentity,
+    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub grantee_group: Option<DirectoryGroupSummary>,
+    pub grantee_user: Option<NamedIdentity>,
+    pub id: uuid::Uuid,
+    pub role: SessionShareRole,
+    pub session_id: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionList {
     pub items: Vec<SessionResource>,
     ///Constraint: minimum=1
@@ -367,6 +396,8 @@ pub struct SessionList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionResource {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub caller_access: Option<SessionAccessLevel>,
     ///Null until the session is closed
     pub close_reason: Option<SessionCloseReason>,
     pub closed_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -478,6 +509,39 @@ impl ::std::fmt::Display for SessionCloseReason {
     }
 }
 impl AsRef<str> for SessionCloseReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Effective access level of a caller to a session (`owner`, `control`, `view`, or `none`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SessionAccessLevel {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "view")]
+    View,
+    #[serde(rename = "control")]
+    Control,
+    #[serde(rename = "owner")]
+    Owner,
+}
+impl SessionAccessLevel {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::View => "view",
+            Self::Control => "control",
+            Self::Owner => "owner",
+        }
+    }
+}
+impl ::std::fmt::Display for SessionAccessLevel {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SessionAccessLevel {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -858,6 +922,8 @@ pub struct PrivilegeRequestResource {
     pub state: PrivilegeRequestState,
     ///The terminal, when the machine knows it, such as `/dev/pts/3`
     pub tty: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user: Option<NamedIdentity>,
     ///The account that asks to become root
     pub username: String,
 }
@@ -951,6 +1017,8 @@ pub struct PrivilegeAutoApprovalResource {
     pub machine_id: uuid::Uuid,
     pub mode: PrivilegeAutoApprovalMode,
     pub updated_at: chrono::DateTime<chrono::Utc>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user: Option<NamedIdentity>,
 }
 /**How the caller's privilege requests on the machine are decided without asking them:
 - `automatic_review`, recommended: a large language model reviews each request from what
@@ -2096,10 +2164,128 @@ impl CreateSubscriptionRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateSessionShareRequest {
+    ///Optional expiration timestamp (UTC); null or omitted means until session close or revocation
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///Project directory group to share the session with; mutually exclusive with `grantee_user_id`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grantee_group_id: Option<uuid::Uuid>,
+    ///Project member to share the session with; mutually exclusive with `grantee_group_id`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grantee_user_id: Option<uuid::Uuid>,
+    pub role: SessionShareRole,
+}
+impl CreateSessionShareRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(role: SessionShareRole) -> Self {
+        Self {
+            role,
+            expires_at: None,
+            grantee_group_id: None,
+            grantee_user_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(role: SessionShareRole) -> CreateSessionShareRequestBuilder {
+        CreateSessionShareRequestBuilder::new(role)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateSessionShareRequestBuilder {
+    value: CreateSessionShareRequest,
+}
+impl CreateSessionShareRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(role: SessionShareRole) -> Self {
+        Self {
+            value: CreateSessionShareRequest::new(role),
+        }
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn expires_at(mut self, expires_at: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.expires_at = Some(Some(expires_at));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.value.expires_at = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "expires_at", "` request field.")]
+    #[must_use]
+    pub fn expires_at_absent(mut self) -> Self {
+        self.value.expires_at = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "grantee_group_id", "` request field.")]
+    #[must_use]
+    pub fn grantee_group_id(mut self, grantee_group_id: uuid::Uuid) -> Self {
+        self.value.grantee_group_id = Some(grantee_group_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "grantee_user_id", "` request field.")]
+    #[must_use]
+    pub fn grantee_user_id(mut self, grantee_user_id: uuid::Uuid) -> Self {
+        self.value.grantee_user_id = Some(grantee_user_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateSessionShareRequest {
+        self.value
+    }
+}
+///Access level granted by a session share (`view` for read-only, `control` for interactive).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SessionShareRole {
+    #[default]
+    #[serde(rename = "view")]
+    View,
+    #[serde(rename = "control")]
+    Control,
+}
+impl SessionShareRole {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::View => "view",
+            Self::Control => "control",
+        }
+    }
+}
+impl ::std::fmt::Display for SessionShareRole {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SessionShareRole {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateSessionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub desktop: Option<DesktopOptions>,
     pub machine_id: uuid::Uuid,
+    /**Optional project member whose account the session runs as; defaults to the caller.
+    Opening a session for another member requires a matching `session.open` delegation or
+    `fleet:machines.login_as` on the machine, and the target member must hold
+    `fleet:machines.login`. When the target holds `fleet:machines.admin`, the caller must
+    also hold `fleet:machines.admin`.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<uuid::Uuid>,
 }
 impl CreateSessionRequest {
     /// Construct this request with every required wire field.
@@ -2107,6 +2293,7 @@ impl CreateSessionRequest {
         Self {
             machine_id,
             desktop: None,
+            user_id: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -2131,6 +2318,12 @@ impl CreateSessionRequestBuilder {
     #[must_use]
     pub fn desktop(mut self, desktop: DesktopOptions) -> Self {
         self.value.desktop = Some(desktop);
+        self
+    }
+    #[doc = concat!("Set the optional `", "user_id", "` request field.")]
+    #[must_use]
+    pub fn user_id(mut self, user_id: uuid::Uuid) -> Self {
+        self.value.user_id = Some(user_id);
         self
     }
     /// Finish building the request model.
@@ -2314,20 +2507,6 @@ pub struct ParticipantResource {
     ///The IP address the participant joined from; empty when it joined through a platform service
     pub source_address: String,
     pub user: NamedIdentity,
-}
-/**Which object this is, together with what a person currently calls it.
-
-The name is for display. It is chosen by whoever owns the object, it changes, it is not unique
-between objects, and it may be empty when nobody has named it yet — so it must not be used to
-address, match or deduplicate anything. Addressing is by id.
-
-This differs from an identity carrying a lookup key: a lookup key is written once by an operator,
-is unique, and can be used to fetch the object. A name cannot.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NamedIdentity {
-    pub id: uuid::Uuid,
-    ///Constraint: maxLength=255
-    pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateParticipantRequest {
@@ -2776,6 +2955,123 @@ pub struct DashboardVisibilityPatch {
     pub show_temperatures: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_uptime: Option<bool>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateAccountDelegationRequest {
+    ///Constraint: minItems=1, uniqueItems=true
+    pub capabilities: Vec<AccountDelegationCapability>,
+    ///Optional expiration timestamp (UTC); null or omitted means until revoked
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///Target project directory group; mutually exclusive with `grantee_user_id`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grantee_group_id: Option<uuid::Uuid>,
+    ///Target project member; mutually exclusive with `grantee_group_id`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grantee_user_id: Option<uuid::Uuid>,
+    ///Optional machine scope; null or omitted applies to all machines in the project
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub machine_id: Option<Option<uuid::Uuid>>,
+}
+impl CreateAccountDelegationRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(capabilities: Vec<AccountDelegationCapability>) -> Self {
+        Self {
+            capabilities,
+            expires_at: None,
+            grantee_group_id: None,
+            grantee_user_id: None,
+            machine_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        capabilities: Vec<AccountDelegationCapability>,
+    ) -> CreateAccountDelegationRequestBuilder {
+        CreateAccountDelegationRequestBuilder::new(capabilities)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateAccountDelegationRequestBuilder {
+    value: CreateAccountDelegationRequest,
+}
+impl CreateAccountDelegationRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(capabilities: Vec<AccountDelegationCapability>) -> Self {
+        Self {
+            value: CreateAccountDelegationRequest::new(capabilities),
+        }
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn expires_at(mut self, expires_at: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.expires_at = Some(Some(expires_at));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.value.expires_at = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "expires_at", "` request field.")]
+    #[must_use]
+    pub fn expires_at_absent(mut self) -> Self {
+        self.value.expires_at = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "grantee_group_id", "` request field.")]
+    #[must_use]
+    pub fn grantee_group_id(mut self, grantee_group_id: uuid::Uuid) -> Self {
+        self.value.grantee_group_id = Some(grantee_group_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "grantee_user_id", "` request field.")]
+    #[must_use]
+    pub fn grantee_user_id(mut self, grantee_user_id: uuid::Uuid) -> Self {
+        self.value.grantee_user_id = Some(grantee_user_id);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "machine_id", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn machine_id(mut self, machine_id: uuid::Uuid) -> Self {
+        self.value.machine_id = Some(Some(machine_id));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "machine_id", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn machine_id_null(mut self) -> Self {
+        self.value.machine_id = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "machine_id", "` request field.")]
+    #[must_use]
+    pub fn machine_id_absent(mut self) -> Self {
+        self.value.machine_id = None;
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateAccountDelegationRequest {
+        self.value
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChangeSubscriptionRequest {
@@ -3255,6 +3551,114 @@ pub struct CallMcpToolRequestArguments {
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AccountDelegationList {
+    pub items: Vec<AccountDelegationResource>,
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AccountDelegationResource {
+    ///Constraint: minItems=1
+    pub capabilities: Vec<AccountDelegationCapability>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_by: NamedIdentity,
+    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub grantee_group: Option<DirectoryGroupSummary>,
+    pub grantee_user: Option<NamedIdentity>,
+    pub id: uuid::Uuid,
+    ///Optional machine scope; null applies to every machine in the project
+    pub machine_id: Option<uuid::Uuid>,
+    pub principal: NamedIdentity,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+/**Which object this is, together with what a person currently calls it.
+
+The name is for display. It is chosen by whoever owns the object, it changes, it is not unique
+between objects, and it may be empty when nobody has named it yet — so it must not be used to
+address, match or deduplicate anything. Addressing is by id.
+
+This differs from an identity carrying a lookup key: a lookup key is written once by an operator,
+is unique, and can be used to fetch the object. A name cannot.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NamedIdentity {
+    pub id: uuid::Uuid,
+    ///Constraint: maxLength=255
+    pub name: String,
+}
+///Compact reference to a project directory POSIX group.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DirectoryGroupSummary {
+    pub gid: i64,
+    pub id: uuid::Uuid,
+    pub name: String,
+}
+///Capability delegated from one project member's account to another member or directory group.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum AccountDelegationCapability {
+    #[default]
+    #[serde(rename = "session.view")]
+    SessionView,
+    #[serde(rename = "session.control")]
+    SessionControl,
+    #[serde(rename = "session.open")]
+    SessionOpen,
+    #[serde(rename = "privilege.approve")]
+    PrivilegeApprove,
+}
+impl AccountDelegationCapability {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::SessionView => "session.view",
+            Self::SessionControl => "session.control",
+            Self::SessionOpen => "session.open",
+            Self::PrivilegeApprove => "privilege.approve",
+        }
+    }
+}
+impl ::std::fmt::Display for AccountDelegationCapability {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AccountDelegationCapability {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum AccountDelegationDirection {
+    #[default]
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "granted")]
+    Granted,
+    #[serde(rename = "received")]
+    Received,
+}
+impl AccountDelegationDirection {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Granted => "granted",
+            Self::Received => "received",
+        }
+    }
+}
+impl ::std::fmt::Display for AccountDelegationDirection {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AccountDelegationDirection {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AddMachineGroupMemberRequest {

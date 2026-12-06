@@ -372,6 +372,11 @@ pub enum CloseSessionApiError {
 pub enum CommitParticipantMigrationApiError {
     Default(Error),
 }
+///Typed error responses for `create-account-delegation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateAccountDelegationApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-dashboard`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateDashboardApiError {
@@ -417,9 +422,19 @@ pub enum CreatePeerConnectionCandidatesApiError {
 pub enum CreateSessionApiError {
     Default(Error),
 }
+///Typed error responses for `create-session-share`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateSessionShareApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-subscription`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSubscriptionApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-account-delegation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteAccountDelegationApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-dashboard`. One variant per declared non-2xx response.
@@ -477,6 +492,11 @@ pub enum DeletePeerConnectionApiError {
 pub enum DeletePrivilegeAutoApprovalApiError {
     Default(Error),
 }
+///Typed error responses for `delete-session-share`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteSessionShareApiError {
+    Default(Error),
+}
 ///Typed error responses for `delete-subscription`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteSubscriptionApiError {
@@ -495,6 +515,11 @@ pub enum DenyPrivilegeRequestApiError {
 ///Typed error responses for `find-enrollment-by-pairing-code`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum FindEnrollmentByPairingCodeApiError {
+    Default(Error),
+}
+///Typed error responses for `get-account-delegation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetAccountDelegationApiError {
     Default(Error),
 }
 ///Typed error responses for `get-dashboard`. One variant per declared non-2xx response.
@@ -602,6 +627,11 @@ pub enum ImportDashboardGroupApiError {
 pub enum IssuePublicDashboardTicketApiError {
     Default(Error),
 }
+///Typed error responses for `list-account-delegations`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListAccountDelegationsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-dashboards`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListDashboardsApiError {
@@ -670,6 +700,11 @@ pub enum ListPrivilegeRequestsApiError {
 ///Typed error responses for `list-session-participants`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListSessionParticipantsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-session-shares`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSessionSharesApiError {
     Default(Error),
 }
 ///Typed error responses for `list-sessions`. One variant per declared non-2xx response.
@@ -750,6 +785,11 @@ pub enum StopMachineCommandApiError {
 ///Typed error responses for `terminate-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum TerminateSessionApiError {
+    Default(Error),
+}
+///Typed error responses for `update-account-delegation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateAccountDelegationApiError {
     Default(Error),
 }
 ///Typed error responses for `update-dashboard`. One variant per declared non-2xx response.
@@ -1608,6 +1648,89 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CommitParticipantMigrationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create an account delegation
+    ///
+    /// Delegates selected session or privilege-approval capabilities on the caller's own account
+    /// in the current project (optionally limited to a single machine) to another active project
+    /// member or directory group. Provide exactly one of `grantee_user_id` or `grantee_group_id`.
+    /// Explicit IAM deny rules on the grantee always take precedence over delegations.
+    ///
+    /// `POST /api/v1/directory/delegations`
+    pub async fn create_account_delegation(
+        &self,
+        request: CreateAccountDelegationRequest,
+    ) -> Result<AccountDelegationResource, ApiOpError<CreateAccountDelegationApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/directory/delegations");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateAccountDelegationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateAccountDelegationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2500,6 +2623,96 @@ impl HttpClient {
             }))
         }
     }
+    /// Share a session
+    ///
+    /// Grants a project member or directory group `view` or `control` access to an open session,
+    /// optionally until `expires_at`. Creating a share for the same grantee replaces its role and
+    /// expiration. Available to the session owner and callers holding `fleet:sessions.manage`.
+    ///
+    /// `POST /api/v1/sessions/{sessionId}/shares`
+    pub async fn create_session_share(
+        &self,
+        session_id: impl AsRef<str>,
+        request: CreateSessionShareRequest,
+    ) -> Result<SessionShareResource, ApiOpError<CreateSessionShareApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/sessions/{}/shares",
+                __pct_encode_path_segment(session_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateSessionShareApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateSessionShareApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Subscribe a project to a paid plan
     ///
     /// Starts a Billing checkout to subscribe the current project to an active paid plan.
@@ -2570,6 +2783,82 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateSubscriptionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Revoke an account delegation
+    ///
+    /// Deletes an account delegation granted by the caller (or any project delegation when the
+    /// caller holds `fleet:directory.manage`). Deleting one that does not exist succeeds. Active
+    /// participants relying on the revoked delegation are detached immediately.
+    ///
+    /// `DELETE /api/v1/directory/delegations/{delegationId}`
+    pub async fn delete_account_delegation(
+        &self,
+        delegation_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteAccountDelegationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/directory/delegations/{}",
+                __pct_encode_path_segment(delegation_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteAccountDelegationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteAccountDelegationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3396,15 +3685,16 @@ impl HttpClient {
             }))
         }
     }
-    /// Remove the caller's automatic approval for a machine
+    /// Remove a member's automatic approval for a machine
     ///
-    /// Removes it: the caller is asked about every later privilege request on the machine.
-    /// Removing one that does not exist succeeds.
+    /// Removes it: the target member (or their authorized approvers) is asked about every later
+    /// privilege request on the machine. Removing one that does not exist succeeds.
     ///
     /// `DELETE /api/v1/machines/{machineId}/privilege-auto-approval`
     pub async fn delete_privilege_auto_approval(
         &self,
         machine_id: impl AsRef<str>,
+        user_id: Option<impl AsRef<str>>,
     ) -> Result<(), ApiOpError<DeletePrivilegeAutoApprovalApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3415,6 +3705,15 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = user_id {
+                query_params.push(("user_id".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -3453,6 +3752,83 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeletePrivilegeAutoApprovalApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Revoke a session share
+    ///
+    /// Removes a share from the session and detaches any participant whose effective access is no
+    /// longer covered. Available to the session owner and callers holding `fleet:sessions.manage`.
+    ///
+    /// `DELETE /api/v1/sessions/{sessionId}/shares/{shareId}`
+    pub async fn delete_session_share(
+        &self,
+        session_id: impl AsRef<str>,
+        share_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteSessionShareApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/sessions/{}/shares/{}",
+                __pct_encode_path_segment(session_id.as_ref()),
+                __pct_encode_path_segment(share_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteSessionShareApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteSessionShareApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3818,6 +4194,90 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(FindEnrollmentByPairingCodeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get an account delegation
+    ///
+    /// Returns a single account delegation visible to the caller.
+    ///
+    /// `GET /api/v1/directory/delegations/{delegationId}`
+    pub async fn get_account_delegation(
+        &self,
+        delegation_id: impl AsRef<str>,
+    ) -> Result<AccountDelegationResource, ApiOpError<GetAccountDelegationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/directory/delegations/{}",
+                __pct_encode_path_segment(delegation_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetAccountDelegationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetAccountDelegationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4905,6 +5365,7 @@ impl HttpClient {
     pub async fn get_privilege_auto_approval(
         &self,
         machine_id: impl AsRef<str>,
+        user_id: Option<impl AsRef<str>>,
     ) -> Result<PrivilegeAutoApprovalResource, ApiOpError<GetPrivilegeAutoApprovalApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4915,6 +5376,15 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = user_id {
+                query_params.push(("user_id".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -5673,6 +6143,123 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(IssuePublicDashboardTicketApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List account delegations
+    ///
+    /// Returns project-scoped account delegations visible to the caller: delegations granted by
+    /// the caller, delegations received by the caller directly or through a directory group, or
+    /// all project delegations for callers holding `fleet:directory.manage`. Expired delegations
+    /// are omitted by default unless `include_expired` is true.
+    ///
+    /// `GET /api/v1/directory/delegations`
+    pub async fn list_account_delegations(
+        &self,
+        page: Option<i64>,
+        page_size: Option<i64>,
+        direction: Option<AccountDelegationDirection>,
+        principal_user_id: Option<impl AsRef<str>>,
+        grantee_user_id: Option<impl AsRef<str>>,
+        grantee_group_id: Option<impl AsRef<str>>,
+        machine_id: Option<impl AsRef<str>>,
+        include_expired: Option<bool>,
+    ) -> Result<AccountDelegationList, ApiOpError<ListAccountDelegationsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/directory/delegations");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = direction {
+                query_params.push(("direction".to_string(), v.to_string()));
+            }
+            if let Some(v) = principal_user_id {
+                query_params.push(("principal_user_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = grantee_user_id {
+                query_params.push(("grantee_user_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = grantee_group_id {
+                query_params.push(("grantee_group_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = machine_id {
+                query_params.push(("machine_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = include_expired {
+                query_params.push(("include_expired".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListAccountDelegationsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListAccountDelegationsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6774,16 +7361,17 @@ impl HttpClient {
             }))
         }
     }
-    /// List the caller's automatic approvals
+    /// List automatic approvals
     ///
-    /// Returns the caller's automatic approvals on the machines of the current project that are
-    /// in effect, the most recently set first.
+    /// Returns the target member's automatic approvals on the machines of the current project that
+    /// are in effect, the most recently set first. Defaults to the caller.
     ///
     /// `GET /api/v1/privilege-auto-approvals`
     pub async fn list_privilege_auto_approvals(
         &self,
         page: Option<i64>,
         page_size: Option<i64>,
+        user_id: Option<impl AsRef<str>>,
     ) -> Result<PrivilegeAutoApprovalList, ApiOpError<ListPrivilegeAutoApprovalsApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/privilege-auto-approvals");
         let mut req = self.http_client.get(request_url);
@@ -6794,6 +7382,9 @@ impl HttpClient {
             }
             if let Some(v) = page_size {
                 query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = user_id {
+                query_params.push(("user_id".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -6865,10 +7456,12 @@ impl HttpClient {
             }))
         }
     }
-    /// List the caller's privilege requests
+    /// List privilege requests visible to the caller
     ///
-    /// Returns the caller's privilege requests on the project's machines, newest first. Requests
-    /// are kept for 30 days.
+    /// Returns privilege requests on the project's machines for the caller's own account and, when
+    /// `include_delegated` is true (default), requests the caller is authorized to decide via a
+    /// `privilege.approve` delegation or machine-level `fleet:privilege.approve` (subject to
+    /// `fleet:machines.admin` parity). Newest first; requests are kept for 30 days.
     ///
     /// `GET /api/v1/privilege-requests`
     pub async fn list_privilege_requests(
@@ -6877,6 +7470,8 @@ impl HttpClient {
         page_size: Option<i64>,
         state: Option<PrivilegeRequestState>,
         machine_id: Option<impl AsRef<str>>,
+        user_id: Option<impl AsRef<str>>,
+        include_delegated: Option<bool>,
     ) -> Result<PrivilegeRequestList, ApiOpError<ListPrivilegeRequestsApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/privilege-requests");
         let mut req = self.http_client.get(request_url);
@@ -6893,6 +7488,12 @@ impl HttpClient {
             }
             if let Some(v) = machine_id {
                 query_params.push(("machine_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = user_id {
+                query_params.push(("user_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = include_delegated {
+                query_params.push(("include_delegated".to_string(), v.to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -7030,6 +7631,91 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListSessionParticipantsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List session shares
+    ///
+    /// Returns the active shares configured on a session. Available to the session owner and
+    /// callers holding `fleet:sessions.manage` on the session's machine.
+    ///
+    /// `GET /api/v1/sessions/{sessionId}/shares`
+    pub async fn list_session_shares(
+        &self,
+        session_id: impl AsRef<str>,
+    ) -> Result<SessionShareList, ApiOpError<ListSessionSharesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/sessions/{}/shares",
+                __pct_encode_path_segment(session_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSessionSharesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSessionSharesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8662,6 +9348,95 @@ impl HttpClient {
             }))
         }
     }
+    /// Update an account delegation
+    ///
+    /// Updates the capabilities or expiration time of a delegation granted by the caller.
+    /// Participants whose effective rights are no longer covered are ended immediately.
+    ///
+    /// `PATCH /api/v1/directory/delegations/{delegationId}`
+    pub async fn update_account_delegation(
+        &self,
+        delegation_id: impl AsRef<str>,
+        request: UpdateAccountDelegationRequest,
+    ) -> Result<AccountDelegationResource, ApiOpError<UpdateAccountDelegationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/directory/delegations/{}",
+                __pct_encode_path_segment(delegation_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateAccountDelegationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateAccountDelegationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Update a custom telemetry dashboard
     ///
     /// Updates dashboard metadata, public sharing flag, or field visibility policy. Disabling
@@ -9335,20 +10110,22 @@ impl HttpClient {
             }))
         }
     }
-    /// Decide the caller's privilege requests on a machine without asking
+    /// Decide a member's privilege requests on a machine without asking
     ///
-    /// Has the caller's privilege requests on the machine decided without asking them, in
+    /// Has the target member's privilege requests on the machine decided without asking them, in
     /// `mode`, until `expires_at`, or until removed when `expires_at` is null, replacing any
     /// earlier automatic approval. `automatic_review` is recommended; with `always_approve` any
-    /// program that runs as the account becomes root without anyone being asked. It applies to
-    /// the caller's own account only, which is created if the caller has none yet, and only
-    /// while they may become root on the machine. Fails with `INVALID_ARGUMENT` when
-    /// `expires_at` has passed.
+    /// program that runs as the account becomes root without anyone being asked. Defaults to
+    /// the caller's own account (created if absent) and applies only while the account may become
+    /// root on the machine. Acting on another member's account requires a `privilege.approve`
+    /// delegation or machine-level `fleet:privilege.approve`, plus `fleet:machines.admin` on the
+    /// machine. Fails with `INVALID_ARGUMENT` when `expires_at` has passed.
     ///
     /// `PUT /api/v1/machines/{machineId}/privilege-auto-approval`
     pub async fn update_privilege_auto_approval(
         &self,
         machine_id: impl AsRef<str>,
+        user_id: Option<impl AsRef<str>>,
         request: UpdatePrivilegeAutoApprovalRequest,
     ) -> Result<PrivilegeAutoApprovalResource, ApiOpError<UpdatePrivilegeAutoApprovalApiError>>
     {
@@ -9364,6 +10141,15 @@ impl HttpClient {
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
             .header("content-type", "application/json");
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = user_id {
+                query_params.push(("user_id".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
