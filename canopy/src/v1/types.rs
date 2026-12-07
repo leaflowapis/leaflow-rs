@@ -1277,6 +1277,10 @@ pub struct RequestResource {
     pub operation: Option<String>,
     ///Output tokens the provider billed for. Null on a request billed on a non-token meter, such as image generation, video generation or speech.
     pub output_tokens: Option<i64>,
+    ///Time-of-use pricing tier recorded when the request started (such as `offpeak`); omitted for standard rates.
+    ///Constraint: maxLength=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pricing_tier: Option<String>,
     pub reasoning: Option<ReasoningDiagnostics>,
     ///Reasoning tokens the provider reports separately. Null on a request billed on a non-token meter.
     pub reasoning_tokens: Option<i64>,
@@ -1494,6 +1498,9 @@ pub struct ModelResource {
     pub moderation_disabled: bool,
     ///Produced output modalities. Image input does not imply image generation.
     pub output_modalities: Option<Vec<Modality>>,
+    ///Active time-of-use metering tiers published for this model. Omitted when the model uses only standard rates.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pricing_tiers: Option<Vec<ModelPricingTier>>,
     pub status: ModelResourceStatus,
     ///Inference endpoints reachable on Canopy for this model, derived from its provider mappings.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1557,6 +1564,32 @@ impl AsRef<str> for ModelResourceAccess {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///A time-of-use metering tier for a model, pairing its active schedule windows with the Billing dimension templates used during those windows.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ModelPricingTier {
+    ///Billable kinds and Billing query dimension templates used during these windows.
+    pub meters: Vec<ModelMeter>,
+    ///Tier identifier, such as `offpeak`.
+    pub tier: String,
+    pub windows: Vec<TimeWindow>,
+}
+///Recurring local half-open time window `[start_minute, end_minute)`. When `start_minute > end_minute`, the window crosses midnight and `weekdays` applies to the starting day.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TimeWindow {
+    ///Exclusive end minute of day (`1..1440`).
+    ///Constraint: minimum=1, maximum=1440
+    pub end_minute: i32,
+    ///Inclusive start minute of day (`0..1439`).
+    ///Constraint: minimum=0, maximum=1439
+    pub start_minute: i32,
+    ///IANA timezone identifier, such as `Asia/Shanghai` or `UTC`.
+    ///Constraint: minLength=1, maxLength=64
+    pub timezone: String,
+    ///Optional ISO weekdays (1=Monday .. 7=Sunday). Omitted when applicable every day.
+    ///Constraint: uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weekdays: Option<Vec<i32>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ModelList {
