@@ -6389,6 +6389,9 @@ pub struct AccountBalance {
     ///Credit expected to pay unbilled_amount and amount_due, matching each charge to the grants whose scope, validity and conditions it meets, in the order credit is applied at payment. Nothing is deducted until an invoice is paid, so credits still includes this amount.
     pub estimated_credit_applied: Money,
     pub pending_refund_amount: Money,
+    ///Funds temporarily reserved for active metered requests in progress. Released or converted to unbilled_amount once each request finishes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reserved_amount: Option<Money>,
     ///Currently valid credit restricted to certain products, operations or conditions; part of credit_balance, not of balance.
     pub restricted_credits: Money,
     ///Current estimate of priced usage that has not been invoiced. Final pricing and tax are fixed at issuance.
