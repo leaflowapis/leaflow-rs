@@ -359,14 +359,9 @@ impl AsRef<str> for ListSpendGroupBy {
         self.as_str()
     }
 }
-///Typed error responses for `batch-breakdown-usage-charges`. One variant per declared non-2xx response.
+///Typed error responses for `batch-pay-invoices`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum BatchBreakdownUsageChargesApiError {
-    Default(Error),
-}
-///Typed error responses for `breakdown-usage-charges`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum BreakdownUsageChargesApiError {
+pub enum BatchPayInvoicesApiError {
     Default(Error),
 }
 ///Typed error responses for `cancel-order`. One variant per declared non-2xx response.
@@ -759,9 +754,9 @@ pub enum ListWithdrawalsApiError {
 pub enum PayInvoiceApiError {
     Default(Error),
 }
-///Typed error responses for `pay-together`. One variant per declared non-2xx response.
+///Typed error responses for `preview-batch-invoice-payment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum PayTogetherApiError {
+pub enum PreviewBatchInvoicePaymentApiError {
     Default(Error),
 }
 ///Typed error responses for `preview-cancellation`. One variant per declared non-2xx response.
@@ -779,11 +774,6 @@ pub enum PreviewInvoicePaymentApiError {
 pub enum PreviewOrderRefundApiError {
     Default(Error),
 }
-///Typed error responses for `preview-pay-together`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum PreviewPayTogetherApiError {
-    Default(Error),
-}
 ///Typed error responses for `preview-withdrawal`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreviewWithdrawalApiError {
@@ -792,6 +782,11 @@ pub enum PreviewWithdrawalApiError {
 ///Typed error responses for `query-quotes`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum QueryQuotesApiError {
+    Default(Error),
+}
+///Typed error responses for `query-usage-breakdowns`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryUsageBreakdownsApiError {
     Default(Error),
 }
 ///Typed error responses for `renew-subscription`. One variant per declared non-2xx response.
@@ -855,30 +850,27 @@ pub enum UpdateSubscriptionApiError {
     Default(Error),
 }
 impl HttpClient {
-    /// Batch break down usage charges
+    /// Batch pay invoices
     ///
-    /// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in total) in a
-    /// single read-only snapshot, returning one outcome per request in request order, including per-entry errors.
-    /// Nothing is stored or charged. Each entry follows the same pricing, allowance, discount, tax, and funding rules
-    /// as `breakdown-usage-charges` and is authorized independently.
+    /// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and then balance,
+    /// without a payment gateway. Open to the owner of the billing account.
     ///
-    /// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty, exceeds 100
-    /// entries, or contains more than 1000 total measured items across the batch.
+    /// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a total other
+    /// than `expected_amount` fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid invoices are not charged
+    /// again. An earlier online payment for one of the invoices is canceled first; one the gateway is still
+    /// processing is refused with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Also refused with
+    /// `BILLING_INVOICE_NOT_PAYABLE` for a void invoice; `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or
+    /// `BILLING_ORDER_EXPIRED` for an order in that state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason`
+    /// `subscription_canceling`, `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a
+    /// subscription being canceled, being reclaimed or ended.
     ///
-    /// `QUERY /api/v1/usage-charges:batchBreakdown`
-    pub async fn batch_breakdown_usage_charges(
+    /// `POST /api/v1/invoices:batchPay`
+    pub async fn batch_pay_invoices(
         &self,
-        request: BatchUsageChargeBreakdownRequest,
-    ) -> Result<BatchUsageChargeBreakdownResponse, ApiOpError<BatchBreakdownUsageChargesApiError>>
-    {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/api/v1/usage-charges:batchBreakdown"
-        );
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
+        request: BatchPayInvoicesRequest,
+    ) -> Result<PaymentResult, ApiOpError<BatchPayInvoicesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/invoices:batchPay");
+        let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
             .header("content-type", "application/json");
@@ -924,111 +916,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<BatchBreakdownUsageChargesApiError>;
+            let typed: Option<BatchPayInvoicesApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(BatchBreakdownUsageChargesApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Break down usage charges
-    ///
-    /// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per item and in
-    /// total. Nothing is stored or charged. Settled items return the recorded window's unit rate and allowance
-    /// coverage; invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
-    /// not yet settled are evaluated against the historical rate and account discounts effective at `occurred_at`.
-    /// Items that had no effective rate at `occurred_at` return `unpriced` with null amounts rather than zero.
-    ///
-    /// Open to the owner of the billing account that covers `occurred_at` and to members of the subscription's project
-    /// with the project permission `billing:finance.manage` when that project is currently assigned to the same
-    /// account.
-    ///
-    /// Refused with:
-    ///
-    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the subscription item is
-    ///   not metered, `occurred_at` is outside the item's active service period or project assignment, a duration
-    ///   exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
-    ///   non-duration meter;
-    /// - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-    ///
-    /// `QUERY /api/v1/usage-charges:breakdown`
-    pub async fn breakdown_usage_charges(
-        &self,
-        request: UsageChargeBreakdownRequest,
-    ) -> Result<UsageChargeBreakdown, ApiOpError<BreakdownUsageChargesApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/usage-charges:breakdown");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<BreakdownUsageChargesApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(BreakdownUsageChargesApiError::Default(v));
+                        typed = Some(BatchPayInvoicesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9996,27 +9889,23 @@ impl HttpClient {
             }))
         }
     }
-    /// Pay together
+    /// Preview batch invoice payment
     ///
-    /// Pays outstanding invoices, including those of the listed orders, from eligible credit grants and then balance,
-    /// without a payment gateway.
+    /// What paying these invoices together now from eligible credit grants and balance would take, per invoice in payment order, calculated as `batch-pay-invoices` does. Nothing is charged, reserved or created. Open to the owner of the billing account. Refused with the same errors as `batch-pay-invoices`, except that insufficient account funds show as a `shortfall_amount` above zero instead of an error.
     ///
-    /// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a total other
-    /// than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid invoices are not charged
-    /// again. An earlier online payment for one of the invoices is canceled first; one the gateway is still
-    /// processing is refused with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Also refused with
-    /// `BILLING_INVOICE_NOT_PAYABLE` for a void invoice; `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-    /// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
-    /// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being canceled,
-    /// being reclaimed or ended.
-    ///
-    /// `POST /api/v1/payments`
-    pub async fn pay_together(
+    /// `QUERY /api/v1/invoices:previewBatchPayment`
+    pub async fn preview_batch_invoice_payment(
         &self,
-        request: PayTogetherRequest,
-    ) -> Result<PaymentResult, ApiOpError<PayTogetherApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/payments");
-        let mut req = self.http_client.post(request_url);
+        request: BatchPaymentPreviewRequest,
+    ) -> Result<BatchPaymentPreview, ApiOpError<PreviewBatchInvoicePaymentApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/invoices:previewBatchPayment"
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
             .header("content-type", "application/json");
@@ -10062,12 +9951,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<PayTogetherApiError>;
+            let typed: Option<PreviewBatchInvoicePaymentApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(PayTogetherApiError::Default(v));
+                        typed = Some(PreviewBatchInvoicePaymentApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10095,7 +9984,7 @@ impl HttpClient {
     ///
     /// Refused with:
     ///
-    /// - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do not share one
+    /// - 400 `BILLING_CANCELLATION_INVALID` when `subscription_item_ids` is invalid (`metadata.field`), or the items do not share one
     ///   service, project, account, and currency;
     /// - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
     /// - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
@@ -10302,7 +10191,7 @@ impl HttpClient {
     pub async fn preview_order_refund(
         &self,
         order_id: impl AsRef<str>,
-        request: OrderRefundPreviewRequest,
+        request: Option<OrderRefundPreviewRequest>,
     ) -> Result<OrderRefundPreview, ApiOpError<PreviewOrderRefundApiError>> {
         let request_url = format!(
             "{}{}",
@@ -10316,9 +10205,12 @@ impl HttpClient {
             reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
             request_url,
         );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
+        if let Some(request) = request {
+            req = req
+                .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+                .header("content-type", "application/json");
+        } else {
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -10367,89 +10259,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(PreviewOrderRefundApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Preview paying together
-    ///
-    /// What paying these invoices together now would take from credit grants and from the balance, per invoice in payment order, calculated as paying together does. Nothing is charged, reserved or created. Refused with the same errors as paying together, except that insufficient funds show as a `gateway_amount` above zero instead of an error.
-    ///
-    /// `QUERY /api/v1/payments:preview`
-    pub async fn preview_pay_together(
-        &self,
-        request: PayTogetherPreviewRequest,
-    ) -> Result<PaymentPreview, ApiOpError<PreviewPayTogetherApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/payments:preview");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<PreviewPayTogetherApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PreviewPayTogetherApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10639,6 +10448,110 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(QueryQuotesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Query usage breakdowns
+    ///
+    /// Calculates cost breakdowns for one or more metered usage slices (up to 100 entries in `usages` and at most
+    /// 1000 measured items across the batch) in a single read-only snapshot, returning one outcome per entry in
+    /// request order, including per-entry errors. Nothing is stored or charged.
+    ///
+    /// For each slice, settled items return the recorded window's unit rate and allowance coverage; invoiced items
+    /// also include finalized discounts, tax, and net payment source splits once paid; items not yet settled are
+    /// evaluated against the historical rate and account discounts effective at `occurred_at`. Items that had no
+    /// effective rate at `occurred_at` return `unpriced` with null amounts rather than zero.
+    ///
+    /// Each entry is authorized independently: open to the owner of the billing account that covers `occurred_at` and
+    /// to members of the subscription's project with the project permission `billing:finance.manage` when that project
+    /// is currently assigned to the same account.
+    ///
+    /// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `usages` is empty, exceeds 100
+    /// entries, or contains more than 1000 total measured items across the batch. Individual entries report per-entry
+    /// errors on `error` without failing valid siblings, including:
+    ///
+    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the subscription
+    ///   item is not metered, `occurred_at` is outside the item's active service period or project assignment, a
+    ///   duration exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
+    ///   non-duration meter;
+    /// - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+    ///
+    /// `QUERY /api/v1/usage-breakdowns`
+    pub async fn query_usage_breakdowns(
+        &self,
+        request: UsageBreakdownQueryRequest,
+    ) -> Result<UsageBreakdownBatch, ApiOpError<QueryUsageBreakdownsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/usage-breakdowns");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryUsageBreakdownsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryUsageBreakdownsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
