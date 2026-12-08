@@ -296,216 +296,6 @@ pub struct UsageChargeList {
     pub items: Vec<UsageCharge>,
     pub pagination: OffsetPagination,
 }
-///One metered subscription item, the instant the usage occurred, and the measured quantities to break down.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownRequest {
-    ///Constraint: minItems=1, maxItems=100
-    pub items: Vec<UsageChargeBreakdownInput>,
-    ///UTC timestamp at which the usage occurred.
-    pub occurred_at: chrono::DateTime<chrono::Utc>,
-    pub subscription_item_id: uuid::Uuid,
-}
-///One measured usage entry on the subscription item. Give either `meter_id` or `meter_lookup_key`, never both.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownInput {
-    ///Dimension values matching every key declared on the meter.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dimensions: Option<UsageChargeBreakdownInputDimensions>,
-    ///For a duration meter, how long the quantity was held (at most 31 days); the measured quantity is `quantity` times this duration.
-    ///Constraint: minimum=1, maximum=2678400
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub duration_seconds: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub meter_id: Option<uuid::Uuid>,
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub meter_lookup_key: Option<String>,
-    ///Decimal string. Positive.
-    ///Constraint: pattern=`^[0-9]{1,28}([.][0-9]{1,10})?$`
-    pub quantity: String,
-    ///Optional resource identifier for resource-scoped metered usage. Omit or leave empty when unscoped.
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resource_id: Option<String>,
-}
-///Dimension values matching every key declared on the meter.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UsageChargeBreakdownInputDimensions {
-    /// Additional properties matching the spec's
-    /// `additionalProperties` value schema.
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, String>,
-}
-///Cost breakdown for the requested metered usage slice, per item and in total.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdown {
-    pub amounts: UsageChargeBreakdownAmounts,
-    pub billing_account_id: i64,
-    pub currency: String,
-    pub funding: Option<UsageChargeBreakdownFunding>,
-    ///One per request item, in request order.
-    pub items: Vec<UsageChargeBreakdownItem>,
-    pub occurred_at: chrono::DateTime<chrono::Utc>,
-    ///True when any item's pricing, allowance coverage, or payment source attribution was allocated proportionally.
-    pub prorated: bool,
-    pub status: UsageChargeBreakdownStatus,
-    pub subscription_id: uuid::Uuid,
-    pub subscription_item_id: uuid::Uuid,
-}
-///Cost breakdown for one item of the request.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownItem {
-    pub amounts: UsageChargeBreakdownAmounts,
-    pub dimensions: UsageChargeBreakdownItemDimensions,
-    pub discounts: Vec<UsageChargeBreakdownDiscount>,
-    pub funding: Option<UsageChargeBreakdownFunding>,
-    ///Zero-based request item index.
-    ///Constraint: minimum=0
-    pub index: i64,
-    pub invoices: Vec<UsageChargeBreakdownInvoice>,
-    pub meter: ObjectIdentity,
-    pub pricing: Option<UsageChargeBreakdownPricing>,
-    pub quantity: UsageChargeBreakdownQuantity,
-    ///Resource identifier when resource-scoped; omitted when unscoped.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resource_id: Option<String>,
-    pub statements: Vec<UsageChargeBreakdownStatement>,
-    pub status: UsageChargeBreakdownStatus,
-    pub unit: String,
-    pub usage_charges: Vec<UsageChargeBreakdownCharge>,
-}
-/**Settlement state of the usage slice: `unsettled` while awaiting settlement, `settled` once rated into a usage
-charge, `invoiced` once included on a finalized invoice, and `unpriced` when no rate was effective at
-`occurred_at`. At the response level, priced items aggregate in precedence order `unsettled`, then `settled`,
-then `invoiced`, ignoring `unpriced` items unless every item is `unpriced`.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum UsageChargeBreakdownStatus {
-    #[default]
-    #[serde(rename = "unsettled")]
-    Unsettled,
-    #[serde(rename = "settled")]
-    Settled,
-    #[serde(rename = "invoiced")]
-    Invoiced,
-    #[serde(rename = "unpriced")]
-    Unpriced,
-}
-impl UsageChargeBreakdownStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Unsettled => "unsettled",
-            Self::Settled => "settled",
-            Self::Invoiced => "invoiced",
-            Self::Unpriced => "unpriced",
-        }
-    }
-}
-impl ::std::fmt::Display for UsageChargeBreakdownStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for UsageChargeBreakdownStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Statement into which the settled usage charge was collected.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownStatement {
-    pub id: uuid::Uuid,
-    pub status: StatementStatus,
-    pub r#type: StatementType,
-}
-///Measured, allowance-covered, and billable quantities for the item.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownQuantity {
-    ///Quantity charged (`gross` minus `deducted`); null when `deducted` is null.
-    pub billable: Option<String>,
-    ///Quantity covered by allowances; null while unsettled with matching active allowances.
-    pub deducted: Option<String>,
-    ///Measured quantity before allowances.
-    pub gross: String,
-    ///True when allowance coverage was allocated proportionally across a partially covered settlement window.
-    pub prorated: bool,
-}
-///Pricing terms matched for the item at `occurred_at`. Null when `status` is `unpriced`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownPricing {
-    pub billing_scheme: BillingScheme,
-    pub price_id: uuid::Uuid,
-    ///True when pricing was derived proportionally from tiered windows, standalone tiered evaluation, or multiple rates.
-    pub prorated: bool,
-    ///Single unit price when one `per_unit` rate applies across the slice; null for tiered pricing or when multiple rates apply.
-    pub unit_amount: Option<Money>,
-    ///Quantity that `unit_amount` prices; null with `unit_amount`.
-    pub unit_quantity: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UsageChargeBreakdownItemDimensions {
-    /// Additional properties matching the spec's
-    /// `additionalProperties` value schema.
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, String>,
-}
-///Invoice containing the billed usage line items.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownInvoice {
-    pub id: uuid::Uuid,
-    pub items: Vec<UsageChargeBreakdownInvoiceItem>,
-    pub number: String,
-    pub status: InvoiceStatus,
-}
-///Invoice line into which the usage charge was billed.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownInvoiceItem {
-    pub id: uuid::Uuid,
-}
-///Account discount applied to the item.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownDiscount {
-    pub amount: Money,
-    pub coupon_id: uuid::Uuid,
-    pub id: uuid::Uuid,
-    ///Percentage discount when known.
-    pub percent_off: Option<String>,
-}
-///Settled usage charge covering `occurred_at`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownCharge {
-    pub id: uuid::Uuid,
-    ///Exclusive.
-    pub window_end: chrono::DateTime<chrono::Utc>,
-    pub window_start: chrono::DateTime<chrono::Utc>,
-}
-///Payment source attribution once invoiced and paid. Null until invoice payment settles.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownFunding {
-    ///Portion settled from account balance.
-    pub balance_applied: Money,
-    ///Portion settled by credit grants.
-    pub credit_applied: Money,
-    ///Portion collected via a payment gateway.
-    pub gateway_amount: Money,
-    ///True when payment sources were allocated proportionally across a mixed-funding invoice line.
-    pub prorated: bool,
-}
-///Monetary waterfall for the usage slice. Fields are null when unpriced or while allowance coverage is pending settlement.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UsageChargeBreakdownAmounts {
-    ///Amount offset by usage allowances (`list_amount` minus `subtotal`).
-    pub allowance_amount: Option<Money>,
-    ///Discount reduction applied before tax.
-    pub discount_amount: Option<Money>,
-    ///Gross catalog amount for `gross` quantity before allowances, discounts, and tax.
-    pub list_amount: Option<Money>,
-    ///Rated amount after allowances, before discounts and tax.
-    pub subtotal: Option<Money>,
-    ///Tax attributed to this usage; zero until invoiced or when untaxed.
-    pub tax_amount: Option<Money>,
-    ///`subtotal` minus `discount_amount` plus `tax_amount`.
-    pub total: Option<Money>,
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UsageCharge {
     pub amount: Money,
@@ -1250,62 +1040,6 @@ pub struct Statement {
     pub sequence: i32,
     pub status: StatementStatus,
     pub r#type: StatementType,
-}
-///`interim`: a closing before the period's usage is final, currently operator-triggered and also used by historical hourly billing, without minimum charges. `final`: the normal first closing after the period ended and its late usage was settled, applying the period's minimum charges. `supplement`: a closing after the final one, for usage priced late. An open statement is still being accumulated.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum StatementType {
-    #[default]
-    #[serde(rename = "interim")]
-    Interim,
-    #[serde(rename = "final")]
-    Final,
-    #[serde(rename = "supplement")]
-    Supplement,
-}
-impl StatementType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Interim => "interim",
-            Self::Final => "final",
-            Self::Supplement => "supplement",
-        }
-    }
-}
-impl ::std::fmt::Display for StatementType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for StatementType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum StatementStatus {
-    #[default]
-    #[serde(rename = "open")]
-    Open,
-    #[serde(rename = "closed")]
-    Closed,
-}
-impl StatementStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Open => "open",
-            Self::Closed => "closed",
-        }
-    }
-}
-impl ::std::fmt::Display for StatementStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for StatementStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SpendRowList {
@@ -3334,62 +3068,6 @@ pub struct ExportFilter {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub to: Option<chrono::DateTime<chrono::Utc>>,
 }
-/**A failed request. The envelope follows the Google REST error format: `code` is the HTTP
-status, `status` is its canonical name, and `reason` is the stable machine-readable code
-that identifies the failure.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Error {
-    pub error: ErrorStatus,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ErrorStatus {
-    ///The HTTP status code of the response.
-    pub code: i64,
-    /**Request fields rejected by the request's constraints. Present on validation
-    failures; one request may violate several fields.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub field_violations: Option<Vec<FieldViolation>>,
-    /**A description of the failure for developers. It is always English and is not meant
-    to be shown to end users as is.*/
-    pub message: String,
-    /**Values that belong to `reason`, one set per reason. Clients use them to fill in
-    localized text and never parse `message` to obtain them. Keys are documented per
-    reason; a key that has appeared once keeps appearing.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<ErrorStatusMetadata>,
-    /**A stable machine-readable code identifying the failure. Clients branch on this value
-    and render their own text; it does not change once published.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    /**The identifier of the request in the service's logs. Quote it when reporting a
-    failure.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub request_id: Option<String>,
-    /**How long the client should wait before retrying, as a duration string such as
-    `30s`. Present only when waiting can succeed.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub retry_delay: Option<String>,
-    ///The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
-    pub status: String,
-}
-/**Values that belong to `reason`, one set per reason. Clients use them to fill in
-localized text and never parse `message` to obtain them. Keys are documented per
-reason; a key that has appeared once keeps appearing.*/
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct ErrorStatusMetadata {
-    /// Additional properties matching the spec's
-    /// `additionalProperties` value schema.
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct FieldViolation {
-    ///The path to the rejected field in the request body, such as `items[2].price_id`.
-    pub field: String,
-    ///Why the field was rejected, such as `REQUIRED` or `OUT_OF_RANGE`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct EntitlementList {
     pub items: Vec<Entitlement>,
@@ -4378,36 +4056,6 @@ pub struct InvoiceSummary {
     pub subtotal: String,
     pub tax_amount: String,
     pub total: String,
-}
-///`open`: issued and not yet settled; a zero-total invoice is paid at once. `paid` stays paid after a refund, with the refunded part in amount_refunded. `void`: collection has stopped and any funds received have been returned. Usage remains in the open Statement until the normal month-end closing and is not on an invoice before then.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum InvoiceStatus {
-    #[default]
-    #[serde(rename = "open")]
-    Open,
-    #[serde(rename = "paid")]
-    Paid,
-    #[serde(rename = "void")]
-    Void,
-}
-impl InvoiceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Open => "open",
-            Self::Paid => "paid",
-            Self::Void => "void",
-        }
-    }
-}
-impl ::std::fmt::Display for InvoiceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for InvoiceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 /**The session to preview, as it would be created. Give exactly one of `billing_account_id` and `currency`;
 changes, renewals, items added to an existing subscription and trial grants need the account. A request that
@@ -6257,6 +5905,380 @@ pub struct AccountIdentity {
 pub struct BillingAccountList {
     pub items: Vec<BillingAccount>,
     pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchUsageChargeBreakdownResponse {
+    ///One entry per request in `requests`, in request order, including per-entry errors.
+    pub items: Vec<BatchUsageChargeBreakdownEntry>,
+}
+///Up to 100 metered usage slices to break down in one read-only snapshot, with at most 1000 measured entries across the batch.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchUsageChargeBreakdownRequest {
+    ///Constraint: minItems=1, maxItems=100
+    pub requests: Vec<UsageChargeBreakdownRequest>,
+}
+///One metered subscription item, the instant the usage occurred, and the measured quantities to break down.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownRequest {
+    ///Constraint: minItems=1, maxItems=100
+    pub items: Vec<UsageChargeBreakdownInput>,
+    ///UTC timestamp at which the usage occurred.
+    pub occurred_at: chrono::DateTime<chrono::Utc>,
+    pub subscription_item_id: uuid::Uuid,
+}
+///One measured usage entry on the subscription item. Give either `meter_id` or `meter_lookup_key`, never both.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownInput {
+    ///Dimension values matching every key declared on the meter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dimensions: Option<UsageChargeBreakdownInputDimensions>,
+    ///For a duration meter, how long the quantity was held (at most 31 days); the measured quantity is `quantity` times this duration.
+    ///Constraint: minimum=1, maximum=2678400
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meter_id: Option<uuid::Uuid>,
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meter_lookup_key: Option<String>,
+    ///Decimal string. Positive.
+    ///Constraint: pattern=`^[0-9]{1,28}([.][0-9]{1,10})?$`
+    pub quantity: String,
+    ///Optional resource identifier for resource-scoped metered usage. Omit or leave empty when unscoped.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resource_id: Option<String>,
+}
+///Dimension values matching every key declared on the meter.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UsageChargeBreakdownInputDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
+}
+///Outcome for the corresponding entry in `requests`, in request order. Exactly one of `breakdown` or `error` is present.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchUsageChargeBreakdownEntry {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub breakdown: Option<UsageChargeBreakdown>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<Error>,
+    ///Zero-based index into `requests`.
+    ///Constraint: minimum=0
+    pub index: i64,
+}
+///Cost breakdown for the requested metered usage slice, per item and in total.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdown {
+    pub amounts: UsageChargeBreakdownAmounts,
+    pub billing_account_id: i64,
+    pub currency: String,
+    pub funding: Option<UsageChargeBreakdownFunding>,
+    ///One per request item, in request order.
+    pub items: Vec<UsageChargeBreakdownItem>,
+    pub occurred_at: chrono::DateTime<chrono::Utc>,
+    ///True when any item's pricing, allowance coverage, or payment source attribution was allocated proportionally.
+    pub prorated: bool,
+    pub status: UsageChargeBreakdownStatus,
+    pub subscription_id: uuid::Uuid,
+    pub subscription_item_id: uuid::Uuid,
+}
+///Cost breakdown for one item of the request.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownItem {
+    pub amounts: UsageChargeBreakdownAmounts,
+    pub dimensions: UsageChargeBreakdownItemDimensions,
+    pub discounts: Vec<UsageChargeBreakdownDiscount>,
+    pub funding: Option<UsageChargeBreakdownFunding>,
+    ///Zero-based request item index.
+    ///Constraint: minimum=0
+    pub index: i64,
+    pub invoices: Vec<UsageChargeBreakdownInvoice>,
+    pub meter: ObjectIdentity,
+    pub pricing: Option<UsageChargeBreakdownPricing>,
+    pub quantity: UsageChargeBreakdownQuantity,
+    ///Resource identifier when resource-scoped; omitted when unscoped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resource_id: Option<String>,
+    pub statements: Vec<UsageChargeBreakdownStatement>,
+    pub status: UsageChargeBreakdownStatus,
+    pub unit: String,
+    pub usage_charges: Vec<UsageChargeBreakdownCharge>,
+}
+/**Settlement state of the usage slice: `unsettled` while awaiting settlement, `settled` once rated into a usage
+charge, `invoiced` once included on a finalized invoice, and `unpriced` when no rate was effective at
+`occurred_at`. At the response level, priced items aggregate in precedence order `unsettled`, then `settled`,
+then `invoiced`, ignoring `unpriced` items unless every item is `unpriced`.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum UsageChargeBreakdownStatus {
+    #[default]
+    #[serde(rename = "unsettled")]
+    Unsettled,
+    #[serde(rename = "settled")]
+    Settled,
+    #[serde(rename = "invoiced")]
+    Invoiced,
+    #[serde(rename = "unpriced")]
+    Unpriced,
+}
+impl UsageChargeBreakdownStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Unsettled => "unsettled",
+            Self::Settled => "settled",
+            Self::Invoiced => "invoiced",
+            Self::Unpriced => "unpriced",
+        }
+    }
+}
+impl ::std::fmt::Display for UsageChargeBreakdownStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for UsageChargeBreakdownStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Statement into which the settled usage charge was collected.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownStatement {
+    pub id: uuid::Uuid,
+    pub status: StatementStatus,
+    pub r#type: StatementType,
+}
+///`interim`: a closing before the period's usage is final, currently operator-triggered and also used by historical hourly billing, without minimum charges. `final`: the normal first closing after the period ended and its late usage was settled, applying the period's minimum charges. `supplement`: a closing after the final one, for usage priced late. An open statement is still being accumulated.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum StatementType {
+    #[default]
+    #[serde(rename = "interim")]
+    Interim,
+    #[serde(rename = "final")]
+    Final,
+    #[serde(rename = "supplement")]
+    Supplement,
+}
+impl StatementType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Interim => "interim",
+            Self::Final => "final",
+            Self::Supplement => "supplement",
+        }
+    }
+}
+impl ::std::fmt::Display for StatementType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for StatementType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum StatementStatus {
+    #[default]
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "closed")]
+    Closed,
+}
+impl StatementStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Open => "open",
+            Self::Closed => "closed",
+        }
+    }
+}
+impl ::std::fmt::Display for StatementStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for StatementStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Measured, allowance-covered, and billable quantities for the item.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownQuantity {
+    ///Quantity charged (`gross` minus `deducted`); null when `deducted` is null.
+    pub billable: Option<String>,
+    ///Quantity covered by allowances; null while unsettled with matching active allowances.
+    pub deducted: Option<String>,
+    ///Measured quantity before allowances.
+    pub gross: String,
+    ///True when allowance coverage was allocated proportionally across a partially covered settlement window.
+    pub prorated: bool,
+}
+///Pricing terms matched for the item at `occurred_at`. Null when `status` is `unpriced`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownPricing {
+    pub billing_scheme: BillingScheme,
+    pub price_id: uuid::Uuid,
+    ///True when pricing was derived proportionally from tiered windows, standalone tiered evaluation, or multiple rates.
+    pub prorated: bool,
+    ///Single unit price when one `per_unit` rate applies across the slice; null for tiered pricing or when multiple rates apply.
+    pub unit_amount: Option<Money>,
+    ///Quantity that `unit_amount` prices; null with `unit_amount`.
+    pub unit_quantity: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UsageChargeBreakdownItemDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
+}
+///Invoice containing the billed usage line items.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownInvoice {
+    pub id: uuid::Uuid,
+    pub items: Vec<UsageChargeBreakdownInvoiceItem>,
+    pub number: String,
+    pub status: InvoiceStatus,
+}
+///Invoice line into which the usage charge was billed.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownInvoiceItem {
+    pub id: uuid::Uuid,
+}
+///`open`: issued and not yet settled; a zero-total invoice is paid at once. `paid` stays paid after a refund, with the refunded part in amount_refunded. `void`: collection has stopped and any funds received have been returned. Usage remains in the open Statement until the normal month-end closing and is not on an invoice before then.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum InvoiceStatus {
+    #[default]
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "paid")]
+    Paid,
+    #[serde(rename = "void")]
+    Void,
+}
+impl InvoiceStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Open => "open",
+            Self::Paid => "paid",
+            Self::Void => "void",
+        }
+    }
+}
+impl ::std::fmt::Display for InvoiceStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for InvoiceStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Account discount applied to the item.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownDiscount {
+    pub amount: Money,
+    pub coupon_id: uuid::Uuid,
+    pub id: uuid::Uuid,
+    ///Percentage discount when known.
+    pub percent_off: Option<String>,
+}
+///Settled usage charge covering `occurred_at`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownCharge {
+    pub id: uuid::Uuid,
+    ///Exclusive.
+    pub window_end: chrono::DateTime<chrono::Utc>,
+    pub window_start: chrono::DateTime<chrono::Utc>,
+}
+///Payment source attribution once invoiced and paid. Null until invoice payment settles.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownFunding {
+    ///Portion settled from account balance.
+    pub balance_applied: Money,
+    ///Portion settled by credit grants.
+    pub credit_applied: Money,
+    ///Portion collected via a payment gateway.
+    pub gateway_amount: Money,
+    ///True when payment sources were allocated proportionally across a mixed-funding invoice line.
+    pub prorated: bool,
+}
+///Monetary waterfall for the usage slice. Fields are null when unpriced or while allowance coverage is pending settlement.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UsageChargeBreakdownAmounts {
+    ///Amount offset by usage allowances (`list_amount` minus `subtotal`).
+    pub allowance_amount: Option<Money>,
+    ///Discount reduction applied before tax.
+    pub discount_amount: Option<Money>,
+    ///Gross catalog amount for `gross` quantity before allowances, discounts, and tax.
+    pub list_amount: Option<Money>,
+    ///Rated amount after allowances, before discounts and tax.
+    pub subtotal: Option<Money>,
+    ///Tax attributed to this usage; zero until invoiced or when untaxed.
+    pub tax_amount: Option<Money>,
+    ///`subtotal` minus `discount_amount` plus `tax_amount`.
+    pub total: Option<Money>,
+}
+/**A failed request. The envelope follows the Google REST error format: `code` is the HTTP
+status, `status` is its canonical name, and `reason` is the stable machine-readable code
+that identifies the failure.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Error {
+    pub error: ErrorStatus,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ErrorStatus {
+    ///The HTTP status code of the response.
+    pub code: i64,
+    /**Request fields rejected by the request's constraints. Present on validation
+    failures; one request may violate several fields.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field_violations: Option<Vec<FieldViolation>>,
+    /**A description of the failure for developers. It is always English and is not meant
+    to be shown to end users as is.*/
+    pub message: String,
+    /**Values that belong to `reason`, one set per reason. Clients use them to fill in
+    localized text and never parse `message` to obtain them. Keys are documented per
+    reason; a key that has appeared once keeps appearing.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<ErrorStatusMetadata>,
+    /**A stable machine-readable code identifying the failure. Clients branch on this value
+    and render their own text; it does not change once published.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /**The identifier of the request in the service's logs. Quote it when reporting a
+    failure.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
+    /**How long the client should wait before retrying, as a duration string such as
+    `30s`. Present only when waiting can succeed.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retry_delay: Option<String>,
+    ///The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+    pub status: String,
+}
+/**Values that belong to `reason`, one set per reason. Clients use them to fill in
+localized text and never parse `message` to obtain them. Keys are documented per
+reason; a key that has appeared once keeps appearing.*/
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ErrorStatusMetadata {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FieldViolation {
+    ///The path to the rejected field in the request body, such as `items[2].price_id`.
+    pub field: String,
+    ///Why the field was rejected, such as `REQUIRED` or `OUT_OF_RANGE`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 ///A credit grant and what it would pay.
 #[derive(Debug, Clone, Deserialize, Serialize)]
