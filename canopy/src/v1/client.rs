@@ -658,7 +658,6 @@ pub enum CreateEmbeddingsApiError {
 ///Typed error responses for `create-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateEnablementApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-image`. One variant per declared non-2xx response.
@@ -704,7 +703,6 @@ pub enum CreateVideoApiError {
 ///Typed error responses for `delete-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteEnablementApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `disable-api-key`. One variant per declared non-2xx response.
@@ -2015,16 +2013,6 @@ impl HttpClient {
             let typed: Option<CreateEnablementApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEnablementApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateEnablementApiError::Default(v));
@@ -6353,16 +6341,6 @@ impl HttpClient {
             let typed: Option<DeleteEnablementApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteEnablementApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteEnablementApiError::Default(v));

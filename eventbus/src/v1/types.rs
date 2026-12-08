@@ -421,7 +421,11 @@ pub struct ErrorStatus {
     `30s`. Present only when waiting can succeed.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retry_delay: Option<String>,
-    ///The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+    /**The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`,
+    `UNKNOWN`, `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`,
+    `PERMISSION_DENIED`, `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`,
+    `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`, `UNAVAILABLE`, `DATA_LOSS`, or
+    `UNAUTHENTICATED`.*/
     pub status: String,
 }
 /**Values that belong to `reason`, one set per reason. Clients use them to fill in

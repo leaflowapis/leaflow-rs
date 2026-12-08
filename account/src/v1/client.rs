@@ -903,7 +903,7 @@ impl HttpClient {
     ///
     /// A project that is suspended, banned or being deleted still issues tokens; those states restrict writes, and the project remains readable.
     ///
-    /// An access token issued to an application is exchanged only for a project for which the user has authorized that application. Otherwise, the exchange fails with 403 `APPLICATION_AUTHORIZATION_REQUIRED`, whose `meta` contains the `client_id` and the `project_id`; the application should then direct the user to the authorization page. For a disabled application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
+    /// An access token issued to an application is exchanged only for a project for which the user has authorized that application. Otherwise, the exchange fails with 403 `APPLICATION_AUTHORIZATION_REQUIRED`, whose `metadata` contains the `client_id` and the `project_id`; the application should then direct the user to the authorization page. For a disabled application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
     ///
     /// `POST /account/v1/projects/{projectId}/scoped-tokens`
     pub async fn create_scoped_token(
@@ -2545,7 +2545,7 @@ impl HttpClient {
     ///
     /// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
     ///
-    /// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS` while `blocking_projects` is not empty, and with 401 `INSUFFICIENT_USER_AUTHENTICATION` unless the caller signed in within the last `meta.max_age` seconds; sign in again with that `max_age` and retry.
+    /// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS` while `blocking_projects` is not empty, and with 401 `INSUFFICIENT_USER_AUTHENTICATION` unless the caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and retry.
     ///
     /// `DELETE /account/v1/me`
     pub async fn request_account_deletion(

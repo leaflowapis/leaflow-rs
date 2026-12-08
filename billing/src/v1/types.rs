@@ -1229,7 +1229,7 @@ pub struct RenewRequest {
     choice, so every item is bought at today's price for that term, with its own early cancellation
     policy or, without one, the only price of that term. Naming the current term changes
     nothing. A term an item does not sell is refused with 409 `BILLING_RENEWAL_PRICE_UNAVAILABLE`
-    and `meta.subscription_item_id`; prices the rule cannot choose between, with 409
+    and `metadata.subscription_item_id`; prices the rule cannot choose between, with 409
     `BILLING_RENEWAL_OPTION_AMBIGUOUS` unless `early_cancellation_policy` is given.
 
     List the terms on offer with the renewal options operation.*/
@@ -5367,8 +5367,8 @@ impl AsRef<str> for CheckoutMode {
 }
 /**Subscription items to preview canceling immediately together. Refused with 409
 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-(`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`), or the item
-has a paid change waiting to switch (`meta.order_id`).*/
+(`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason` `reclaim_requested`), or the item
+has a paid change waiting to switch (`metadata.order_id`).*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancellationPreviewRequest {
     ///The items to cancel together, all of one service, including every item released with a resource.
@@ -6259,7 +6259,11 @@ pub struct ErrorStatus {
     `30s`. Present only when waiting can succeed.*/
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retry_delay: Option<String>,
-    ///The canonical name of the status, such as `INVALID_ARGUMENT` or `UNAVAILABLE`.
+    /**The canonical Google API status name matching `google.rpc.Code`: `CANCELLED`,
+    `UNKNOWN`, `INVALID_ARGUMENT`, `DEADLINE_EXCEEDED`, `NOT_FOUND`, `ALREADY_EXISTS`,
+    `PERMISSION_DENIED`, `RESOURCE_EXHAUSTED`, `FAILED_PRECONDITION`, `ABORTED`,
+    `OUT_OF_RANGE`, `UNIMPLEMENTED`, `INTERNAL`, `UNAVAILABLE`, `DATA_LOSS`, or
+    `UNAUTHENTICATED`.*/
     pub status: String,
 }
 /**Values that belong to `reason`, one set per reason. Clients use them to fill in

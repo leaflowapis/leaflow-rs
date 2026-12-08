@@ -333,162 +333,82 @@ impl AsRef<str> for ListInstanceMetricsPeriod {
 ///Typed error responses for `create-instance-console`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateInstanceConsoleApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `create-instance-firewall-rule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateInstanceFirewallRuleApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `delete-instance-firewall-rule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteInstanceFirewallRuleApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `get-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetInstanceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `get-instance-traffic`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetInstanceTrafficApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-instance-firewall-rules`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstanceFirewallRulesApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-instance-metrics`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstanceMetricsApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-instance-operations`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstanceOperationsApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-instance-reinstall-images`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstanceReinstallImagesApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-instances`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstancesApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `reboot-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RebootInstanceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `reinstall-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ReinstallInstanceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `set-instance-password`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SetInstancePasswordApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `start-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum StartInstanceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `stop-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum StopInstanceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `update-instance-firewall-rule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateInstanceFirewallRuleApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 impl HttpClient {
     /// Create instance console
@@ -558,9 +478,9 @@ impl HttpClient {
             let typed: Option<CreateInstanceConsoleApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status400(v));
+                        typed = Some(CreateInstanceConsoleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -568,60 +488,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -781,9 +647,9 @@ impl HttpClient {
                 let typed: Option<CreateInstanceConsoleApiError>;
                 let parse_error: Option<String>;
                 match status_code {
-                    400u16 => match serde_json::from_str::<Error>(&body_text) {
+                    _ => match serde_json::from_str::<Error>(&body_text) {
                         Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status400(v));
+                            typed = Some(CreateInstanceConsoleApiError::Default(v));
                             parse_error = None;
                         }
                         Err(e) => {
@@ -791,60 +657,6 @@ impl HttpClient {
                             parse_error = Some(e.to_string());
                         }
                     },
-                    401u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status401(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    403u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status403(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    404u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status404(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    409u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status409(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    503u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(CreateInstanceConsoleApiError::Status503(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    _ => {
-                        typed = None;
-                        parse_error = None;
-                    }
                 }
                 let _ = parse_error;
                 return Err(ApiOpError::Api(ApiError {
@@ -895,9 +707,9 @@ impl HttpClient {
             let typed: Option<CreateInstanceConsoleApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status400(v));
+                        typed = Some(CreateInstanceConsoleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -905,60 +717,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceConsoleApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1037,9 +795,9 @@ impl HttpClient {
             let typed: Option<CreateInstanceFirewallRuleApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status400(v));
+                        typed = Some(CreateInstanceFirewallRuleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1047,60 +805,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceFirewallRuleApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1181,9 +885,9 @@ impl HttpClient {
             let typed: Option<DeleteInstanceFirewallRuleApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status400(v));
+                        typed = Some(DeleteInstanceFirewallRuleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1191,60 +895,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceFirewallRuleApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1317,9 +967,9 @@ impl HttpClient {
             let typed: Option<GetInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status400(v));
+                        typed = Some(GetInstanceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1327,60 +977,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1453,9 +1049,9 @@ impl HttpClient {
             let typed: Option<GetInstanceTrafficApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status400(v));
+                        typed = Some(GetInstanceTrafficApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1463,60 +1059,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetInstanceTrafficApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1603,9 +1145,9 @@ impl HttpClient {
             let typed: Option<ListInstanceFirewallRulesApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status400(v));
+                        typed = Some(ListInstanceFirewallRulesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1613,60 +1155,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceFirewallRulesApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1749,9 +1237,9 @@ impl HttpClient {
             let typed: Option<ListInstanceMetricsApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status400(v));
+                        typed = Some(ListInstanceMetricsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1759,60 +1247,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceMetricsApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1899,9 +1333,9 @@ impl HttpClient {
             let typed: Option<ListInstanceOperationsApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status400(v));
+                        typed = Some(ListInstanceOperationsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1909,60 +1343,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceOperationsApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2049,9 +1429,9 @@ impl HttpClient {
             let typed: Option<ListInstanceReinstallImagesApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status400(v));
+                        typed = Some(ListInstanceReinstallImagesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2059,60 +1439,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstanceReinstallImagesApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2191,9 +1517,9 @@ impl HttpClient {
             let typed: Option<ListInstancesApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status400(v));
+                        typed = Some(ListInstancesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2201,60 +1527,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListInstancesApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2333,9 +1605,9 @@ impl HttpClient {
             let typed: Option<RebootInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status400(v));
+                        typed = Some(RebootInstanceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2343,60 +1615,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2475,9 +1693,9 @@ impl HttpClient {
             let typed: Option<ReinstallInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status400(v));
+                        typed = Some(ReinstallInstanceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2485,60 +1703,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReinstallInstanceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2617,9 +1781,9 @@ impl HttpClient {
             let typed: Option<SetInstancePasswordApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status400(v));
+                        typed = Some(SetInstancePasswordApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2627,60 +1791,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SetInstancePasswordApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2759,9 +1869,9 @@ impl HttpClient {
             let typed: Option<StartInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status400(v));
+                        typed = Some(StartInstanceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2769,60 +1879,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2901,9 +1957,9 @@ impl HttpClient {
             let typed: Option<StopInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status400(v));
+                        typed = Some(StopInstanceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2911,60 +1967,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -3045,9 +2047,9 @@ impl HttpClient {
             let typed: Option<UpdateInstanceFirewallRuleApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status400(v));
+                        typed = Some(UpdateInstanceFirewallRuleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3055,60 +2057,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateInstanceFirewallRuleApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,

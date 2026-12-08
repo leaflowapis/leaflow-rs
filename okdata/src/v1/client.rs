@@ -2479,7 +2479,6 @@ pub enum BatchGetXUsersApiError {
 ///Typed error responses for `create-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateEnablementApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-wechat-channels-video-share-link`. One variant per declared non-2xx response.
@@ -2490,7 +2489,6 @@ pub enum CreateWechatChannelsVideoShareLinkApiError {
 ///Typed error responses for `delete-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteEnablementApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `get-alibaba-1688-product`. One variant per declared non-2xx response.
@@ -4510,6 +4508,8 @@ impl HttpClient {
     ///
     /// Returns 409 ENABLEMENT_ALREADY_EXISTS while an enablement is pending or active.
     ///
+    /// Returns 409: An enablement is already pending or active.
+    ///
     /// `POST /api/v1/enablement`
     pub async fn create_enablement(
         &self,
@@ -4562,16 +4562,6 @@ impl HttpClient {
             let typed: Option<CreateEnablementApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEnablementApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateEnablementApiError::Default(v));
@@ -4694,6 +4684,8 @@ impl HttpClient {
     ///
     /// Refused with 409 when no active enablement can be disabled (for a pending enablement awaiting checkout or payment, expire its Checkout Session or cancel its order in Billing instead).
     ///
+    /// Returns 409: The enablement is not active or has a conflicting operation in progress.
+    ///
     /// `DELETE /api/v1/enablement`
     pub async fn delete_enablement(
         &self,
@@ -4745,16 +4737,6 @@ impl HttpClient {
             let typed: Option<DeleteEnablementApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteEnablementApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteEnablementApiError::Default(v));

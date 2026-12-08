@@ -353,55 +353,46 @@ impl AsRef<str> for ListVirtualPrivateCloudIpv6TrafficUsageInterval {
 ///Typed error responses for `accept-virtual-private-cloud-peering`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AcceptVirtualPrivateCloudPeeringApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `associate-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AssociateElasticIpApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `associate-virtual-private-cloud-ipv6-cidr-block`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AssociateVirtualPrivateCloudIpv6CidrBlockApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `attach-instance-network-interface`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AttachInstanceNetworkInterfaceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `attach-instance-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AttachInstanceVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `change-elastic-ip-bandwidth`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ChangeElasticIpBandwidthApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `change-elastic-ip-charge-type`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ChangeElasticIpChargeTypeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateElasticIpApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-instance-console-url`. One variant per declared non-2xx response.
@@ -432,7 +423,6 @@ pub enum CreateNetworkInterfaceAddressApiError {
 ///Typed error responses for `create-private-image`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreatePrivateImageApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-security-group`. One variant per declared non-2xx response.
@@ -468,31 +458,26 @@ pub enum CreateVirtualPrivateCloudSubnetApiError {
 ///Typed error responses for `create-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-volume-backup`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateVolumeBackupApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-volume-snapshot`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateVolumeSnapshotApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteElasticIpApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-launch-template`. One variant per declared non-2xx response.
@@ -508,7 +493,6 @@ pub enum DeleteLaunchTemplateVersionApiError {
 ///Typed error responses for `delete-network-interface`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteNetworkInterfaceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-network-interface-address`. One variant per declared non-2xx response.
@@ -519,7 +503,6 @@ pub enum DeleteNetworkInterfaceAddressApiError {
 ///Typed error responses for `delete-private-image`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeletePrivateImageApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-security-group`. One variant per declared non-2xx response.
@@ -535,13 +518,11 @@ pub enum DeleteSecurityGroupRuleApiError {
 ///Typed error responses for `delete-virtual-private-cloud`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteVirtualPrivateCloudApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-virtual-private-cloud-peering`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteVirtualPrivateCloudPeeringApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-virtual-private-cloud-route`. One variant per declared non-2xx response.
@@ -557,43 +538,36 @@ pub enum DeleteVirtualPrivateCloudSubnetApiError {
 ///Typed error responses for `delete-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-volume-backup`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteVolumeBackupApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `delete-volume-snapshot`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteVolumeSnapshotApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `detach-instance-network-interface`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DetachInstanceNetworkInterfaceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `detach-instance-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DetachInstanceVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `disassociate-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DisassociateElasticIpApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `disassociate-virtual-private-cloud-ipv6-cidr-block`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DisassociateVirtualPrivateCloudIpv6CidrBlockApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `get-attack-incident`. One variant per declared non-2xx response.
@@ -874,61 +848,51 @@ pub enum ListVolumesApiError {
 ///Typed error responses for `reboot-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RebootInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `rebuild-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RebuildInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `reject-virtual-private-cloud-peering`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RejectVirtualPrivateCloudPeeringApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `replace-network-interface-security-groups`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ReplaceNetworkInterfaceSecurityGroupsApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `rescue-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RescueInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `reset-instance-password`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ResetInstancePasswordApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `resize-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ResizeInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `resize-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ResizeVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `retype-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RetypeVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `revert-volume`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RevertVolumeApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `run-instance-command`. One variant per declared non-2xx response.
@@ -939,19 +903,16 @@ pub enum RunInstanceCommandApiError {
 ///Typed error responses for `start-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum StartInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `stop-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum StopInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `unrescue-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UnrescueInstanceApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `update-instance`. One variant per declared non-2xx response.
@@ -1072,16 +1033,6 @@ impl HttpClient {
             let typed: Option<AcceptVirtualPrivateCloudPeeringApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(AcceptVirtualPrivateCloudPeeringApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AcceptVirtualPrivateCloudPeeringApiError::Default(v));
@@ -1174,16 +1125,6 @@ impl HttpClient {
             let typed: Option<AssociateElasticIpApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(AssociateElasticIpApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AssociateElasticIpApiError::Default(v));
@@ -1283,17 +1224,6 @@ impl HttpClient {
             let typed: Option<AssociateVirtualPrivateCloudIpv6CidrBlockApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed =
-                            Some(AssociateVirtualPrivateCloudIpv6CidrBlockApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AssociateVirtualPrivateCloudIpv6CidrBlockApiError::Default(
@@ -1384,16 +1314,6 @@ impl HttpClient {
             let typed: Option<AttachInstanceNetworkInterfaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(AttachInstanceNetworkInterfaceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AttachInstanceNetworkInterfaceApiError::Default(v));
@@ -1482,16 +1402,6 @@ impl HttpClient {
             let typed: Option<AttachInstanceVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(AttachInstanceVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AttachInstanceVolumeApiError::Default(v));
@@ -1587,16 +1497,6 @@ impl HttpClient {
             let typed: Option<ChangeElasticIpBandwidthApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ChangeElasticIpBandwidthApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ChangeElasticIpBandwidthApiError::Default(v));
@@ -1687,16 +1587,6 @@ impl HttpClient {
             let typed: Option<ChangeElasticIpChargeTypeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ChangeElasticIpChargeTypeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ChangeElasticIpChargeTypeApiError::Default(v));
@@ -1791,16 +1681,6 @@ impl HttpClient {
             let typed: Option<CreateElasticIpApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateElasticIpApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateElasticIpApiError::Default(v));
@@ -1834,7 +1714,7 @@ impl HttpClient {
     ///
     /// Instances of one request succeed or fail individually. Each instance, with its boot volume, network interface and elastic IP, is created or fails as a whole. Instances that were created are kept; each failed instance ends `failed` with `provisioning_failed`, its part of the order is refunded, and the order then ends `partially_completed`. An instance is delivered whole or not at all: when the customer cancels any of its order items before the order is accepted, it is not created, its remaining items are canceled and refunded, and it ends `failed` with `order_canceled`. Each instance is named after this request with a number appended.
     ///
-    /// The network is checked before the Checkout Session is created, and a request it refuses orders and charges nothing. It is refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE` when the virtual private cloud's `status` is not `available`, `VIRTUAL_PRIVATE_CLOUD_SUBNET_UNAVAILABLE` or `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready, `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`. `meta` names the resource.
+    /// The network is checked before the Checkout Session is created, and a request it refuses orders and charges nothing. It is refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE` when the virtual private cloud's `status` is not `available`, `VIRTUAL_PRIVATE_CLOUD_SUBNET_UNAVAILABLE` or `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready, `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`. `metadata` names the resource.
     ///
     /// Each instance is `pending` from the moment the Checkout Session is created until it is delivered or the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its release with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment.
     ///
@@ -1893,16 +1773,6 @@ impl HttpClient {
             let typed: Option<CreateInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateInstanceApiError::Default(v));
@@ -2418,16 +2288,6 @@ impl HttpClient {
             let typed: Option<CreatePrivateImageApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreatePrivateImageApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreatePrivateImageApiError::Default(v));
@@ -3035,16 +2895,6 @@ impl HttpClient {
             let typed: Option<CreateVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateVolumeApiError::Default(v));
@@ -3129,16 +2979,6 @@ impl HttpClient {
             let typed: Option<CreateVolumeBackupApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateVolumeBackupApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateVolumeBackupApiError::Default(v));
@@ -3223,16 +3063,6 @@ impl HttpClient {
             let typed: Option<CreateVolumeSnapshotApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateVolumeSnapshotApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateVolumeSnapshotApiError::Default(v));
@@ -3258,7 +3088,7 @@ impl HttpClient {
     ///
     /// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the release is complete. Deleting the association or replacing it alone does not release the address.
     ///
-    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the elastic IP (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the elastic IP to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while release is in progress returns the same `cancellation_id`.
     ///
@@ -3321,16 +3151,6 @@ impl HttpClient {
             let typed: Option<DeleteElasticIpApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteElasticIpApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteElasticIpApiError::Default(v));
@@ -3366,7 +3186,7 @@ impl HttpClient {
     /// that image first.
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment;
-    /// `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created
+    /// `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created
     /// one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the instance and attached volumes deleted with it (those in its
@@ -3438,16 +3258,6 @@ impl HttpClient {
             let typed: Option<DeleteInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteInstanceApiError::Default(v));
@@ -3682,16 +3492,6 @@ impl HttpClient {
             let typed: Option<DeleteNetworkInterfaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteNetworkInterfaceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteNetworkInterfaceApiError::Default(v));
@@ -3809,7 +3609,7 @@ impl HttpClient {
     ///
     /// Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the private image (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the image to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
@@ -3872,16 +3672,6 @@ impl HttpClient {
             let typed: Option<DeletePrivateImageApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeletePrivateImageApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeletePrivateImageApiError::Default(v));
@@ -4114,16 +3904,6 @@ impl HttpClient {
             let typed: Option<DeleteVirtualPrivateCloudApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteVirtualPrivateCloudApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteVirtualPrivateCloudApiError::Default(v));
@@ -4209,16 +3989,6 @@ impl HttpClient {
             let typed: Option<DeleteVirtualPrivateCloudPeeringApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteVirtualPrivateCloudPeeringApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteVirtualPrivateCloudPeeringApiError::Default(v));
@@ -4396,7 +4166,7 @@ impl HttpClient {
     ///
     /// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
     ///
-    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the volume (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the volume to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
@@ -4459,16 +4229,6 @@ impl HttpClient {
             let typed: Option<DeleteVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteVolumeApiError::Default(v));
@@ -4496,7 +4256,7 @@ impl HttpClient {
     ///
     /// Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the volume backup (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the backup to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
@@ -4559,16 +4319,6 @@ impl HttpClient {
             let typed: Option<DeleteVolumeBackupApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteVolumeBackupApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteVolumeBackupApiError::Default(v));
@@ -4594,7 +4344,7 @@ impl HttpClient {
     ///
     /// Immediately deletes this snapshot. Quota capacity and storage metering are released only after cleanup is confirmed.
     ///
-    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `meta.checkout_session_id` names its Checkout Session and `meta.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
+    /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
     /// While subscription items pay for the snapshot (those in its `release_set`), deleting it immediately starts a Billing cancellation for those items, transitions the snapshot to `deleting`, and returns the Billing cancellation ID in `cancellation_id`. To preview refundable amounts first, call Billing's `preview-cancellation` with the items in `release_set`. Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on the subscription in Billing. Repeating the request while deletion is in progress returns the same `cancellation_id`.
     ///
@@ -4657,16 +4407,6 @@ impl HttpClient {
             let typed: Option<DeleteVolumeSnapshotApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteVolumeSnapshotApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteVolumeSnapshotApiError::Default(v));
@@ -4755,16 +4495,6 @@ impl HttpClient {
             let typed: Option<DetachInstanceNetworkInterfaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DetachInstanceNetworkInterfaceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DetachInstanceNetworkInterfaceApiError::Default(v));
@@ -4855,16 +4585,6 @@ impl HttpClient {
             let typed: Option<DetachInstanceVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DetachInstanceVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DetachInstanceVolumeApiError::Default(v));
@@ -4950,16 +4670,6 @@ impl HttpClient {
             let typed: Option<DisassociateElasticIpApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DisassociateElasticIpApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DisassociateElasticIpApiError::Default(v));
@@ -5053,18 +4763,6 @@ impl HttpClient {
             let typed: Option<DisassociateVirtualPrivateCloudIpv6CidrBlockApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(
-                            DisassociateVirtualPrivateCloudIpv6CidrBlockApiError::Status409(v),
-                        );
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed =
@@ -10334,16 +10032,6 @@ impl HttpClient {
             let typed: Option<RebootInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebootInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RebootInstanceApiError::Default(v));
@@ -10440,16 +10128,6 @@ impl HttpClient {
             let typed: Option<RebuildInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RebuildInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RebuildInstanceApiError::Default(v));
@@ -10538,16 +10216,6 @@ impl HttpClient {
             let typed: Option<RejectVirtualPrivateCloudPeeringApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RejectVirtualPrivateCloudPeeringApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RejectVirtualPrivateCloudPeeringApiError::Default(v));
@@ -10636,16 +10304,6 @@ impl HttpClient {
             let typed: Option<ReplaceNetworkInterfaceSecurityGroupsApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReplaceNetworkInterfaceSecurityGroupsApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ReplaceNetworkInterfaceSecurityGroupsApiError::Default(v));
@@ -10739,16 +10397,6 @@ impl HttpClient {
             let typed: Option<RescueInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RescueInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RescueInstanceApiError::Default(v));
@@ -10841,16 +10489,6 @@ impl HttpClient {
             let typed: Option<ResetInstancePasswordApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ResetInstancePasswordApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ResetInstancePasswordApiError::Default(v));
@@ -10874,7 +10512,7 @@ impl HttpClient {
     }
     /// Resize an instance
     ///
-    /// Changes the instance's type **cold**, through a change of its subscription item purchased in Billing: the instance has to be stopped, and is refused with 409 `INSTANCE_RESIZE_REQUIRES_STOP` otherwise. Its operating system is not booted for the change, and it is still stopped once the change is applied; start it when you are ready. If refused with 409 `INSTANCE_SHELVED`, start the instance once and stop it again. A target type that cannot hold what the instance already uses is refused before anything is ordered: fewer network interfaces than are attached with 409 `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409 `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `meta.elastic_ip_id`. The request returns 202 with the instance and the Checkout Session for the change, including for metered terms. The instance keeps its usage type and period, priced with the target type's matching option; a target type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing accepts the order. Do not submit the change again after paying. After an uncertain response, look the Checkout Session up in Billing before submitting again.
+    /// Changes the instance's type **cold**, through a change of its subscription item purchased in Billing: the instance has to be stopped, and is refused with 409 `INSTANCE_RESIZE_REQUIRES_STOP` otherwise. Its operating system is not booted for the change, and it is still stopped once the change is applied; start it when you are ready. If refused with 409 `INSTANCE_SHELVED`, start the instance once and stop it again. A target type that cannot hold what the instance already uses is refused before anything is ordered: fewer network interfaces than are attached with 409 `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409 `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns 202 with the instance and the Checkout Session for the change, including for metered terms. The instance keeps its usage type and period, priced with the target type's matching option; a target type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing accepts the order. Do not submit the change again after paying. After an uncertain response, look the Checkout Session up in Billing before submitting again.
     ///
     /// The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. It keeps its current type until the resize is applied; the new type takes effect, and is billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome. A completed resize is final and cannot be reverted; to return to the previous type, submit another resize.
     ///
@@ -10941,16 +10579,6 @@ impl HttpClient {
             let typed: Option<ResizeInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ResizeInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ResizeInstanceApiError::Default(v));
@@ -11041,16 +10669,6 @@ impl HttpClient {
             let typed: Option<ResizeVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ResizeVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ResizeVolumeApiError::Default(v));
@@ -11139,16 +10757,6 @@ impl HttpClient {
             let typed: Option<RetypeVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RetypeVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RetypeVolumeApiError::Default(v));
@@ -11243,16 +10851,6 @@ impl HttpClient {
             let typed: Option<RevertVolumeApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RevertVolumeApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RevertVolumeApiError::Default(v));
@@ -11444,16 +11042,6 @@ impl HttpClient {
             let typed: Option<StartInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StartInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(StartInstanceApiError::Default(v));
@@ -11541,16 +11129,6 @@ impl HttpClient {
             let typed: Option<StopInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(StopInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(StopInstanceApiError::Default(v));
@@ -11636,16 +11214,6 @@ impl HttpClient {
             let typed: Option<UnrescueInstanceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UnrescueInstanceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UnrescueInstanceApiError::Default(v));

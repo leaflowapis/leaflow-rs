@@ -301,125 +301,72 @@ fn __pct_encode_path_segment(s: &str) -> String {
 ///Typed error responses for `create-account-realtime-ticket`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateAccountRealtimeTicketApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `create-event`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateEventApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `create-event-version`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateEventVersionApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `create-namespace`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateNamespaceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `create-realtime-ticket`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateRealtimeTicketApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `delete-namespace`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteNamespaceApiError {
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `get-event`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetEventApiError {
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `get-event-version`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetEventVersionApiError {
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `get-namespace`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetNamespaceApiError {
-    Status401(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-events`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListEventsApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `list-namespaces`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListNamespacesApiError {
-    Status400(Error),
-    Status401(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `publish-events`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PublishEventsApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `update-event`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateEventApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status409(Error),
-    Status503(Error),
+    Default(Error),
 }
 ///Typed error responses for `update-namespace`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateNamespaceApiError {
-    Status400(Error),
-    Status401(Error),
-    Status403(Error),
-    Status404(Error),
-    Status503(Error),
+    Default(Error),
 }
 impl HttpClient {
     /// Create an account realtime ticket
@@ -427,6 +374,12 @@ impl HttpClient {
     /// Issues a short-lived ticket for a caller who has not selected a project, or belongs to none. Only
     /// platform events are accepted, and the ticket covers only messages sent to the caller outside
     /// any project or to no recipient. The ticket cannot publish. The ticket lives no longer than the token it was created with.
+    ///
+    /// Errors:
+    ///
+    /// - 400: The request names no events, too many events, or the same event twice.
+    /// - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a browser without a project.
+    /// - 404: An event was not found.
     ///
     /// `POST /api/v1/account/realtime/tickets`
     pub async fn create_account_realtime_ticket(
@@ -483,9 +436,9 @@ impl HttpClient {
             let typed: Option<CreateAccountRealtimeTicketApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateAccountRealtimeTicketApiError::Status400(v));
+                        typed = Some(CreateAccountRealtimeTicketApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -493,50 +446,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAccountRealtimeTicketApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAccountRealtimeTicketApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAccountRealtimeTicketApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAccountRealtimeTicketApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -552,6 +461,11 @@ impl HttpClient {
     ///
     /// Creates an event with its first version in one of the project's namespaces. The first
     /// segment of the name is that namespace, followed by at least a resource and an action.
+    ///
+    /// Errors:
+    ///
+    /// - 404: The project has no namespace named by the first segment.
+    /// - 409: An event with this name already exists in the project.
     ///
     /// `POST /api/v1/events`
     pub async fn create_event(
@@ -608,9 +522,9 @@ impl HttpClient {
             let typed: Option<CreateEventApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateEventApiError::Status400(v));
+                        typed = Some(CreateEventApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -618,60 +532,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -688,6 +548,11 @@ impl HttpClient {
     /// Adds a version to an existing event. The version number must be greater than every existing
     /// version. A version number's schema may gain optional properties, but it may not remove or
     /// change existing ones; use a new version for a breaking change.
+    ///
+    /// Errors:
+    ///
+    /// - 404: Event not found.
+    /// - 409: The version already exists or conflicts with an earlier version.
     ///
     /// `POST /api/v1/events/{eventName}/versions`
     pub async fn create_event_version(
@@ -752,9 +617,9 @@ impl HttpClient {
             let typed: Option<CreateEventVersionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status400(v));
+                        typed = Some(CreateEventVersionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -762,60 +627,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventVersionApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -831,6 +642,11 @@ impl HttpClient {
     ///
     /// Creates a namespace in the current project. Its name is a single segment, unique within the
     /// project; names reserved for the platform are rejected.
+    ///
+    /// Errors:
+    ///
+    /// - 403: The name is reserved for the platform.
+    /// - 409: A namespace with this name already exists in the project.
     ///
     /// `POST /api/v1/namespaces`
     pub async fn create_namespace(
@@ -887,9 +703,9 @@ impl HttpClient {
             let typed: Option<CreateNamespaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateNamespaceApiError::Status400(v));
+                        typed = Some(CreateNamespaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -897,50 +713,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateNamespaceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateNamespaceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateNamespaceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateNamespaceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -961,6 +733,12 @@ impl HttpClient {
     /// covered as far as the caller's current permissions allow, which may be limited to some
     /// resources or to none. The caller must still be a member of the project. The ticket lives no
     /// longer than the scoped token it was created with. It is not a bearer token for other APIs.
+    ///
+    /// Errors:
+    ///
+    /// - 400: The request names no events, too many events, or the same event twice.
+    /// - 403: The caller is no longer a member of the project, or an event cannot be subscribed to from a browser.
+    /// - 404: An event was not found.
     ///
     /// `POST /api/v1/realtime/tickets`
     pub async fn create_realtime_ticket(
@@ -1017,9 +795,9 @@ impl HttpClient {
             let typed: Option<CreateRealtimeTicketApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateRealtimeTicketApiError::Status400(v));
+                        typed = Some(CreateRealtimeTicketApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1027,50 +805,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateRealtimeTicketApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateRealtimeTicketApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateRealtimeTicketApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateRealtimeTicketApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1087,6 +821,12 @@ impl HttpClient {
     /// Deletes one of the project's namespaces together with every event and version in it.
     /// Publishing or subscribing to those events fails from then on. Platform namespaces cannot be
     /// deleted.
+    ///
+    /// Errors:
+    ///
+    /// - 403: The namespace is a platform namespace.
+    /// - 404: Namespace not found.
+    /// - 409: An event was created in the namespace while it was being deleted; retry.
     ///
     /// `DELETE /api/v1/namespaces/{namespaceName}`
     pub async fn delete_namespace(
@@ -1137,9 +877,9 @@ impl HttpClient {
             let typed: Option<DeleteNamespaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(DeleteNamespaceApiError::Status401(v));
+                        typed = Some(DeleteNamespaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1147,50 +887,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteNamespaceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteNamespaceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteNamespaceApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteNamespaceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1205,6 +901,8 @@ impl HttpClient {
     /// Get an event definition
     ///
     /// Returns the event and every version, newest first.
+    ///
+    /// Returns 404: Event not found.
     ///
     /// `GET /api/v1/events/{eventName}`
     pub async fn get_event(
@@ -1265,9 +963,9 @@ impl HttpClient {
             let typed: Option<GetEventApiError>;
             let parse_error: Option<String>;
             match status_code {
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetEventApiError::Status401(v));
+                        typed = Some(GetEventApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1275,40 +973,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1323,6 +987,8 @@ impl HttpClient {
     /// Get an event version
     ///
     /// Returns one version of an event.
+    ///
+    /// Returns 404: Event or version not found.
     ///
     /// `GET /api/v1/events/{eventName}/versions/{version}`
     pub async fn get_event_version(
@@ -1385,9 +1051,9 @@ impl HttpClient {
             let typed: Option<GetEventVersionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetEventVersionApiError::Status401(v));
+                        typed = Some(GetEventVersionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1395,40 +1061,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventVersionApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventVersionApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventVersionApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1443,6 +1075,8 @@ impl HttpClient {
     /// Get a namespace
     ///
     /// Returns a platform namespace or one of the project's own.
+    ///
+    /// Returns 404: Namespace not found.
     ///
     /// `GET /api/v1/namespaces/{namespaceName}`
     pub async fn get_namespace(
@@ -1503,9 +1137,9 @@ impl HttpClient {
             let typed: Option<GetNamespaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetNamespaceApiError::Status401(v));
+                        typed = Some(GetNamespaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1513,30 +1147,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetNamespaceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetNamespaceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1629,9 +1239,9 @@ impl HttpClient {
             let typed: Option<ListEventsApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListEventsApiError::Status400(v));
+                        typed = Some(ListEventsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1639,40 +1249,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListEventsApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListEventsApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListEventsApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1762,9 +1338,9 @@ impl HttpClient {
             let typed: Option<ListNamespacesApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(ListNamespacesApiError::Status400(v));
+                        typed = Some(ListNamespacesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1772,30 +1348,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListNamespacesApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListNamespacesApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1813,6 +1365,13 @@ impl HttpClient {
     /// is rejected, none is published. The response carries the identity of each message in request
     /// order; it does not mean a consumer received it. Only events defined by the current project can
     /// be published here.
+    ///
+    /// Errors:
+    ///
+    /// - 400: A payload does not match its version's schema.
+    /// - 403: Current permission denied, or the event is in a platform namespace.
+    /// - 404: Event or version not found.
+    /// - 409: The event or version is archived.
     ///
     /// `POST /api/v1/events:publish`
     pub async fn publish_events(
@@ -1869,9 +1428,9 @@ impl HttpClient {
             let typed: Option<PublishEventsApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status400(v));
+                        typed = Some(PublishEventsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1879,60 +1438,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PublishEventsApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -1948,6 +1453,8 @@ impl HttpClient {
     ///
     /// Changes the description, tags, or status. Only the fields present in the request are
     /// changed. An archived event stops accepting new messages; existing versions remain readable.
+    ///
+    /// Returns 404: Event not found.
     ///
     /// `PATCH /api/v1/events/{eventName}`
     pub async fn update_event(
@@ -2012,9 +1519,9 @@ impl HttpClient {
             let typed: Option<UpdateEventApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status400(v));
+                        typed = Some(UpdateEventApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2022,60 +1529,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -2093,6 +1546,11 @@ impl HttpClient {
     /// present in the request are changed. While a namespace is archived, its events cannot be
     /// created, published or subscribed to; restoring it lifts that. Platform namespaces cannot be
     /// changed.
+    ///
+    /// Errors:
+    ///
+    /// - 403: The namespace is a platform namespace.
+    /// - 404: Namespace not found.
     ///
     /// `PATCH /api/v1/namespaces/{namespaceName}`
     pub async fn update_namespace(
@@ -2157,9 +1615,9 @@ impl HttpClient {
             let typed: Option<UpdateNamespaceApiError>;
             let parse_error: Option<String>;
             match status_code {
-                400u16 => match serde_json::from_str::<Error>(&body_text) {
+                _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateNamespaceApiError::Status400(v));
+                        typed = Some(UpdateNamespaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2167,50 +1625,6 @@ impl HttpClient {
                         parse_error = Some(e.to_string());
                     }
                 },
-                401u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateNamespaceApiError::Status401(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                403u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateNamespaceApiError::Status403(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                404u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateNamespaceApiError::Status404(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                503u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateNamespaceApiError::Status503(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                _ => {
-                    typed = None;
-                    parse_error = None;
-                }
             }
             Err(ApiOpError::Api(ApiError {
                 status: status_code,

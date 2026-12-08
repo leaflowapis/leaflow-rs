@@ -367,19 +367,16 @@ pub enum BatchGetUsageChargeBreakdownsApiError {
 ///Typed error responses for `cancel-order`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CancelOrderApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `cancel-top-up`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CancelTopUpApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `confirm-checkout-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ConfirmCheckoutSessionApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-billing-account`. One variant per declared non-2xx response.
@@ -390,7 +387,6 @@ pub enum CreateBillingAccountApiError {
 ///Typed error responses for `create-checkout-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateCheckoutSessionApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `create-contact`. One variant per declared non-2xx response.
@@ -441,8 +437,6 @@ pub enum DownloadCreditNotePdfApiError {
 ///Typed error responses for `download-export`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DownloadExportApiError {
-    Status409(Error),
-    Status410(Error),
     Default(Error),
 }
 ///Typed error responses for `download-invoice-pdf`. One variant per declared non-2xx response.
@@ -463,7 +457,6 @@ pub enum EstimateUsageApiError {
 ///Typed error responses for `expire-checkout-session`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ExpireCheckoutSessionApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `get-account-balance`. One variant per declared non-2xx response.
@@ -804,7 +797,6 @@ pub enum PreviewWithdrawalApiError {
 ///Typed error responses for `renew-subscription`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RenewSubscriptionApiError {
-    Status409(Error),
     Default(Error),
 }
 ///Typed error responses for `resume-billing-account`. One variant per declared non-2xx response.
@@ -966,10 +958,12 @@ impl HttpClient {
     /// The canceled items keep their agreed amounts and discounts: credit notes reduce the issued invoice, and
     /// collected amounts return to their original payment sources, possibly asynchronously. An online
     /// payment waiting for the payer is canceled with the order; one the gateway is processing is refused with
-    /// `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Repeating the cancellation does not refund twice.
+    /// `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Repeating the cancellation does not refund twice.
     ///
     /// An accepted order is canceled by its owning service, and delivered items are ended by deleting or disabling the resource through its owning service.
     /// Refunds are previewed with `preview-order-refund`. Open to the owner of the order's billing account and to members of its project.
+    ///
+    /// Returns 409: The order is accepted, its payment outcome is unresolved, or the scheduled change must be called off by its owning service.
     ///
     /// `POST /api/v1/orders/{orderId}:cancel`
     pub async fn cancel_order(
@@ -1038,16 +1032,6 @@ impl HttpClient {
             let typed: Option<CancelOrderApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CancelOrderApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CancelOrderApiError::Default(v));
@@ -1079,6 +1063,8 @@ impl HttpClient {
     /// Fails with 409 `BILLING_TOPUP_NOT_CANCELABLE` when the top-up has succeeded or failed, with `status` naming
     /// the outcome, or while the gateway is processing the payment, with `status` `pending`; read the top-up again
     /// later.
+    ///
+    /// Returns 409: The top-up already has another outcome or can no longer be withdrawn.
     ///
     /// `POST /api/v1/top-ups/{topUpId}:cancel`
     pub async fn cancel_top_up(
@@ -1140,16 +1126,6 @@ impl HttpClient {
             let typed: Option<CancelTopUpApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CancelTopUpApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CancelTopUpApiError::Default(v));
@@ -1186,6 +1162,8 @@ impl HttpClient {
     /// The order is delivered by the service that owns it once paid; confirmation alone does not mean delivery. When supplied, `expected_revision` is checked before creating an order or invoice.
     ///
     /// Open to the owner of the session's billing account and to members of its project.
+    ///
+    /// Returns 409: The total changed, or the session is already complete with other terms or has expired.
     ///
     /// `POST /api/v1/checkout-sessions/{checkoutSessionId}:confirm`
     pub async fn confirm_checkout_session(
@@ -1250,16 +1228,6 @@ impl HttpClient {
             let typed: Option<ConfirmCheckoutSessionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ConfirmCheckoutSessionApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ConfirmCheckoutSessionApiError::Default(v));
@@ -1375,6 +1343,8 @@ impl HttpClient {
     /// project permission `billing:finance.manage`. Keep `checkout_session_id` and read the session after an
     /// unknown outcome; creating it again conflicts.
     ///
+    /// Returns 409: The session already exists, refused with `BILLING_CHECKOUT_SESSION_EXISTS`, or a subscription has an operation in progress, refused with `BILLING_SUBSCRIPTION_OPERATION_PENDING` and `metadata.subscription_id`: a pending renewal, a pending or paid change of an item waiting to switch, an in-progress cancellation of the whole subscription or a committed reclaim.
+    ///
     /// `POST /api/v1/checkout-sessions`
     pub async fn create_checkout_session(
         &self,
@@ -1430,16 +1400,6 @@ impl HttpClient {
             let typed: Option<CreateCheckoutSessionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateCheckoutSessionApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateCheckoutSessionApiError::Default(v));
@@ -2419,6 +2379,11 @@ impl HttpClient {
     ///
     /// Streams the generated export file when `status` is `succeeded`. Refused with 409 while pending, running or failed, and with 410 `BILLING_EXPORT_EXPIRED` once expired.
     ///
+    /// Errors:
+    ///
+    /// - 409: The export has not succeeded yet.
+    /// - 410: The export file has expired and been removed.
+    ///
     /// `GET /api/v1/exports/{exportId}/content`
     pub async fn download_export(
         &self,
@@ -2469,26 +2434,6 @@ impl HttpClient {
             let typed: Option<DownloadExportApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DownloadExportApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                410u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DownloadExportApiError::Status410(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DownloadExportApiError::Default(v));
@@ -2513,6 +2458,11 @@ impl HttpClient {
     /// Download export file
     ///
     /// Streams the generated export file when `status` is `succeeded`. Refused with 409 while pending, running or failed, and with 410 `BILLING_EXPORT_EXPIRED` once expired.
+    ///
+    /// Errors:
+    ///
+    /// - 409: The export has not succeeded yet.
+    /// - 410: The export file has expired and been removed.
     ///
     /// `GET /api/v1/exports/{exportId}/content`
     ///Select `text/csv` as binary_stream; accepts response statuses 200. Other successful statuses and mismatched Content-Type values are returned as inspectable API errors.
@@ -2657,26 +2607,6 @@ impl HttpClient {
                 let typed: Option<DownloadExportApiError>;
                 let parse_error: Option<String>;
                 match status_code {
-                    409u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(DownloadExportApiError::Status409(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
-                    410u16 => match serde_json::from_str::<Error>(&body_text) {
-                        Ok(v) => {
-                            typed = Some(DownloadExportApiError::Status410(v));
-                            parse_error = None;
-                        }
-                        Err(e) => {
-                            typed = None;
-                            parse_error = Some(e.to_string());
-                        }
-                    },
                     _ => match serde_json::from_str::<Error>(&body_text) {
                         Ok(v) => {
                             typed = Some(DownloadExportApiError::Default(v));
@@ -2728,26 +2658,6 @@ impl HttpClient {
             let typed: Option<DownloadExportApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DownloadExportApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-                410u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DownloadExportApiError::Status410(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DownloadExportApiError::Default(v));
@@ -3509,6 +3419,8 @@ impl HttpClient {
     /// the purchase. An expired session is returned unchanged. Open to the owner of the session's billing account and
     /// to members of its project.
     ///
+    /// Returns 409: A complete session is refused with `BILLING_CHECKOUT_SESSION_COMPLETE`; cancel its order instead.
+    ///
     /// `POST /api/v1/checkout-sessions/{checkoutSessionId}:expire`
     pub async fn expire_checkout_session(
         &self,
@@ -3569,16 +3481,6 @@ impl HttpClient {
             let typed: Option<ExpireCheckoutSessionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ExpireCheckoutSessionApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ExpireCheckoutSessionApiError::Default(v));
@@ -5345,7 +5247,7 @@ impl HttpClient {
     ///
     /// Refused with:
     ///
-    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`meta.field`), the subscription item is
+    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the subscription item is
     ///   not metered, `occurred_at` is outside the item's active service period or project assignment, a duration
     ///   exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
     ///   non-duration meter;
@@ -9992,14 +9894,14 @@ impl HttpClient {
     /// unresolved online payment with the same gateway, method and saved payment method is reused, and retries never
     /// apply credit grants or balance twice. Paying any other way first cancels that payment; if the gateway had
     /// already collected it, the invoice is paid by it and nothing more is charged. A payment the gateway is still
-    /// processing fails with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`.
+    /// processing fails with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`.
     ///
     /// A paid invoice returns its existing result without another charge. Refused with `BILLING_INVOICE_NOT_PAYABLE`
     /// for a void invoice; `BILLING_ORDER_FAILED` or `BILLING_ORDER_CANCELED` for the invoice of a failed or canceled
     /// order; `BILLING_ORDER_EXPIRED` after the order's payment deadline; `BILLING_INVOICE_NOT_PAYABLE` with
-    /// `meta.reason` `subscription_canceling`, `subscription_reclaiming` or `subscription_ended` for a renewal
+    /// `metadata.reason` `subscription_canceling`, `subscription_reclaiming` or `subscription_ended` for a renewal
     /// invoice whose subscription is being canceled, is being reclaimed or has ended; and
-    /// `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `fractional_amount` when the amount left for the gateway is
+    /// `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `fractional_amount` when the amount left for the gateway is
     /// not a whole number of the currency's minor unit; such an invoice is collected from credit grants and balance
     /// automatically, including right after a top-up.
     ///
@@ -10102,9 +10004,9 @@ impl HttpClient {
     /// All invoices are paid or none: insufficient funds fail with `BILLING_INSUFFICIENT_FUNDS`, and a total other
     /// than expected_amount fails with `BILLING_AMOUNT_CHANGED`, charging nothing. Paid invoices are not charged
     /// again. An earlier online payment for one of the invoices is canceled first; one the gateway is still
-    /// processing is refused with `BILLING_PAYMENT_PENDING` and `meta.transaction_id`. Also refused with
+    /// processing is refused with `BILLING_PAYMENT_PENDING` and `metadata.transaction_id`. Also refused with
     /// `BILLING_INVOICE_NOT_PAYABLE` for a void invoice; `BILLING_ORDER_FAILED`, `BILLING_ORDER_CANCELED` or `BILLING_ORDER_EXPIRED` for an order in that
-    /// state; and `BILLING_INVOICE_NOT_PAYABLE` with `meta.reason` `subscription_canceling`,
+    /// state; and `BILLING_INVOICE_NOT_PAYABLE` with `metadata.reason` `subscription_canceling`,
     /// `subscription_reclaiming` or `subscription_ended` for a renewal invoice of a subscription being canceled,
     /// being reclaimed or ended.
     ///
@@ -10193,16 +10095,16 @@ impl HttpClient {
     ///
     /// Refused with:
     ///
-    /// - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`meta.field`), or the items do not share one
+    /// - 400 `BILLING_CANCELLATION_INVALID` when `items` is invalid (`metadata.field`), or the items do not share one
     ///   service, project, account, and currency;
     /// - 409 `BILLING_CANCELLATION_CONFLICT` when an item is not serving or has ended;
     /// - 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-    ///   (`meta.cancellation_id`), its subscription is being reclaimed (`meta.reason` `reclaim_requested`), or the
-    ///   item has a paid change waiting to switch (`meta.order_id`);
+    ///   (`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason` `reclaim_requested`), or the
+    ///   item has a paid change waiting to switch (`metadata.order_id`);
     /// - 409 `BILLING_ORDER_PAYMENT_IN_FLIGHT` while an online renewal payment for one of their subscriptions is in
     ///   progress;
     /// - 422 `BILLING_CANCELLATION_TERMS_UNSET` when a licensed item has no early cancellation terms
-    ///   (`meta.subscription_item_id`).
+    ///   (`metadata.subscription_item_id`).
     ///
     /// Policy and quota restrictions are reported with HTTP 200, `cancelable: false`, and `unavailable_reason` instead
     /// of failing the request. When immediate cancellation hits the monthly refund quota (`refund_quota_exceeded`) or
@@ -10786,6 +10688,8 @@ impl HttpClient {
     ///
     /// Keep order_id and read the order after an unknown outcome; creating it again conflicts.
     ///
+    /// Returns 409: The order already exists, or the subscription has an operation in progress, refused with `BILLING_SUBSCRIPTION_OPERATION_PENDING`: a pending renewal, a pending or paid change of an item waiting to switch, an in-progress cancellation of the whole subscription or a committed reclaim.
+    ///
     /// `POST /api/v1/subscriptions/{subscriptionId}:renew`
     pub async fn renew_subscription(
         &self,
@@ -10849,16 +10753,6 @@ impl HttpClient {
             let typed: Option<RenewSubscriptionApiError>;
             let parse_error: Option<String>;
             match status_code {
-                409u16 => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RenewSubscriptionApiError::Status409(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RenewSubscriptionApiError::Default(v));
@@ -11768,7 +11662,7 @@ impl HttpClient {
     ///
     /// `auto_renew` is refused with 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_INACTIVE` for a pending or provisioning
     /// subscription, 409 `BILLING_SUBSCRIPTION_AUTO_RENEW_FIXED` for a subscription with only metered items, which
-    /// continues until it is canceled, and 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `meta.cancellation_id`
+    /// continues until it is canceled, and 409 `BILLING_SUBSCRIPTION_OPERATION_PENDING` with `metadata.cancellation_id`
     /// while an in-progress cancellation of the whole subscription exists: starting it turned renewal off, and aborting it does
     /// not turn renewal back on for licensed subscriptions. Open to the owner of the subscription's current billing account and to members of its
     /// project with the project permission `billing:finance.manage`.
