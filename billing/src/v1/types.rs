@@ -4719,6 +4719,8 @@ pub struct CheckoutSessionConfirm {
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_revision: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payment_behavior: Option<PaymentBehavior>,
     /**Immediate changes and items added to an existing subscription only. The session's `proration_date` as
     read; it must be a whole second, not in the future and at most 10 minutes old, otherwise the request is
     refused with `BILLING_CHANGE_INVALID`. Defaults to the time of the request.*/
@@ -4731,6 +4733,7 @@ impl CheckoutSessionConfirm {
         Self {
             expected_amount,
             expected_revision: None,
+            payment_behavior: None,
             proration_date: None,
         }
     }
@@ -4758,6 +4761,12 @@ impl CheckoutSessionConfirmBuilder {
         self.value.expected_revision = Some(expected_revision);
         self
     }
+    #[doc = concat!("Set the optional `", "payment_behavior", "` request field.")]
+    #[must_use]
+    pub fn payment_behavior(mut self, payment_behavior: PaymentBehavior) -> Self {
+        self.value.payment_behavior = Some(payment_behavior);
+        self
+    }
     #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
     #[must_use]
     pub fn proration_date(mut self, proration_date: chrono::DateTime<chrono::Utc>) -> Self {
@@ -4767,6 +4776,37 @@ impl CheckoutSessionConfirmBuilder {
     /// Finish building the request model.
     pub fn build(self) -> CheckoutSessionConfirm {
         self.value
+    }
+}
+/**How the issued invoice is handled upon confirmation. `default_incomplete` issues the invoice and leaves
+non-zero payment for a subsequent payment call (zero-total invoices are paid immediately).
+`error_if_incomplete` pays the issued invoice from eligible credit grants and available account balance
+in the same transaction; insufficient funds fail atomically with `BILLING_INSUFFICIENT_FUNDS` and leave
+the session open without creating an unpaid order or redeeming discounts or trial grants.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PaymentBehavior {
+    #[default]
+    #[serde(rename = "default_incomplete")]
+    DefaultIncomplete,
+    #[serde(rename = "error_if_incomplete")]
+    ErrorIfIncomplete,
+}
+impl PaymentBehavior {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::DefaultIncomplete => "default_incomplete",
+            Self::ErrorIfIncomplete => "error_if_incomplete",
+        }
+    }
+}
+impl ::std::fmt::Display for PaymentBehavior {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PaymentBehavior {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
 /**A purchase, a change of subscriptions or their renewal, waiting for checkout to be completed, and what
