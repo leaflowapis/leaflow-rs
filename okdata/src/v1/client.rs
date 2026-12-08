@@ -4513,13 +4513,10 @@ impl HttpClient {
     /// `POST /api/v1/enablement`
     pub async fn create_enablement(
         &self,
-        request: CreateEnablementRequestBody,
     ) -> Result<CreateEnablementResponseBody, ApiOpError<CreateEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }

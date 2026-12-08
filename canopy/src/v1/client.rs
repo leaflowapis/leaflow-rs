@@ -1959,20 +1959,17 @@ impl HttpClient {
     }
     /// Enable the model platform service
     ///
-    /// Purchases the model platform enablement for this project. The enablement itself has no charge; requests are metered under it by the tokens they use. It takes no billing choice. Returns the enablement as `pending` with its Checkout Session; it becomes `active` once the order is accepted, which with automatic checkout and nothing to pay happens without further action.
+    /// Initiates the model platform enablement for this project. The enablement itself has no upfront charge; requests are metered under it by the tokens they use. Returns the enablement as `pending` with an open Checkout Session to be completed in Billing; it becomes `active` once checkout completes and Billing accepts the order.
     ///
-    /// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal of the order by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no price in the currency of the project's billing account.
+    /// Refused with 409 `SERVICE_ALREADY_ENABLED` while an enablement is pending or active. A refusal by Billing is returned with Billing's code, such as `BILLING_PRICE_UNAVAILABLE` when the service has no price in the currency of the project's billing account.
     ///
     /// `POST /api/v1/enablement`
     pub async fn create_enablement(
         &self,
-        request: CreateEnablementRequestBody,
     ) -> Result<CreateEnablementResponseBody, ApiOpError<CreateEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }

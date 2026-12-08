@@ -384,111 +384,7 @@ pub struct RevertVolumeRequestBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RetypeVolumeRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    ///The `proration_date` of the Billing Checkout Session preview for this change, so that the order is priced from the same instant. Only for automatic checkout; deferred checkout is priced when the customer completes it. Defaults to the time of the request; it must be a whole second, not in the future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
     pub volume_type_id: VolumeTypeId,
-}
-impl RetypeVolumeRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(volume_type_id: VolumeTypeId) -> Self {
-        Self {
-            volume_type_id,
-            checkout: None,
-            proration_date: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(volume_type_id: VolumeTypeId) -> RetypeVolumeRequestBodyBuilder {
-        RetypeVolumeRequestBodyBuilder::new(volume_type_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct RetypeVolumeRequestBodyBuilder {
-    value: RetypeVolumeRequestBody,
-}
-impl RetypeVolumeRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(volume_type_id: VolumeTypeId) -> Self {
-        Self {
-            value: RetypeVolumeRequestBody::new(volume_type_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
-    #[must_use]
-    pub fn proration_date(mut self, proration_date: chrono::DateTime<chrono::Utc>) -> Self {
-        self.value.proration_date = Some(proration_date);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> RetypeVolumeRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ResizeVolumeRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    ///The `proration_date` of the Billing Checkout Session preview for this change, so that the order is priced from the same instant. Only for automatic checkout; deferred checkout is priced when the customer completes it. Defaults to the time of the request; it must be a whole second, not in the future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
-    ///The new capacity. Must be larger than the current capacity
-    ///Constraint: minimum=1
-    pub size_gib: i64,
-}
-impl ResizeVolumeRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(size_gib: i64) -> Self {
-        Self {
-            size_gib,
-            checkout: None,
-            proration_date: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(size_gib: i64) -> ResizeVolumeRequestBodyBuilder {
-        ResizeVolumeRequestBodyBuilder::new(size_gib)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct ResizeVolumeRequestBodyBuilder {
-    value: ResizeVolumeRequestBody,
-}
-impl ResizeVolumeRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(size_gib: i64) -> Self {
-        Self {
-            value: ResizeVolumeRequestBody::new(size_gib),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
-    #[must_use]
-    pub fn proration_date(mut self, proration_date: chrono::DateTime<chrono::Utc>) -> Self {
-        self.value.proration_date = Some(proration_date);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> ResizeVolumeRequestBody {
-        self.value
-    }
 }
 /**The instance and the Checkout Session for the resize. The instance is still on its current type, keeps its
 ID, and its subscription item keeps its current terms until the resize is applied.*/
@@ -502,56 +398,7 @@ pub struct ResizeInstanceResponseBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ResizeInstanceRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     pub instance_type_id: InstanceTypeId,
-    ///The `proration_date` of the Billing Checkout Session preview for this change, so that the order is priced from the same instant. Only for automatic checkout; deferred checkout is priced when the customer completes it. Defaults to the time of the request; it must be a whole second, not in the future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
-}
-impl ResizeInstanceRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(instance_type_id: InstanceTypeId) -> Self {
-        Self {
-            instance_type_id,
-            checkout: None,
-            proration_date: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(instance_type_id: InstanceTypeId) -> ResizeInstanceRequestBodyBuilder {
-        ResizeInstanceRequestBodyBuilder::new(instance_type_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct ResizeInstanceRequestBodyBuilder {
-    value: ResizeInstanceRequestBody,
-}
-impl ResizeInstanceRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(instance_type_id: InstanceTypeId) -> Self {
-        Self {
-            value: ResizeInstanceRequestBody::new(instance_type_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
-    #[must_use]
-    pub fn proration_date(mut self, proration_date: chrono::DateTime<chrono::Utc>) -> Self {
-        self.value.proration_date = Some(proration_date);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> ResizeInstanceRequestBody {
-        self.value
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RescueInstanceResponseBody {
@@ -1564,49 +1411,9 @@ impl AsRef<str> for VolumeSnapshotResourceFailureReason {
 ///Creation configuration for this resource. Compute project quotas and Billing authorization are checked independently.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateVolumeSnapshotRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
     pub volume_id: VolumeId,
-}
-impl CreateVolumeSnapshotRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(name: String, volume_id: VolumeId) -> Self {
-        Self {
-            name,
-            volume_id,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String, volume_id: VolumeId) -> CreateVolumeSnapshotRequestBodyBuilder {
-        CreateVolumeSnapshotRequestBodyBuilder::new(name, volume_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVolumeSnapshotRequestBodyBuilder {
-    value: CreateVolumeSnapshotRequestBody,
-}
-impl CreateVolumeSnapshotRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(name: String, volume_id: VolumeId) -> Self {
-        Self {
-            value: CreateVolumeSnapshotRequestBody::new(name, volume_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVolumeSnapshotRequestBody {
-        self.value
-    }
 }
 /**The new volume, `pending` until its order is accepted, and its Checkout Session. Also returned for a volume restored
 from a snapshot or a volume backup.*/
@@ -1897,8 +1704,6 @@ pub type InstanceVolumeId = String;
 pub struct CreateVolumeRequestBody {
     pub billing: BillingChoice,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub instance_id: Option<InstanceId>,
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
@@ -1919,7 +1724,6 @@ impl CreateVolumeRequestBody {
             billing,
             name,
             volume_type_id,
-            checkout: None,
             instance_id: None,
             size_gib: None,
             volume_backup_id: None,
@@ -1947,12 +1751,6 @@ impl CreateVolumeRequestBodyBuilder {
         Self {
             value: CreateVolumeRequestBody::new(billing, name, volume_type_id),
         }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
     }
     #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
     #[must_use]
@@ -2107,49 +1905,9 @@ impl AsRef<str> for VolumeBackupResourceFailureReason {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateVolumeBackupRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
     pub volume_id: VolumeId,
-}
-impl CreateVolumeBackupRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(name: String, volume_id: VolumeId) -> Self {
-        Self {
-            name,
-            volume_id,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String, volume_id: VolumeId) -> CreateVolumeBackupRequestBodyBuilder {
-        CreateVolumeBackupRequestBodyBuilder::new(name, volume_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVolumeBackupRequestBodyBuilder {
-    value: CreateVolumeBackupRequestBody,
-}
-impl CreateVolumeBackupRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(name: String, volume_id: VolumeId) -> Self {
-        Self {
-            value: CreateVolumeBackupRequestBody::new(name, volume_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVolumeBackupRequestBody {
-        self.value
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateVirtualPrivateCloudRequestBody {
@@ -2522,49 +2280,9 @@ impl AsRef<str> for PrivateImageResourceFailureReason {
 ///Creation configuration for this resource. Compute project quotas and Billing authorization are checked independently.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatePrivateImageRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     pub instance_id: InstanceId,
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
-}
-impl CreatePrivateImageRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(instance_id: InstanceId, name: String) -> Self {
-        Self {
-            instance_id,
-            name,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(instance_id: InstanceId, name: String) -> CreatePrivateImageRequestBodyBuilder {
-        CreatePrivateImageRequestBodyBuilder::new(instance_id, name)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreatePrivateImageRequestBodyBuilder {
-    value: CreatePrivateImageRequestBody,
-}
-impl CreatePrivateImageRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(instance_id: InstanceId, name: String) -> Self {
-        Self {
-            value: CreatePrivateImageRequestBody::new(instance_id, name),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreatePrivateImageRequestBody {
-        self.value
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateNetworkInterfaceRequestBody {
@@ -3208,8 +2926,6 @@ Every newly purchased component (compute capacity, boot volume, data volume and 
 pub struct CreateInstanceRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub boot_volume: Option<BootVolume>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     pub compute: NewCompute,
     ///Number of instances to create; 1 when omitted. Names are numbered automatically for several
     ///Constraint: minimum=1, maximum=20
@@ -3249,7 +2965,6 @@ impl CreateInstanceRequestBody {
             compute,
             name,
             boot_volume: None,
-            checkout: None,
             count: None,
             data_volumes: None,
             description: None,
@@ -3283,12 +2998,6 @@ impl CreateInstanceRequestBodyBuilder {
     #[must_use]
     pub fn boot_volume(mut self, boot_volume: BootVolume) -> Self {
         self.value.boot_volume = Some(boot_volume);
-        self
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
         self
     }
     #[doc = concat!("Set the optional `", "count", "` request field.")]
@@ -5416,8 +5125,6 @@ pub struct CreateElasticIpRequestBody {
     pub bandwidth_mbps: i64,
     pub billing: BillingChoice,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub instance_id: Option<InstanceId>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub internet_charge_type: Option<InternetChargeType>,
@@ -5431,7 +5138,6 @@ impl CreateElasticIpRequestBody {
             billing,
             line_id,
             address: None,
-            checkout: None,
             instance_id: None,
             internet_charge_type: None,
         }
@@ -5462,12 +5168,6 @@ impl CreateElasticIpRequestBodyBuilder {
     #[must_use]
     pub fn address(mut self, address: Ipv4HostAddress) -> Self {
         self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
         self
     }
     #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
@@ -5517,61 +5217,6 @@ impl ::std::fmt::Display for InternetChargeType {
 impl AsRef<str> for InternetChargeType {
     fn as_ref(&self) -> &str {
         self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChangeElasticIpBandwidthRequestBody {
-    ///The new ceiling on the traffic the address sends, in Mbit/s.
-    ///Constraint: minimum=1
-    pub bandwidth_mbps: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    ///The `proration_date` of the Billing Checkout Session preview for this change, so that the order is priced from the same instant. Only on a prepaid network item, and only for automatic checkout; deferred checkout is priced when the customer completes it. Defaults to the time of the request; it must be a whole second, not in the future and at most 10 minutes old, otherwise the request is refused with `BILLING_CHANGE_INVALID`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
-}
-impl ChangeElasticIpBandwidthRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(bandwidth_mbps: i64) -> Self {
-        Self {
-            bandwidth_mbps,
-            checkout: None,
-            proration_date: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(bandwidth_mbps: i64) -> ChangeElasticIpBandwidthRequestBodyBuilder {
-        ChangeElasticIpBandwidthRequestBodyBuilder::new(bandwidth_mbps)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct ChangeElasticIpBandwidthRequestBodyBuilder {
-    value: ChangeElasticIpBandwidthRequestBody,
-}
-impl ChangeElasticIpBandwidthRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(bandwidth_mbps: i64) -> Self {
-        Self {
-            value: ChangeElasticIpBandwidthRequestBody::new(bandwidth_mbps),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    #[doc = concat!("Set the optional `", "proration_date", "` request field.")]
-    #[must_use]
-    pub fn proration_date(mut self, proration_date: chrono::DateTime<chrono::Utc>) -> Self {
-        self.value.proration_date = Some(proration_date);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> ChangeElasticIpBandwidthRequestBody {
-        self.value
     }
 }
 ///Create a boot volume from an image, or use a prepared volume already held by this project. Using an existing volume does not buy it again and always keeps it when the instance is released.
@@ -6355,130 +6000,10 @@ impl AsRef<str> for LatestOperationState {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AssociateIpv6CidrBlockRequestBody {
     pub billing: BillingChoice,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
     pub line_id: InternetLineId,
-}
-impl AssociateIpv6CidrBlockRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(billing: BillingChoice, line_id: InternetLineId) -> Self {
-        Self {
-            billing,
-            line_id,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        billing: BillingChoice,
-        line_id: InternetLineId,
-    ) -> AssociateIpv6CidrBlockRequestBodyBuilder {
-        AssociateIpv6CidrBlockRequestBodyBuilder::new(billing, line_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct AssociateIpv6CidrBlockRequestBodyBuilder {
-    value: AssociateIpv6CidrBlockRequestBody,
-}
-impl AssociateIpv6CidrBlockRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(billing: BillingChoice, line_id: InternetLineId) -> Self {
-        Self {
-            value: AssociateIpv6CidrBlockRequestBody::new(billing, line_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> AssociateIpv6CidrBlockRequestBody {
-        self.value
-    }
 }
 ///Compute InternetLine TypeID. UUID text is not accepted.
 pub type InternetLineId = String;
-/**Shared checkout choices for a product purchase. The service may set them or forward its client's
-choices unchanged; it does not need to read them, and Billing validates them. Omitting this object or
-mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes are supplied
-only to Billing. A service may retain a failed creation record when Billing refuses a purchase; no
-infrastructure is created for that refusal.*/
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CheckoutOptions {
-    /**Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
-    when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
-    when the trial ends.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub auto_renew: Option<bool>,
-    /**Expected invoice total after discounts and tax, before applying credit grants or balance.
-    A different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount.
-    Accepted only in automatic mode; with deferred it is refused with HTTP 400. For deferred
-    checkout, give the expected amount when completing it through Billing.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_amount: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mode: Option<CheckoutMode>,
-    /**Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
-    scheme, including mobile and desktop application schemes. Billing stores it without checking the
-    target; each client validates its own.*/
-    ///Constraint: maxLength=2048
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub return_url: Option<url::Url>,
-    /**A free trial grant of the paying billing account that the customer chose to use. The first new
-    subscription of the purchase whose lines are all of plans the grant's offer lists, within each plan's
-    max_quantity, and that has a licensed line and no trial of its own, opens with the offer's free trial. Accepted only in automatic mode; with deferred it is refused with
-    HTTP 400, and the grant is chosen when completing the checkout through Billing. Refused with
-    BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_grant_id: Option<uuid::Uuid>,
-}
-/**A decimal string, in the currency stated alongside it.
-
-**The currency is not part of this type.** It is carried by a `currency` field next to the
-amount, or by the account the amount belongs to. Reading an amount without that field is
-reading a number with no unit.
-
-It is a string rather than a JSON number because a JSON number is a float in most parsers,
-and a float loses precision on the first arithmetic. Nothing on this platform puts an amount
-through a float.*/
-pub type Money = String;
-/**automatic completes checkout with the purchase: the best applicable account discount is applied, and the
-order is created with its invoice issued and paid from eligible credit grants and available balance.
-Insufficient funds fail the purchase with HTTP 422 BILLING_INSUFFICIENT_FUNDS; no Billing order, charge or
-discount redemption is committed.
-deferred creates an open Billing Checkout Session and charges nothing, even for a zero total. The customer
-completes it through Billing, where a promotion code can be applied, and then pays the issued invoice; a
-session not completed by its deadline expires.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutMode {
-    #[default]
-    #[serde(rename = "automatic")]
-    Automatic,
-    #[serde(rename = "deferred")]
-    Deferred,
-}
-impl CheckoutMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Automatic => "automatic",
-            Self::Deferred => "deferred",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///The Billing price selected for this component's plan. Billing validates the price, currency, availability, cancellation terms and subscription period. Each newly purchased component selects its own price; a price cannot be inherited from a different component's plan.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BillingChoice {
@@ -6738,6 +6263,12 @@ impl AsRef<str> for AttackEndSource {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ChangeElasticIpBandwidthRequestBody {
+    ///The new ceiling on the traffic the address sends, in Mbit/s.
+    ///Constraint: minimum=1
+    pub bandwidth_mbps: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ConsoleResponseBody {
     ///The WebSocket address a noVNC client connects to; single-use and expires within minutes
     pub console_url: String,
@@ -6829,6 +6360,12 @@ pub struct RebootInstanceRequestBody {
 pub struct ResetInstancePasswordResponseBody {
     ///The password the platform generated, returned only in this response; null when the password was supplied.
     pub password: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ResizeVolumeRequestBody {
+    ///The new capacity. Must be larger than the current capacity
+    ///Constraint: minimum=1
+    pub size_gib: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RunInstanceCommandRequestBody {

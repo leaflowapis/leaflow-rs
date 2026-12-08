@@ -2093,8 +2093,6 @@ pub struct MachineGpu {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateSubscriptionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub interval: Option<SubscriptionBillingInterval>,
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2110,7 +2108,6 @@ impl CreateSubscriptionRequest {
     pub fn new(plan_id: uuid::Uuid) -> Self {
         Self {
             plan_id,
-            checkout: None,
             interval: None,
             interval_count: None,
             price_id: None,
@@ -2133,12 +2130,6 @@ impl CreateSubscriptionRequestBuilder {
         Self {
             value: CreateSubscriptionRequest::new(plan_id),
         }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
     }
     #[doc = concat!("Set the optional `", "interval", "` request field.")]
     #[must_use]
@@ -3076,8 +3067,6 @@ impl CreateAccountDelegationRequestBuilder {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChangeSubscriptionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub effective: Option<PlanChangeEffective>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interval: Option<SubscriptionBillingInterval>,
@@ -3095,7 +3084,6 @@ impl ChangeSubscriptionRequest {
     pub fn new(plan_id: uuid::Uuid) -> Self {
         Self {
             plan_id,
-            checkout: None,
             effective: None,
             interval: None,
             interval_count: None,
@@ -3119,12 +3107,6 @@ impl ChangeSubscriptionRequestBuilder {
         Self {
             value: ChangeSubscriptionRequest::new(plan_id),
         }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
     }
     #[doc = concat!("Set the optional `", "effective", "` request field.")]
     #[must_use]
@@ -3203,83 +3185,6 @@ impl ::std::fmt::Display for PlanChangeEffective {
     }
 }
 impl AsRef<str> for PlanChangeEffective {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**Shared checkout choices for a product purchase. The service may set them or forward its client's
-choices unchanged; it does not need to read them, and Billing validates them. Omitting this object or
-mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes are supplied
-only to Billing. A service may retain a failed creation record when Billing refuses a purchase; no
-infrastructure is created for that refusal.*/
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CheckoutOptions {
-    /**Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
-    when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
-    when the trial ends.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub auto_renew: Option<bool>,
-    /**Expected invoice total after discounts and tax, before applying credit grants or balance.
-    A different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount.
-    Accepted only in automatic mode; with deferred it is refused with HTTP 400. For deferred
-    checkout, give the expected amount when completing it through Billing.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_amount: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mode: Option<CheckoutMode>,
-    /**Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
-    scheme, including mobile and desktop application schemes. Billing stores it without checking the
-    target; each client validates its own.*/
-    ///Constraint: maxLength=2048
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub return_url: Option<url::Url>,
-    /**A free trial grant of the paying billing account that the customer chose to use. The first new
-    subscription of the purchase whose lines are all of plans the grant's offer lists, within each plan's
-    max_quantity, and that has a licensed line and no trial of its own, opens with the offer's free trial. Accepted only in automatic mode; with deferred it is refused with
-    HTTP 400, and the grant is chosen when completing the checkout through Billing. Refused with
-    BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_grant_id: Option<uuid::Uuid>,
-}
-/**A decimal string, in the currency stated alongside it.
-
-**The currency is not part of this type.** It is carried by a `currency` field next to the
-amount, or by the account the amount belongs to. Reading an amount without that field is
-reading a number with no unit.
-
-It is a string rather than a JSON number because a JSON number is a float in most parsers,
-and a float loses precision on the first arithmetic. Nothing on this platform puts an amount
-through a float.*/
-pub type Money = String;
-/**automatic completes checkout with the purchase: the best applicable account discount is applied, and the
-order is created with its invoice issued and paid from eligible credit grants and available balance.
-Insufficient funds fail the purchase with HTTP 422 BILLING_INSUFFICIENT_FUNDS; no Billing order, charge or
-discount redemption is committed.
-deferred creates an open Billing Checkout Session and charges nothing, even for a zero total. The customer
-completes it through Billing, where a promotion code can be applied, and then pays the issued invoice; a
-session not completed by its deadline expires.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutMode {
-    #[default]
-    #[serde(rename = "automatic")]
-    Automatic,
-    #[serde(rename = "deferred")]
-    Deferred,
-}
-impl CheckoutMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Automatic => "automatic",
-            Self::Deferred => "deferred",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutMode {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

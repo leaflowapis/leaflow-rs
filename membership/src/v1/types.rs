@@ -76,50 +76,6 @@ pub struct PeriodList {
     pub items: Vec<Period>,
     pub pagination: OffsetPagination,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct MembershipUpgrade {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    ///A higher-ranked target tier.
-    pub plan_id: uuid::Uuid,
-}
-impl MembershipUpgrade {
-    /// Construct this request with every required wire field.
-    pub fn new(plan_id: uuid::Uuid) -> Self {
-        Self {
-            plan_id,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(plan_id: uuid::Uuid) -> MembershipUpgradeBuilder {
-        MembershipUpgradeBuilder::new(plan_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct MembershipUpgradeBuilder {
-    value: MembershipUpgrade,
-}
-impl MembershipUpgradeBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(plan_id: uuid::Uuid) -> Self {
-        Self {
-            value: MembershipUpgrade::new(plan_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> MembershipUpgrade {
-        self.value
-    }
-}
 ///The membership and its Billing Checkout Session.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MembershipPurchase {
@@ -144,59 +100,6 @@ pub struct OffsetPagination {
     ///Constraint: minimum=0
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_count: Option<i64>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct MembershipCreate {
-    ///Constraint: minimum=1
-    pub billing_account_id: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub checkout: Option<CheckoutOptions>,
-    pub plan_id: uuid::Uuid,
-    ///A tier price matching the account currency and chosen billing interval.
-    pub price_id: uuid::Uuid,
-}
-impl MembershipCreate {
-    /// Construct this request with every required wire field.
-    pub fn new(billing_account_id: i64, plan_id: uuid::Uuid, price_id: uuid::Uuid) -> Self {
-        Self {
-            billing_account_id,
-            plan_id,
-            price_id,
-            checkout: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        billing_account_id: i64,
-        plan_id: uuid::Uuid,
-        price_id: uuid::Uuid,
-    ) -> MembershipCreateBuilder {
-        MembershipCreateBuilder::new(billing_account_id, plan_id, price_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct MembershipCreateBuilder {
-    value: MembershipCreate,
-}
-impl MembershipCreateBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(billing_account_id: i64, plan_id: uuid::Uuid, price_id: uuid::Uuid) -> Self {
-        Self {
-            value: MembershipCreate::new(billing_account_id, plan_id, price_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "checkout", "` request field.")]
-    #[must_use]
-    pub fn checkout(mut self, checkout: CheckoutOptions) -> Self {
-        self.value.checkout = Some(checkout);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> MembershipCreate {
-        self.value
-    }
 }
 ///The canceled membership and its Billing cancellation ID.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -448,73 +351,6 @@ pub struct FieldViolation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
-/**Shared checkout choices for a product purchase. The service may set them or forward its client's
-choices unchanged; it does not need to read them, and Billing validates them. Omitting this object or
-mode selects automatic checkout. Each purchase creates its own Checkout Session. Promotion codes are supplied
-only to Billing. A service may retain a failed creation record when Billing refuses a purchase; no
-infrastructure is created for that refusal.*/
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CheckoutOptions {
-    /**Turns on automatic renewal of every subscription with licensed items that the purchase opens. Off
-    when omitted. It must be the customer's own choice. For a free trial, it converts the trial to paid
-    when the trial ends.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub auto_renew: Option<bool>,
-    /**Expected invoice total after discounts and tax, before applying credit grants or balance.
-    A different total fails with BILLING_AMOUNT_CHANGED without charging or reserving a discount.
-    Accepted only in automatic mode; with deferred it is refused with HTTP 400. For deferred
-    checkout, give the expected amount when completing it through Billing.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_amount: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mode: Option<CheckoutMode>,
-    /**Where the client goes after the customer finishes a deferred checkout. Any absolute URI with a
-    scheme, including mobile and desktop application schemes. Billing stores it without checking the
-    target; each client validates its own.*/
-    ///Constraint: maxLength=2048
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub return_url: Option<url::Url>,
-    /**A free trial grant of the paying billing account that the customer chose to use. The first new
-    subscription of the purchase whose lines are all of plans the grant's offer lists, within each plan's
-    max_quantity, and that has a licensed line and no trial of its own, opens with the offer's free trial. Accepted only in automatic mode; with deferred it is refused with
-    HTTP 400, and the grant is chosen when completing the checkout through Billing. Refused with
-    BILLING_TRIAL_GRANT_INAPPLICABLE when no subscription qualifies or the grant cannot be used now.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_grant_id: Option<uuid::Uuid>,
-}
-/**automatic completes checkout with the purchase: the best applicable account discount is applied, and the
-order is created with its invoice issued and paid from eligible credit grants and available balance.
-Insufficient funds fail the purchase with HTTP 422 BILLING_INSUFFICIENT_FUNDS; no Billing order, charge or
-discount redemption is committed.
-deferred creates an open Billing Checkout Session and charges nothing, even for a zero total. The customer
-completes it through Billing, where a promotion code can be applied, and then pays the issued invoice; a
-session not completed by its deadline expires.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutMode {
-    #[default]
-    #[serde(rename = "automatic")]
-    Automatic,
-    #[serde(rename = "deferred")]
-    Deferred,
-}
-impl CheckoutMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Automatic => "automatic",
-            Self::Deferred => "deferred",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///Exactly one benefit object matching type.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Benefit {
@@ -674,7 +510,20 @@ pub struct AllowanceBenefitDimensions {
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MembershipCreate {
+    ///Constraint: minimum=1
+    pub billing_account_id: i64,
+    pub plan_id: uuid::Uuid,
+    ///A tier price matching the account currency and chosen billing interval.
+    pub price_id: uuid::Uuid,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MembershipDowngrade {
     ///A lower-ranked tier supporting the account currency and billing interval.
+    pub plan_id: uuid::Uuid,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MembershipUpgrade {
+    ///A higher-ranked target tier.
     pub plan_id: uuid::Uuid,
 }
