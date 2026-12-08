@@ -344,6 +344,11 @@ pub enum AuthorizeApplicationApiError {
 pub enum CancelAccountDeletionApiError {
     Default(Error),
 }
+///Typed error responses for `check-project-slug`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CheckProjectSlugApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-project`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateProjectApiError {
@@ -389,11 +394,6 @@ pub enum GetIdentityVerificationApiError {
 pub enum GetProjectApiError {
     Default(Error),
 }
-///Typed error responses for `get-project-slug-availability`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetProjectSlugAvailabilityApiError {
-    Default(Error),
-}
 ///Typed error responses for `get-settings`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetSettingsApiError {
@@ -409,14 +409,14 @@ pub enum GetSshKeyApiError {
 pub enum ListAuthorizedApplicationsApiError {
     Default(Error),
 }
+///Typed error responses for `list-invitations`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListInvitationsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-locales`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListLocalesApiError {
-    Default(Error),
-}
-///Typed error responses for `list-my-invitations`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListMyInvitationsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-ssh-keys`. One variant per declared non-2xx response.
@@ -474,7 +474,7 @@ impl HttpClient {
     ///
     /// No token is required; the invitation is addressed to the email address of the current account.
     ///
-    /// `POST /account/v1/me/invitations/{invitationId}:accept`
+    /// `POST /api/v1/invitations/{invitationId}:accept`
     pub async fn accept_invitation(
         &self,
         invitation_id: impl AsRef<str>,
@@ -483,7 +483,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/me/invitations/{}:accept",
+                "/api/v1/invitations/{}:accept",
                 __pct_encode_path_segment(invitation_id.as_ref())
             )
         );
@@ -559,12 +559,12 @@ impl HttpClient {
     ///
     /// A token that does not match, and an invitation that no longer stands, answer the same way.
     ///
-    /// `POST /account/v1/me/invitations:accept`
+    /// `POST /api/v1/invitations:accept`
     pub async fn accept_invitation_by_token(
         &self,
         request: AcceptInvitationByTokenRequestBody,
     ) -> Result<AcceptedInvitationResponseBody, ApiOpError<AcceptInvitationByTokenApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/invitations:accept");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/invitations:accept");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -643,15 +643,12 @@ impl HttpClient {
     ///
     /// An access token issued to an application is rejected, so that an application cannot authorize itself.
     ///
-    /// `POST /account/v1/me/authorized-applications`
+    /// `POST /api/v1/authorized-applications`
     pub async fn authorize_application(
         &self,
         request: AuthorizeApplicationRequestBody,
     ) -> Result<AuthorizedApplicationResource, ApiOpError<AuthorizeApplicationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/account/v1/me/authorized-applications"
-        );
+        let request_url = format!("{}{}", self.base_url, "/api/v1/authorized-applications");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -726,11 +723,11 @@ impl HttpClient {
     ///
     /// Returns the account to use. Cancelling when no deletion is open returns `state` `none`. Fails with 409 `ACCOUNT_DELETION_NOT_CANCELLABLE` once `scheduled_at` has passed.
     ///
-    /// `POST /account/v1/me:undelete`
+    /// `POST /api/v1/me:undelete`
     pub async fn cancel_account_deletion(
         &self,
     ) -> Result<AccountDeletionResource, ApiOpError<CancelAccountDeletionApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me:undelete");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/me:undelete");
         let mut req = self.http_client.post(request_url);
         req = req.header(reqwest::header::CONTENT_LENGTH, "0");
         if let Some(api_key) = &self.api_key {
@@ -799,6 +796,95 @@ impl HttpClient {
             }))
         }
     }
+    /// Check whether a custom slug can be chosen
+    ///
+    /// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed only by creating a project with it or by setting it, either of which may still fail with 409 `PROJECT_SLUG_TAKEN`.
+    ///
+    /// Fails with:
+    ///
+    /// - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
+    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /api/v1/projects:lookup`.
+    ///
+    /// `GET /api/v1/projects:checkSlug`
+    pub async fn check_project_slug(
+        &self,
+        slug: impl AsRef<str>,
+    ) -> Result<ProjectSlugAvailabilityResource, ApiOpError<CheckProjectSlugApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/projects:checkSlug");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("slug".to_string(), slug.as_ref().to_string()));
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<CheckProjectSlugApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CheckProjectSlugApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Create a project
     ///
     /// The caller becomes its owner. The project is created with the built-in `OWNER` and `ADMIN` roles and a `member` role carrying no permissions.
@@ -810,12 +896,12 @@ impl HttpClient {
     /// - 409 `PROJECT_SLUG_TAKEN` when another project, including a deleted one, holds it;
     /// - 429 `PROJECT_SLUG_CLAIM_RATE_LIMITED` when the account has attempted to claim custom slugs too often. Attempts count whether or not they succeed; creating a project without a custom slug does not count.
     ///
-    /// `POST /account/v1/projects`
+    /// `POST /api/v1/projects`
     pub async fn create_project(
         &self,
         request: CreateProjectRequestBody,
     ) -> Result<ProjectAccessResource, ApiOpError<CreateProjectApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/projects");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/projects");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -900,7 +986,7 @@ impl HttpClient {
     ///
     /// An access token issued to an application is exchanged only for a project for which the user has authorized that application. Otherwise, the exchange fails with 403 `APPLICATION_AUTHORIZATION_REQUIRED`, whose `metadata` contains the `client_id` and the `project_id`; the application should then direct the user to the authorization page. For a disabled application the exchange fails with 412 `APPLICATION_DISABLED`, and for a deleted application with 404 `APPLICATION_NOT_FOUND`, even if its access token has not yet expired.
     ///
-    /// `POST /account/v1/projects/{projectId}/scoped-tokens`
+    /// `POST /api/v1/projects/{projectId}/scoped-tokens`
     pub async fn create_scoped_token(
         &self,
         project_id: impl AsRef<str>,
@@ -909,7 +995,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/projects/{}/scoped-tokens",
+                "/api/v1/projects/{}/scoped-tokens",
                 __pct_encode_path_segment(project_id.as_ref())
             )
         );
@@ -985,12 +1071,12 @@ impl HttpClient {
     ///
     /// Fails with 409 `SSH_KEY_ALREADY_EXISTS` while the same key is active on any account, this one included, and with 412 `SSH_KEY_QUOTA_EXCEEDED` while the account already holds 50 active keys.
     ///
-    /// `POST /account/v1/me/ssh-keys`
+    /// `POST /api/v1/ssh-keys`
     pub async fn create_ssh_key(
         &self,
         request: CreateSSHKeyRequestBody,
     ) -> Result<SSHKeyResource, ApiOpError<CreateSshKeyApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/ssh-keys");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ssh-keys");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -1069,12 +1155,12 @@ impl HttpClient {
     ///
     /// Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or service account answer 429.
     ///
-    /// `POST /account/v1/oauth/token`
+    /// `POST /api/v1/oauth/token`
     pub async fn exchange_service_account_token(
         &self,
         request: ExchangeServiceAccountTokenRequestBody,
     ) -> Result<OAuthTokenResponseBody, ApiOpError<ExchangeServiceAccountTokenApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/oauth/token");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/oauth/token");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -1149,11 +1235,11 @@ impl HttpClient {
     ///
     /// Provisions the account automatically on first sign-in using the name, email address and verification status from the token claims.
     ///
-    /// `status` is `DELETING` while a deletion is open; see `GET /account/v1/me/deletion`. A deleted account answers 410 `USER_DELETED`.
+    /// `status` is `DELETING` while a deletion is open; see `GET /api/v1/me/deletion`. A deleted account answers 410 `USER_DELETED`.
     ///
-    /// `GET /account/v1/me`
+    /// `GET /api/v1/me`
     pub async fn get_account(&self) -> Result<AccountResource, ApiOpError<GetAccountApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/me");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1227,11 +1313,11 @@ impl HttpClient {
     ///
     /// Conditions held by other services, such as an unpaid balance or a billing account still paying for a project, are not listed here. Read them from those services before requesting; they are checked again after the request, and a refusal shows up in `rejected_at` and `objections`.
     ///
-    /// `GET /account/v1/me/deletion`
+    /// `GET /api/v1/me/deletion`
     pub async fn get_account_deletion(
         &self,
     ) -> Result<AccountDeletionResource, ApiOpError<GetAccountDeletionApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/deletion");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/me/deletion");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1307,7 +1393,7 @@ impl HttpClient {
     ///
     /// The authorization page returns the user only to a `redirect_uri` that exactly matches one of `redirect_uris`; if none matches, the user is not redirected.
     ///
-    /// `GET /account/v1/applications/{clientId}`
+    /// `GET /api/v1/applications/{clientId}`
     pub async fn get_application(
         &self,
         client_id: impl AsRef<str>,
@@ -1316,7 +1402,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/applications/{}",
+                "/api/v1/applications/{}",
                 __pct_encode_path_segment(client_id.as_ref())
             )
         );
@@ -1391,14 +1477,11 @@ impl HttpClient {
     ///
     /// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the document number appear in no response.
     ///
-    /// `GET /account/v1/me/identity-verification`
+    /// `GET /api/v1/identity-verification`
     pub async fn get_identity_verification(
         &self,
     ) -> Result<IdentityVerificationResource, ApiOpError<GetIdentityVerificationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/account/v1/me/identity-verification"
-        );
+        let request_url = format!("{}{}", self.base_url, "/api/v1/identity-verification");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1473,7 +1556,7 @@ impl HttpClient {
     /// - 404 `PROJECT_NOT_FOUND` when no project has the id;
     /// - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project.
     ///
-    /// `GET /account/v1/projects/{projectId}`
+    /// `GET /api/v1/projects/{projectId}`
     pub async fn get_project(
         &self,
         project_id: impl AsRef<str>,
@@ -1482,7 +1565,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/projects/{}",
+                "/api/v1/projects/{}",
                 __pct_encode_path_segment(project_id.as_ref())
             )
         );
@@ -1553,96 +1636,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Check whether a custom slug can be chosen
-    ///
-    /// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed only by creating a project with it or by setting it, either of which may still fail with 409 `PROJECT_SLUG_TAKEN`.
-    ///
-    /// Fails with:
-    ///
-    /// - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/projects:lookup`.
-    ///
-    /// `GET /account/v1/project-slugs/{slug}/availability`
-    pub async fn get_project_slug_availability(
-        &self,
-        slug: impl AsRef<str>,
-    ) -> Result<ProjectSlugAvailabilityResource, ApiOpError<GetProjectSlugAvailabilityApiError>>
-    {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/account/v1/project-slugs/{}/availability",
-                __pct_encode_path_segment(slug.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetProjectSlugAvailabilityApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetProjectSlugAvailabilityApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Get project creation and quota settings
     ///
     /// No token required.
@@ -1651,9 +1644,9 @@ impl HttpClient {
     ///
     /// Both quotas are `0` when unlimited. The decision itself is made at the moment of writing.
     ///
-    /// `GET /account/v1/settings`
+    /// `GET /api/v1/settings`
     pub async fn get_settings(&self) -> Result<SettingsResource, ApiOpError<GetSettingsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/settings");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/settings");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1723,7 +1716,7 @@ impl HttpClient {
     }
     /// Get an SSH key of the current account
     ///
-    /// `GET /account/v1/me/ssh-keys/{keyId}`
+    /// `GET /api/v1/ssh-keys/{keyId}`
     pub async fn get_ssh_key(
         &self,
         key_id: impl AsRef<str>,
@@ -1732,7 +1725,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/me/ssh-keys/{}",
+                "/api/v1/ssh-keys/{}",
                 __pct_encode_path_segment(key_id.as_ref())
             )
         );
@@ -1809,7 +1802,7 @@ impl HttpClient {
     ///
     /// When called with an access token issued to an application, only the authorizations of that application are returned.
     ///
-    /// `GET /account/v1/me/authorized-applications`
+    /// `GET /api/v1/authorized-applications`
     pub async fn list_authorized_applications(
         &self,
         limit: Option<i64>,
@@ -1818,10 +1811,7 @@ impl HttpClient {
         LengthAwarePageAuthorizedApplicationResource,
         ApiOpError<ListAuthorizedApplicationsApiError>,
     > {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/account/v1/me/authorized-applications"
-        );
+        let request_url = format!("{}{}", self.base_url, "/api/v1/authorized-applications");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -1901,6 +1891,96 @@ impl HttpClient {
             }))
         }
     }
+    /// List invitations addressed to the caller
+    ///
+    /// Matched against the email address of the current account.
+    ///
+    /// `GET /api/v1/invitations`
+    pub async fn list_invitations(
+        &self,
+        limit: Option<i64>,
+        offset: Option<i64>,
+    ) -> Result<LengthAwarePageInvitationResource, ApiOpError<ListInvitationsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/invitations");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = offset {
+                query_params.push(("offset".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListInvitationsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListInvitationsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List countries and languages for account settings
     ///
     /// No token required.
@@ -1909,11 +1989,11 @@ impl HttpClient {
     ///
     /// Retired codes such as the Soviet Union and Yugoslavia, and codes that denote no country such as the European Union, are not listed.
     ///
-    /// `GET /account/v1/locales`
+    /// `GET /api/v1/locales`
     pub async fn list_locales(
         &self,
     ) -> Result<LocaleOptionsResource, ApiOpError<ListLocalesApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/locales");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/locales");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1981,108 +2061,18 @@ impl HttpClient {
             }))
         }
     }
-    /// List invitations addressed to the caller
-    ///
-    /// Matched against the email address of the current account.
-    ///
-    /// `GET /account/v1/me/invitations`
-    pub async fn list_my_invitations(
-        &self,
-        limit: Option<i64>,
-        offset: Option<i64>,
-    ) -> Result<LengthAwarePageInvitationResource, ApiOpError<ListMyInvitationsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/invitations");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if let Some(v) = offset {
-                query_params.push(("offset".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListMyInvitationsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListMyInvitationsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List the SSH keys of the current account
     ///
     /// Most recent first.
     ///
-    /// `GET /account/v1/me/ssh-keys`
+    /// `GET /api/v1/ssh-keys`
     pub async fn list_ssh_keys(
         &self,
         limit: Option<i64>,
         offset: Option<i64>,
         status: Option<ListSshKeysStatus>,
     ) -> Result<LengthAwarePageSSHKeyResource, ApiOpError<ListSshKeysApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me/ssh-keys");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ssh-keys");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -2173,12 +2163,12 @@ impl HttpClient {
     ///
     /// A token that does not exist, one already redeemed, one revoked and one expired all answer the same 404.
     ///
-    /// `QUERY /account/v1/invitations:lookup`
+    /// `QUERY /api/v1/invitations:lookup`
     pub async fn lookup_invitation(
         &self,
         request: LookupInvitationRequestBody,
     ) -> Result<InvitationPreviewResource, ApiOpError<LookupInvitationApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/invitations:lookup");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/invitations:lookup");
         let mut req = self.http_client.request(
             reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
             request_url,
@@ -2261,14 +2251,14 @@ impl HttpClient {
     /// - 400 `PROJECT_SLUG_INVALID` when the value cannot be a slug;
     /// - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
     /// - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
-    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /api/v1/projects:checkSlug`.
     ///
-    /// `GET /account/v1/projects:lookup`
+    /// `GET /api/v1/projects:lookup`
     pub async fn lookup_project(
         &self,
         slug: impl AsRef<str>,
     ) -> Result<ProjectAccessResource, ApiOpError<LookupProjectApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/projects:lookup");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/projects:lookup");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -2347,7 +2337,7 @@ impl HttpClient {
     ///
     /// Only the name can change. The key, its type and its fingerprint are three statements about one thing, and changing one of them would leave the row describing a key that does not exist.
     ///
-    /// `PATCH /account/v1/me/ssh-keys/{keyId}`
+    /// `PATCH /api/v1/ssh-keys/{keyId}`
     pub async fn rename_ssh_key(
         &self,
         key_id: impl AsRef<str>,
@@ -2357,7 +2347,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/me/ssh-keys/{}",
+                "/api/v1/ssh-keys/{}",
                 __pct_encode_path_segment(key_id.as_ref())
             )
         );
@@ -2433,21 +2423,21 @@ impl HttpClient {
     }
     /// Request deletion of the current account
     ///
-    /// The account is frozen at once: it can no longer enter a project or change anything in one. The answer is 202 with `state` `checking` while the services holding data for the account are asked whether it can be closed. Poll `GET /account/v1/me/deletion` until `state` leaves `checking`, which normally takes a few seconds.
+    /// The account is frozen at once: it can no longer enter a project or change anything in one. The answer is 202 with `state` `checking` while the services holding data for the account are asked whether it can be closed. Poll `GET /api/v1/me/deletion` until `state` leaves `checking`, which normally takes a few seconds.
     ///
     /// - If any service refuses, the account returns to use, `state` becomes `none`, and `rejected_at` and `objections` say why.
     /// - Otherwise `state` becomes `scheduled`, and the account is deleted at `scheduled_at`, fifteen days after the request. The conditions are checked once more at that time.
     ///
-    /// The deletion can be cancelled with `POST /account/v1/me:undelete` until `scheduled_at`, and not after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
+    /// The deletion can be cancelled with `POST /api/v1/me:undelete` until `scheduled_at`, and not after. Once carried out it cannot be undone, and the same sign-in cannot be provisioned again. Any remaining balance and prepaid benefits are forfeited, which `acknowledge_forfeiture` confirms.
     ///
     /// Requesting again while a deletion is open returns it unchanged. Fails with 412 `USER_OWNS_PROJECTS` while `blocking_projects` is not empty, and with 401 `INSUFFICIENT_USER_AUTHENTICATION` unless the caller signed in within the last `metadata.max_age` seconds; sign in again with that `max_age` and retry.
     ///
-    /// `DELETE /account/v1/me`
+    /// `DELETE /api/v1/me`
     pub async fn request_account_deletion(
         &self,
         acknowledge_forfeiture: bool,
     ) -> Result<AccountDeletionResource, ApiOpError<RequestAccountDeletionApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/me");
         let mut req = self.http_client.delete(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
@@ -2531,7 +2521,7 @@ impl HttpClient {
     ///
     /// When called with an access token issued to an application, only the authorizations of that application can be revoked; this allows an application to disconnect itself.
     ///
-    /// `DELETE /account/v1/me/authorized-applications/{authorizationId}`
+    /// `DELETE /api/v1/authorized-applications/{authorizationId}`
     pub async fn revoke_authorized_application(
         &self,
         authorization_id: impl AsRef<str>,
@@ -2541,7 +2531,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/me/authorized-applications/{}",
+                "/api/v1/authorized-applications/{}",
                 __pct_encode_path_segment(authorization_id.as_ref())
             )
         );
@@ -2618,7 +2608,7 @@ impl HttpClient {
     ///
     /// The same key can then be added again, to this account or another.
     ///
-    /// `DELETE /account/v1/me/ssh-keys/{keyId}`
+    /// `DELETE /api/v1/ssh-keys/{keyId}`
     pub async fn revoke_ssh_key(
         &self,
         key_id: impl AsRef<str>,
@@ -2627,7 +2617,7 @@ impl HttpClient {
             "{}{}",
             self.base_url,
             format!(
-                "/account/v1/me/ssh-keys/{}",
+                "/api/v1/ssh-keys/{}",
                 __pct_encode_path_segment(key_id.as_ref())
             )
         );
@@ -2702,12 +2692,12 @@ impl HttpClient {
     ///
     /// Projects the caller belongs to, most recently created first. The conditions in the body are combined with AND. Without `statuses`, only active projects are returned; projects being deleted and deleted projects are returned only when asked for by status.
     ///
-    /// `QUERY /account/v1/projects`
+    /// `QUERY /api/v1/projects`
     pub async fn search_projects(
         &self,
         request: SearchProjectsRequestBody,
     ) -> Result<ProjectAccessList, ApiOpError<SearchProjectsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/projects");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/projects");
         let mut req = self.http_client.request(
             reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
             request_url,
@@ -2785,15 +2775,12 @@ impl HttpClient {
     ///
     /// A submission awaiting review, and an account already verified, are both refused. A rejected submission may be corrected and sent again.
     ///
-    /// `POST /account/v1/me/identity-verification`
+    /// `POST /api/v1/identity-verification`
     pub async fn submit_identity_verification(
         &self,
         request: SubmitIdentityVerificationRequestBody,
     ) -> Result<IdentityVerificationResource, ApiOpError<SubmitIdentityVerificationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/account/v1/me/identity-verification"
-        );
+        let request_url = format!("{}{}", self.base_url, "/api/v1/identity-verification");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -2868,12 +2855,12 @@ impl HttpClient {
     ///
     /// The name and email address cannot be changed here. They come from the identity provider, and a change would be overwritten at the next sign-in.
     ///
-    /// `PATCH /account/v1/me`
+    /// `PATCH /api/v1/me`
     pub async fn update_account(
         &self,
         request: UpdateAccountRequestBody,
     ) -> Result<AccountResource, ApiOpError<UpdateAccountApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/me");
+        let request_url = format!("{}{}", self.base_url, "/api/v1/me");
         let mut req = self.http_client.patch(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)

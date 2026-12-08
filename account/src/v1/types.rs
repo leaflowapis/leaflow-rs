@@ -790,7 +790,7 @@ pub struct ExchangeServiceAccountTokenRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub grant_type: String,
 }
-///What an invitation states before it is accepted. It carries neither the invitation id nor the full recipient address; the invitations listed against the current account are returned by `list-my-invitations`
+///What an invitation states before it is accepted. It carries neither the invitation id nor the full recipient address; the invitations listed against the current account are returned by `list-invitations`
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct InvitationPreviewResource {
     ///The masked recipient address, enough for the recipient to recognise it

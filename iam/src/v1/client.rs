@@ -1202,7 +1202,7 @@ impl HttpClient {
     }
     /// Add an SSH key to this project
     ///
-    /// Adds a key the project shares, such as one used by CI or a bastion. It belongs to the project rather than to the member adding it; a member adds a key of their own to their account (`POST /account/v1/me/ssh-keys` on the account API).
+    /// Adds a key the project shares, such as one used by CI or a bastion. It belongs to the project rather than to the member adding it; a member adds a key of their own to their account (`POST /api/v1/ssh-keys` on the account API).
     ///
     /// Requires `iam:ssh_keys.manage`.
     ///
@@ -3307,7 +3307,7 @@ impl HttpClient {
     }
     /// List the SSH keys of this project
     ///
-    /// The keys the project shares. The keys of members are their own and belong to their accounts (`/account/v1/me/ssh-keys` on the account API), so they are not listed here.
+    /// The keys the project shares. The keys of members are their own and belong to their accounts (`/api/v1/ssh-keys` on the account API), so they are not listed here.
     ///
     /// `GET /api/v1/ssh-keys`
     pub async fn list_ssh_keys(
