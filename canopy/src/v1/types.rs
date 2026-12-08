@@ -3146,7 +3146,7 @@ pub struct EnablementResource {
     pub failure_reason: Option<EnablementResourceFailureReason>,
     ///The order that enabled the service, or that the latest enablement's checkout created; null before checkout completes.
     pub order_id: Option<uuid::Uuid>,
-    ///The Billing plan the service is sold under; null where the service is not sold. Price enabling it with Billing's `preview-checkout-session`, giving this plan with the `recurring` price type, the `metered` usage type and a quantity of 1; token usage is priced per model, at the rates Billing holds for each model's `billing`.
+    ///The Billing plan the service is sold under; null where the service is not sold. Price enabling it with Billing's `query-quotes`, giving this plan with the `recurring` price type, the `metered` usage type and a quantity of 1; token usage is priced per model, at the rates Billing holds for each model's `billing`.
     pub plan_id: Option<uuid::Uuid>,
     ///`inactive` has never been enabled or its subscription has ended; `pending` awaits completion of its checkout and acceptance of its order; `active` accepts requests on the forwarding endpoints; `failed` means the enablement failed, as `failure_reason` states. An `inactive` or `failed` enablement can be enabled again.
     pub status: EnablementResourceStatus,

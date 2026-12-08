@@ -298,32 +298,6 @@ fn __pct_encode_path_segment(s: &str) -> String {
     }
     out
 }
-///Allowed values for the `window` query parameter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
-pub enum BatchGetDouyinUsersHistoryWindow {
-    #[serde(rename = "7d")]
-    Variant7d,
-    #[serde(rename = "30d")]
-    Variant30d,
-}
-impl BatchGetDouyinUsersHistoryWindow {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Variant7d => "7d",
-            Self::Variant30d => "30d",
-        }
-    }
-}
-impl std::fmt::Display for BatchGetDouyinUsersHistoryWindow {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for BatchGetDouyinUsersHistoryWindow {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///Allowed values for the `country` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum GetAmazonProductCountry {
@@ -2571,11 +2545,6 @@ pub enum GetDouyinIndexCreatorMetricsApiError {
 pub enum GetDouyinIndexKeywordAudienceApiError {
     Default(Error),
 }
-///Typed error responses for `get-douyin-index-keywords-history`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetDouyinIndexKeywordsHistoryApiError {
-    Default(Error),
-}
 ///Typed error responses for `get-douyin-live-room`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetDouyinLiveRoomApiError {
@@ -3926,6 +3895,11 @@ pub enum LookupZhihuQuestionApiError {
 pub enum LookupZhihuQuestionAnswersApiError {
     Default(Error),
 }
+///Typed error responses for `query-douyin-index-keywords-history`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryDouyinIndexKeywordsHistoryApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-alibaba-1688-products`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchAlibaba1688ProductsApiError {
@@ -4163,49 +4137,23 @@ impl HttpClient {
     ///
     /// Requires an active OKData enablement. Batch lookup accepting up to 5 IDs per request. Metered per request.
     ///
-    /// `GET /api/v1/douyin/users:batchGetHistory`
+    /// `QUERY /api/v1/douyin/users:batchGetHistory`
     pub async fn batch_get_douyin_users_history(
         &self,
-        ids: Vec<String>,
-        window: Option<BatchGetDouyinUsersHistoryWindow>,
-        view: Option<View>,
-        fields: Option<Vec<String>>,
         idempotency_key: Option<impl AsRef<str>>,
+        request: BatchGetDouyinUsersHistoryRequest,
     ) -> Result<AccountHistoryBatchResponse, ApiOpError<BatchGetDouyinUsersHistoryApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url, "/api/v1/douyin/users:batchGetHistory"
         );
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            let v = ids;
-            if v.is_empty() {
-                query_params.push((format!("{}[]", "ids"), String::new()));
-            } else {
-                for item in v {
-                    query_params.push(("ids".to_string(), item.to_string()));
-                }
-            }
-            if let Some(v) = window {
-                query_params.push(("window".to_string(), v.to_string()));
-            }
-            if let Some(v) = view {
-                query_params.push(("view".to_string(), v.to_string()));
-            }
-            if let Some(v) = fields {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "fields"), String::new()));
-                } else {
-                    for item in v {
-                        query_params.push(("fields".to_string(), item.to_string()));
-                    }
-                }
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
         if let Some(v) = idempotency_key {
             req = req.header("Idempotency-Key", v.as_ref());
         }
@@ -4281,45 +4229,23 @@ impl HttpClient {
     ///
     /// Requires an active OKData enablement. Batch lookup accepting up to 50 IDs per request. Metered per request.
     ///
-    /// `GET /api/v1/douyin/xingtu/creators:batchGet`
+    /// `QUERY /api/v1/douyin/xingtu/creators:batchGet`
     pub async fn batch_get_douyin_xingtu_creators(
         &self,
-        ids: Vec<String>,
-        view: Option<View>,
-        fields: Option<Vec<String>>,
         idempotency_key: Option<impl AsRef<str>>,
+        request: BatchGetDouyinXingtuCreatorsRequest,
     ) -> Result<CreatorBatchResponse, ApiOpError<BatchGetDouyinXingtuCreatorsApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url, "/api/v1/douyin/xingtu/creators:batchGet"
         );
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            let v = ids;
-            if v.is_empty() {
-                query_params.push((format!("{}[]", "ids"), String::new()));
-            } else {
-                for item in v {
-                    query_params.push(("ids".to_string(), item.to_string()));
-                }
-            }
-            if let Some(v) = view {
-                query_params.push(("view".to_string(), v.to_string()));
-            }
-            if let Some(v) = fields {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "fields"), String::new()));
-                } else {
-                    for item in v {
-                        query_params.push(("fields".to_string(), item.to_string()));
-                    }
-                }
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
         if let Some(v) = idempotency_key {
             req = req.header("Idempotency-Key", v.as_ref());
         }
@@ -4395,42 +4321,20 @@ impl HttpClient {
     ///
     /// Requires an active OKData enablement. Batch lookup accepting up to 100 IDs per request. Metered per returned item with per-request minimum and cap rules.
     ///
-    /// `GET /api/v1/x/users:batchGet`
+    /// `QUERY /api/v1/x/users:batchGet`
     pub async fn batch_get_x_users(
         &self,
-        ids: Vec<String>,
-        view: Option<View>,
-        fields: Option<Vec<String>>,
         idempotency_key: Option<impl AsRef<str>>,
+        request: BatchGetXUsersRequest,
     ) -> Result<AccountBatchResponse, ApiOpError<BatchGetXUsersApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/x/users:batchGet");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            let v = ids;
-            if v.is_empty() {
-                query_params.push((format!("{}[]", "ids"), String::new()));
-            } else {
-                for item in v {
-                    query_params.push(("ids".to_string(), item.to_string()));
-                }
-            }
-            if let Some(v) = view {
-                query_params.push(("view".to_string(), v.to_string()));
-            }
-            if let Some(v) = fields {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "fields"), String::new()));
-                } else {
-                    for item in v {
-                        query_params.push(("fields".to_string(), item.to_string()));
-                    }
-                }
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
         if let Some(v) = idempotency_key {
             req = req.header("Idempotency-Key", v.as_ref());
         }
@@ -6498,98 +6402,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetDouyinIndexKeywordAudienceApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Douyin index: keyword trends
-    ///
-    /// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the one before and a year earlier in ext (view=full; null where the index has no figures for that period). Days the index has not published yet (usually the last one or two) are null. An index is the platform’s score, not a count. One item per keyword the index covers; others are left out. Give keywords or keyword.
-    ///
-    /// Requires an active OKData enablement. Metered per request.
-    ///
-    /// `QUERY /api/v1/douyin/index/keywords/history`
-    pub async fn get_douyin_index_keywords_history(
-        &self,
-        idempotency_key: Option<impl AsRef<str>>,
-        request: GetDouyinIndexKeywordsHistoryRequest,
-    ) -> Result<KeywordHistoryListResponse, ApiOpError<GetDouyinIndexKeywordsHistoryApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url, "/api/v1/douyin/index/keywords/history"
-        );
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(v) = idempotency_key {
-            req = req.header("Idempotency-Key", v.as_ref());
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetDouyinIndexKeywordsHistoryApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetDouyinIndexKeywordsHistoryApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -36571,6 +36383,99 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(LookupZhihuQuestionAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douyin index: keyword trends
+    ///
+    /// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the one before and a year earlier in ext (view=full; null where the index has no figures for that period). Days the index has not published yet (usually the last one or two) are null. An index is the platform’s score, not a count. One item per keyword the index covers; others are left out. Give keywords or keyword.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/douyin/index/keywords/history`
+    pub async fn query_douyin_index_keywords_history(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryDouyinIndexKeywordsHistoryRequest,
+    ) -> Result<KeywordHistoryListResponse, ApiOpError<QueryDouyinIndexKeywordsHistoryApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/douyin/index/keywords/history"
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryDouyinIndexKeywordsHistoryApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryDouyinIndexKeywordsHistoryApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

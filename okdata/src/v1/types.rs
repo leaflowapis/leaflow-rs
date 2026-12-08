@@ -6218,6 +6218,222 @@ impl AsRef<str> for RequestRecordMeteredUnit {
         self.as_str()
     }
 }
+///Provide exactly one of `keywords` or `keyword`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct QueryDouyinIndexKeywordsHistoryRequestVariant2 {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///One keyword (no comma). Give keyword or keywords.
+    ///Constraint: minLength=1, pattern=`^[^,]+$`
+    pub keyword: String,
+    ///The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
+    ///Constraint: minLength=1
+    pub since: String,
+    ///The last day wanted, read the same way. The index publishes a day or two late, so the latest days may be missing or have a null index.
+    ///Constraint: minLength=1
+    pub until: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+///Provide exactly one of `keywords` or `keyword`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct QueryDouyinIndexKeywordsHistoryRequestVariant {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///One to five keywords, each without a comma. Give keyword or keywords.
+    ///Constraint: minItems=1, maxItems=5
+    pub keywords: Vec<String>,
+    ///The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
+    ///Constraint: minLength=1
+    pub since: String,
+    ///The last day wanted, read the same way. The index publishes a day or two late, so the latest days may be missing or have a null index.
+    ///Constraint: minLength=1
+    pub until: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+#[derive(Debug, Clone)]
+pub enum QueryDouyinIndexKeywordsHistoryRequest {
+    QueryDouyinIndexKeywordsHistoryRequestVariant(QueryDouyinIndexKeywordsHistoryRequestVariant),
+    QueryDouyinIndexKeywordsHistoryRequestVariant2(QueryDouyinIndexKeywordsHistoryRequestVariant2),
+}
+impl Serialize for QueryDouyinIndexKeywordsHistoryRequest {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        match self {
+            Self::QueryDouyinIndexKeywordsHistoryRequestVariant(value) => {
+                serde::Serialize::serialize(value, serializer)
+            }
+            Self::QueryDouyinIndexKeywordsHistoryRequestVariant2(value) => {
+                serde::Serialize::serialize(value, serializer)
+            }
+        }
+    }
+}
+impl<'de> Deserialize<'de> for QueryDouyinIndexKeywordsHistoryRequest {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        fn exact_json_integer(number: &serde_json::Number) -> Option<i128> {
+            number
+                .as_i64()
+                .map(i128::from)
+                .or_else(|| number.as_u64().map(i128::from))
+        }
+        fn json_numbers_have_same_value(
+            encoded: &serde_json::Number,
+            input: &serde_json::Number,
+        ) -> bool {
+            match (exact_json_integer(encoded), exact_json_integer(input)) {
+                (Some(encoded), Some(input)) => encoded == input,
+                (Some(encoded), None) => input.as_f64().is_some_and(|input| {
+                    input.is_finite() && input.fract() == 0.0 && input as i128 == encoded
+                }),
+                (None, Some(input)) => encoded.as_f64().is_some_and(|encoded| {
+                    encoded.is_finite() && encoded.fract() == 0.0 && encoded as i128 == input
+                }),
+                (None, None) => encoded.as_f64() == input.as_f64(),
+            }
+        }
+        /// `nulls_may_be_absent` also accepts an input `null` that the
+        /// branch omits, as a skipped `None` does. Extra encoded
+        /// keys are allowed only by the pre-existing anyOf match.
+        fn preserves_complete_json_input(
+            encoded: &serde_json::Value,
+            input: &serde_json::Value,
+            nulls_may_be_absent: bool,
+            encoded_keys_may_be_extra: bool,
+        ) -> bool {
+            match (encoded, input) {
+                (serde_json::Value::Object(encoded), serde_json::Value::Object(input)) => {
+                    (encoded_keys_may_be_extra || encoded.keys().all(|key| input.contains_key(key)))
+                        && input.iter().all(|(key, value)| match encoded.get(key) {
+                            Some(encoded_value) => preserves_complete_json_input(
+                                encoded_value,
+                                value,
+                                nulls_may_be_absent,
+                                encoded_keys_may_be_extra,
+                            ),
+                            None => nulls_may_be_absent && value.is_null(),
+                        })
+                }
+                (serde_json::Value::Array(encoded), serde_json::Value::Array(input)) => {
+                    encoded.len() == input.len()
+                        && encoded.iter().zip(input).all(|(encoded, input)| {
+                            preserves_complete_json_input(
+                                encoded,
+                                input,
+                                nulls_may_be_absent,
+                                encoded_keys_may_be_extra,
+                            )
+                        })
+                }
+                (serde_json::Value::Number(encoded), serde_json::Value::Number(input)) => {
+                    json_numbers_have_same_value(encoded, input)
+                }
+                _ => encoded == input,
+            }
+        }
+        let input = <serde_json::Value as Deserialize>::deserialize(deserializer)?;
+        let mut matched = None;
+        let mut equivalent = None;
+        let mut equivalent_matches = 0usize;
+        if input.as_object().is_some_and(|object| {
+            true && object.get("view").is_none_or(|value| {
+                value.is_null()
+                    || matches!(
+                        value.to_string().as_str(),
+                        "\"brief\"" | "\"compact\"" | "\"standard\"" | "\"full\""
+                    )
+            })
+        }) {
+            if let Ok(candidate) = serde_json::from_value::<
+                QueryDouyinIndexKeywordsHistoryRequestVariant,
+            >(input.clone())
+            {
+                match serde_json::to_value(&candidate) {
+                    Ok(encoded) if encoded == input => {
+                        if matched.is_some() {
+                            return Err(serde::de::Error::custom(concat!(
+                                "ambiguous oneOf value for ",
+                                stringify!(QueryDouyinIndexKeywordsHistoryRequest),
+                                ": more than one branch preserved the complete input",
+                            )));
+                        }
+                        matched = Some(Self::QueryDouyinIndexKeywordsHistoryRequestVariant(
+                            candidate,
+                        ));
+                    }
+                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
+                        equivalent_matches += 1;
+                        equivalent.get_or_insert(
+                            Self::QueryDouyinIndexKeywordsHistoryRequestVariant(candidate),
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if input.as_object().is_some_and(|object| {
+            true && object.get("view").is_none_or(|value| {
+                value.is_null()
+                    || matches!(
+                        value.to_string().as_str(),
+                        "\"brief\"" | "\"compact\"" | "\"standard\"" | "\"full\""
+                    )
+            })
+        }) {
+            if let Ok(candidate) = serde_json::from_value::<
+                QueryDouyinIndexKeywordsHistoryRequestVariant2,
+            >(input.clone())
+            {
+                match serde_json::to_value(&candidate) {
+                    Ok(encoded) if encoded == input => {
+                        if matched.is_some() {
+                            return Err(serde::de::Error::custom(concat!(
+                                "ambiguous oneOf value for ",
+                                stringify!(QueryDouyinIndexKeywordsHistoryRequest),
+                                ": more than one branch preserved the complete input",
+                            )));
+                        }
+                        matched = Some(Self::QueryDouyinIndexKeywordsHistoryRequestVariant2(
+                            candidate,
+                        ));
+                    }
+                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
+                        equivalent_matches += 1;
+                        equivalent.get_or_insert(
+                            Self::QueryDouyinIndexKeywordsHistoryRequestVariant2(candidate),
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if let Some(matched) = matched {
+            return Ok(matched);
+        }
+        if equivalent_matches > 1 {
+            return Err(serde::de::Error::custom(concat!(
+                "ambiguous oneOf value for ",
+                stringify!(QueryDouyinIndexKeywordsHistoryRequest),
+                ": more than one branch preserved an equivalent input",
+            )));
+        }
+        equivalent.ok_or_else(|| {
+            serde::de::Error::custom(concat!(
+                "no oneOf branch for ",
+                stringify!(QueryDouyinIndexKeywordsHistoryRequest),
+                " preserved the complete input",
+            ))
+        })
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProductResponse {
     ///Returned record, or null when meta.result_status is empty.
@@ -8797,220 +9013,6 @@ pub struct IndexDailyAverages {
     )]
     pub shares: Option<Option<f64>>,
 }
-///Provide exactly one of `keywords` or `keyword`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct GetDouyinIndexKeywordsHistoryRequestVariant2 {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fields: Option<Fields>,
-    ///One keyword (no comma). Give keyword or keywords.
-    ///Constraint: minLength=1, pattern=`^[^,]+$`
-    pub keyword: String,
-    ///The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
-    ///Constraint: minLength=1
-    pub since: String,
-    ///The last day wanted, read the same way. The index publishes a day or two late, so the latest days may be missing or have a null index.
-    ///Constraint: minLength=1
-    pub until: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub view: Option<View>,
-}
-///Provide exactly one of `keywords` or `keyword`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct GetDouyinIndexKeywordsHistoryRequestVariant {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fields: Option<Fields>,
-    ///One to five keywords, each without a comma. Give keyword or keywords.
-    ///Constraint: minItems=1, maxItems=5
-    pub keywords: Vec<String>,
-    ///The first day wanted, as an ISO date or time: the China-time (UTC+8) calendar day it falls on.
-    ///Constraint: minLength=1
-    pub since: String,
-    ///The last day wanted, read the same way. The index publishes a day or two late, so the latest days may be missing or have a null index.
-    ///Constraint: minLength=1
-    pub until: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub view: Option<View>,
-}
-#[derive(Debug, Clone)]
-pub enum GetDouyinIndexKeywordsHistoryRequest {
-    GetDouyinIndexKeywordsHistoryRequestVariant(GetDouyinIndexKeywordsHistoryRequestVariant),
-    GetDouyinIndexKeywordsHistoryRequestVariant2(GetDouyinIndexKeywordsHistoryRequestVariant2),
-}
-impl Serialize for GetDouyinIndexKeywordsHistoryRequest {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        match self {
-            Self::GetDouyinIndexKeywordsHistoryRequestVariant(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-            Self::GetDouyinIndexKeywordsHistoryRequestVariant2(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-        }
-    }
-}
-impl<'de> Deserialize<'de> for GetDouyinIndexKeywordsHistoryRequest {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        fn exact_json_integer(number: &serde_json::Number) -> Option<i128> {
-            number
-                .as_i64()
-                .map(i128::from)
-                .or_else(|| number.as_u64().map(i128::from))
-        }
-        fn json_numbers_have_same_value(
-            encoded: &serde_json::Number,
-            input: &serde_json::Number,
-        ) -> bool {
-            match (exact_json_integer(encoded), exact_json_integer(input)) {
-                (Some(encoded), Some(input)) => encoded == input,
-                (Some(encoded), None) => input.as_f64().is_some_and(|input| {
-                    input.is_finite() && input.fract() == 0.0 && input as i128 == encoded
-                }),
-                (None, Some(input)) => encoded.as_f64().is_some_and(|encoded| {
-                    encoded.is_finite() && encoded.fract() == 0.0 && encoded as i128 == input
-                }),
-                (None, None) => encoded.as_f64() == input.as_f64(),
-            }
-        }
-        /// `nulls_may_be_absent` also accepts an input `null` that the
-        /// branch omits, as a skipped `None` does. Extra encoded
-        /// keys are allowed only by the pre-existing anyOf match.
-        fn preserves_complete_json_input(
-            encoded: &serde_json::Value,
-            input: &serde_json::Value,
-            nulls_may_be_absent: bool,
-            encoded_keys_may_be_extra: bool,
-        ) -> bool {
-            match (encoded, input) {
-                (serde_json::Value::Object(encoded), serde_json::Value::Object(input)) => {
-                    (encoded_keys_may_be_extra || encoded.keys().all(|key| input.contains_key(key)))
-                        && input.iter().all(|(key, value)| match encoded.get(key) {
-                            Some(encoded_value) => preserves_complete_json_input(
-                                encoded_value,
-                                value,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            ),
-                            None => nulls_may_be_absent && value.is_null(),
-                        })
-                }
-                (serde_json::Value::Array(encoded), serde_json::Value::Array(input)) => {
-                    encoded.len() == input.len()
-                        && encoded.iter().zip(input).all(|(encoded, input)| {
-                            preserves_complete_json_input(
-                                encoded,
-                                input,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            )
-                        })
-                }
-                (serde_json::Value::Number(encoded), serde_json::Value::Number(input)) => {
-                    json_numbers_have_same_value(encoded, input)
-                }
-                _ => encoded == input,
-            }
-        }
-        let input = <serde_json::Value as Deserialize>::deserialize(deserializer)?;
-        let mut matched = None;
-        let mut equivalent = None;
-        let mut equivalent_matches = 0usize;
-        if input.as_object().is_some_and(|object| {
-            true && object.get("view").is_none_or(|value| {
-                value.is_null()
-                    || matches!(
-                        value.to_string().as_str(),
-                        "\"brief\"" | "\"compact\"" | "\"standard\"" | "\"full\""
-                    )
-            })
-        }) {
-            if let Ok(candidate) =
-                serde_json::from_value::<GetDouyinIndexKeywordsHistoryRequestVariant>(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(GetDouyinIndexKeywordsHistoryRequest),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched =
-                            Some(Self::GetDouyinIndexKeywordsHistoryRequestVariant(candidate));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(
-                            Self::GetDouyinIndexKeywordsHistoryRequestVariant(candidate),
-                        );
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if input.as_object().is_some_and(|object| {
-            true && object.get("view").is_none_or(|value| {
-                value.is_null()
-                    || matches!(
-                        value.to_string().as_str(),
-                        "\"brief\"" | "\"compact\"" | "\"standard\"" | "\"full\""
-                    )
-            })
-        }) {
-            if let Ok(candidate) = serde_json::from_value::<
-                GetDouyinIndexKeywordsHistoryRequestVariant2,
-            >(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(GetDouyinIndexKeywordsHistoryRequest),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::GetDouyinIndexKeywordsHistoryRequestVariant2(
-                            candidate,
-                        ));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(
-                            Self::GetDouyinIndexKeywordsHistoryRequestVariant2(candidate),
-                        );
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if let Some(matched) = matched {
-            return Ok(matched);
-        }
-        if equivalent_matches > 1 {
-            return Err(serde::de::Error::custom(concat!(
-                "ambiguous oneOf value for ",
-                stringify!(GetDouyinIndexKeywordsHistoryRequest),
-                ": more than one branch preserved an equivalent input",
-            )));
-        }
-        equivalent.ok_or_else(|| {
-            serde::de::Error::custom(concat!(
-                "no oneOf branch for ",
-                stringify!(GetDouyinIndexKeywordsHistoryRequest),
-                " preserved the complete input",
-            ))
-        })
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FollowerHistoryResponse {
     ///Returned record, or null when meta.result_status is empty.
@@ -9388,41 +9390,6 @@ pub struct CreateWechatChannelsVideoShareLinkRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub view: Option<View>,
 }
-///Response detail level. brief returns core identifiers, title, short text excerpt, link, time, and primary counts; compact omits empty fields and truncates long text; standard is the default; full includes platform-specific extras under ext. Does not affect billing.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum View {
-    #[serde(rename = "brief")]
-    Brief,
-    #[serde(rename = "compact")]
-    Compact,
-    #[default]
-    #[serde(rename = "standard")]
-    Standard,
-    #[serde(rename = "full")]
-    Full,
-}
-impl View {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Brief => "brief",
-            Self::Compact => "compact",
-            Self::Standard => "standard",
-            Self::Full => "full",
-        }
-    }
-}
-impl ::std::fmt::Display for View {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for View {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Optional field paths to retain on each returned object (for example id, text, metrics.likes) to reduce payload size. Does not affect billing.
-pub type Fields = Vec<String>;
 ///The pending enablement and its Checkout Session.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateEnablementResponseBody {
@@ -10270,6 +10237,240 @@ impl ::std::fmt::Display for BrandBenchmarkScope {
     }
 }
 impl AsRef<str> for BrandBenchmarkScope {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchGetXUsersRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Up to 100 numeric account IDs.
+    ///Constraint: minItems=1, maxItems=100
+    pub ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl BatchGetXUsersRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            ids,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(ids: Vec<String>) -> BatchGetXUsersRequestBuilder {
+        BatchGetXUsersRequestBuilder::new(ids)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct BatchGetXUsersRequestBuilder {
+    value: BatchGetXUsersRequest,
+}
+impl BatchGetXUsersRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            value: BatchGetXUsersRequest::new(ids),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> BatchGetXUsersRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchGetDouyinXingtuCreatorsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Up to 50 Xingtu creator IDs.
+    ///Constraint: minItems=1, maxItems=50
+    pub ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl BatchGetDouyinXingtuCreatorsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            ids,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(ids: Vec<String>) -> BatchGetDouyinXingtuCreatorsRequestBuilder {
+        BatchGetDouyinXingtuCreatorsRequestBuilder::new(ids)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct BatchGetDouyinXingtuCreatorsRequestBuilder {
+    value: BatchGetDouyinXingtuCreatorsRequest,
+}
+impl BatchGetDouyinXingtuCreatorsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            value: BatchGetDouyinXingtuCreatorsRequest::new(ids),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> BatchGetDouyinXingtuCreatorsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchGetDouyinUsersHistoryRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Up to five numeric Douyin IDs (uid). If one is unknown the whole batch fails; ask one at a time to find which.
+    ///Constraint: minItems=1, maxItems=5
+    pub ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+    ///How many recent days to sum: 7 (the default) or 30.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<BatchGetDouyinUsersHistoryRequestWindow>,
+}
+impl BatchGetDouyinUsersHistoryRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            ids,
+            fields: None,
+            view: None,
+            window: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(ids: Vec<String>) -> BatchGetDouyinUsersHistoryRequestBuilder {
+        BatchGetDouyinUsersHistoryRequestBuilder::new(ids)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct BatchGetDouyinUsersHistoryRequestBuilder {
+    value: BatchGetDouyinUsersHistoryRequest,
+}
+impl BatchGetDouyinUsersHistoryRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(ids: Vec<String>) -> Self {
+        Self {
+            value: BatchGetDouyinUsersHistoryRequest::new(ids),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    #[doc = concat!("Set the optional `", "window", "` request field.")]
+    #[must_use]
+    pub fn window(mut self, window: BatchGetDouyinUsersHistoryRequestWindow) -> Self {
+        self.value.window = Some(window);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> BatchGetDouyinUsersHistoryRequest {
+        self.value
+    }
+}
+///Response detail level. brief returns core identifiers, title, short text excerpt, link, time, and primary counts; compact omits empty fields and truncates long text; standard is the default; full includes platform-specific extras under ext. Does not affect billing.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum View {
+    #[serde(rename = "brief")]
+    Brief,
+    #[serde(rename = "compact")]
+    Compact,
+    #[default]
+    #[serde(rename = "standard")]
+    Standard,
+    #[serde(rename = "full")]
+    Full,
+}
+impl View {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Brief => "brief",
+            Self::Compact => "compact",
+            Self::Standard => "standard",
+            Self::Full => "full",
+        }
+    }
+}
+impl ::std::fmt::Display for View {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for View {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Optional field paths to retain on each returned object (for example id, text, metrics.likes) to reduce payload size. Does not affect billing.
+pub type Fields = Vec<String>;
+///How many recent days to sum: 7 (the default) or 30.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum BatchGetDouyinUsersHistoryRequestWindow {
+    #[default]
+    #[serde(rename = "7d")]
+    Variant7d,
+    #[serde(rename = "30d")]
+    Variant30d,
+}
+impl BatchGetDouyinUsersHistoryRequestWindow {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Variant7d => "7d",
+            Self::Variant30d => "30d",
+        }
+    }
+}
+impl ::std::fmt::Display for BatchGetDouyinUsersHistoryRequestWindow {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for BatchGetDouyinUsersHistoryRequestWindow {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

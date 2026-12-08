@@ -389,11 +389,6 @@ pub enum GetIdentityVerificationApiError {
 pub enum GetProjectApiError {
     Default(Error),
 }
-///Typed error responses for `get-project-by-slug`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetProjectBySlugApiError {
-    Default(Error),
-}
 ///Typed error responses for `get-project-slug-availability`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetProjectSlugAvailabilityApiError {
@@ -424,19 +419,19 @@ pub enum ListLocalesApiError {
 pub enum ListMyInvitationsApiError {
     Default(Error),
 }
-///Typed error responses for `list-projects`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListProjectsApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-ssh-keys`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListSshKeysApiError {
     Default(Error),
 }
-///Typed error responses for `preview-invitation-by-token`. One variant per declared non-2xx response.
+///Typed error responses for `lookup-invitation`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum PreviewInvitationByTokenApiError {
+pub enum LookupInvitationApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-project`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupProjectApiError {
     Default(Error),
 }
 ///Typed error responses for `rename-ssh-key`. One variant per declared non-2xx response.
@@ -1558,97 +1553,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Get a project by its slug
-    ///
-    /// Returns a project the caller belongs to, found by an address label: a custom slug is compared exactly, and a label in the form of a project id finds the project with that id, whether or not it has since chosen a custom slug.
-    ///
-    /// A deleted project is returned, answering that it is gone. Fails with:
-    ///
-    /// - 400 `PROJECT_SLUG_INVALID` when the value cannot be a slug;
-    /// - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
-    /// - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
-    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
-    ///
-    /// `GET /account/v1/projects/by-slug/{slug}`
-    pub async fn get_project_by_slug(
-        &self,
-        slug: impl AsRef<str>,
-    ) -> Result<ProjectAccessResource, ApiOpError<GetProjectBySlugApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/account/v1/projects/by-slug/{}",
-                __pct_encode_path_segment(slug.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetProjectBySlugApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetProjectBySlugApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Check whether a custom slug can be chosen
     ///
     /// Reports whether a custom slug can be chosen now. Nothing is reserved by asking: the slug is claimed only by creating a project with it or by setting it, either of which may still fail with 409 `PROJECT_SLUG_TAKEN`.
@@ -1656,7 +1560,7 @@ impl HttpClient {
     /// Fails with:
     ///
     /// - 400 `PROJECT_SLUG_INVALID` when the value does not follow the format of a custom slug;
-    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/projects/by-slug/{slug}`.
+    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/projects:lookup`.
     ///
     /// `GET /account/v1/project-slugs/{slug}/availability`
     pub async fn get_project_slug_availability(
@@ -2167,105 +2071,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List the projects the caller belongs to
-    ///
-    /// Superseded by `QUERY /account/v1/projects`, which filters by status and pages by page number. Projects whose deletion has finished are excluded unless `include_deleted` is true; projects being deleted are included.
-    ///
-    /// `GET /account/v1/projects`
-    #[deprecated]
-    pub async fn list_projects(
-        &self,
-        limit: Option<i64>,
-        offset: Option<i64>,
-        keyword: Option<impl AsRef<str>>,
-        include_deleted: Option<bool>,
-    ) -> Result<LengthAwarePageProjectAccessResource, ApiOpError<ListProjectsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/projects");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if let Some(v) = offset {
-                query_params.push(("offset".to_string(), v.to_string()));
-            }
-            if let Some(v) = keyword {
-                query_params.push(("keyword".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = include_deleted {
-                query_params.push(("include_deleted".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListProjectsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListProjectsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List the SSH keys of the current account
     ///
     /// Most recent first.
@@ -2360,24 +2165,114 @@ impl HttpClient {
             }))
         }
     }
-    /// Preview an invitation by its token
+    /// Look up an invitation by its token
     ///
-    /// No token required: whoever follows the link in an invitation email has usually not signed in, and may hold no account at all.
+    /// No access token required: whoever follows the link in an invitation email has usually not signed in, and may hold no account at all. The invitation token is passed in the JSON request body so it is never recorded in URL logs.
     ///
     /// The recipient address is masked (`t***@example.com`).
     ///
     /// A token that does not exist, one already redeemed, one revoked and one expired all answer the same 404.
     ///
-    /// `GET /account/v1/invitations/by-token`
-    pub async fn preview_invitation_by_token(
+    /// `QUERY /account/v1/invitations:lookup`
+    pub async fn lookup_invitation(
         &self,
-        token: impl AsRef<str>,
-    ) -> Result<InvitationPreviewResource, ApiOpError<PreviewInvitationByTokenApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/account/v1/invitations/by-token");
+        request: LookupInvitationRequestBody,
+    ) -> Result<InvitationPreviewResource, ApiOpError<LookupInvitationApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/account/v1/invitations:lookup");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupInvitationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupInvitationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Look up a project by its slug
+    ///
+    /// Returns a project the caller belongs to, found by an address label: a custom slug is compared exactly, and a label in the form of a project id finds the project with that id, whether or not it has since chosen a custom slug.
+    ///
+    /// A deleted project is returned, answering that it is gone. Fails with:
+    ///
+    /// - 400 `PROJECT_SLUG_INVALID` when the value cannot be a slug;
+    /// - 404 `PROJECT_NOT_FOUND` when no project holds the slug;
+    /// - 403 `PROJECT_MEMBERSHIP_REQUIRED` when the caller is not a member of the project;
+    /// - 429 `PROJECT_SLUG_LOOKUP_RATE_LIMITED` when the account has looked up slugs too often. This operation shares its limit with `GET /account/v1/project-slugs/{slug}/availability`.
+    ///
+    /// `GET /account/v1/projects:lookup`
+    pub async fn lookup_project(
+        &self,
+        slug: impl AsRef<str>,
+    ) -> Result<ProjectAccessResource, ApiOpError<LookupProjectApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/account/v1/projects:lookup");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("token".to_string(), token.as_ref().to_string()));
+            query_params.push(("slug".to_string(), slug.as_ref().to_string()));
             if !query_params.is_empty() {
                 req = req.query(&query_params);
             }
@@ -2424,12 +2319,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<PreviewInvitationByTokenApiError>;
+            let typed: Option<LookupProjectApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(PreviewInvitationByTokenApiError::Default(v));
+                        typed = Some(LookupProjectApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

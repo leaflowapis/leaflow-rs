@@ -131,6 +131,11 @@ pub struct ProjectAccessList {
     pub items: Vec<ProjectAccessResource>,
     pub pagination: OffsetPagination,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectAccessResource {
+    pub grant: GrantResource,
+    pub project: ProjectResource,
+}
 ///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OffsetPagination {
@@ -203,22 +208,6 @@ impl AsRef<str> for SSHKeyResourceStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LengthAwarePageProjectAccessResource {
-    ///The items in this page
-    pub items: Vec<ProjectAccessResource>,
-    ///Maximum number of items in this page, echoing the request
-    pub limit: i64,
-    ///Number of items skipped, echoing the request
-    pub offset: i64,
-    ///Total number of matches, not only this page
-    pub total: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ProjectAccessResource {
-    pub grant: GrantResource,
-    pub project: ProjectResource,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LengthAwarePageInvitationResource {
@@ -812,6 +801,12 @@ pub struct InvitationPreviewResource {
     pub project_name: String,
     ///The display names of the roles granted on acceptance
     pub role_names: Option<Vec<String>>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct LookupInvitationRequestBody {
+    ///The token carried by the invitation link
+    ///Constraint: minLength=1, maxLength=128
+    pub token: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OAuthTokenResponseBody {

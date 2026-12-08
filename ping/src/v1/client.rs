@@ -378,6 +378,21 @@ pub enum GetNodeApiError {
 pub enum GetNodeRegistrationApiError {
     Default(Error),
 }
+///Typed error responses for `get-observation-breakdown`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetObservationBreakdownApiError {
+    Default(Error),
+}
+///Typed error responses for `get-observation-map`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetObservationMapApiError {
+    Default(Error),
+}
+///Typed error responses for `get-observation-timeseries`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetObservationTimeseriesApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-probe-run`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetProbeRunApiError {
@@ -421,21 +436,6 @@ pub enum PauseMonitorApiError {
 ///Typed error responses for `preflight-dispatch`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreflightDispatchApiError {
-    Default(Error),
-}
-///Typed error responses for `query-observation-breakdown`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum QueryObservationBreakdownApiError {
-    Default(Error),
-}
-///Typed error responses for `query-observation-map`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum QueryObservationMapApiError {
-    Default(Error),
-}
-///Typed error responses for `query-observation-timeseries`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum QueryObservationTimeseriesApiError {
     Default(Error),
 }
 ///Typed error responses for `resume-monitor`. One variant per declared non-2xx response.
@@ -1776,6 +1776,438 @@ impl HttpClient {
             }))
         }
     }
+    /// Compare latency and availability across nodes, regions, countries, or ASNs
+    ///
+    /// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
+    ///
+    /// `GET /api/v1/observations/breakdown`
+    pub async fn get_observation_breakdown(
+        &self,
+        from: impl AsRef<str>,
+        to: impl AsRef<str>,
+        group_by: ObservationGroupBy,
+        monitor_id: Option<impl AsRef<str>>,
+        target: Option<impl AsRef<str>>,
+        probe_type: Option<ProbeType>,
+        scopes: Option<Vec<NodeScope>>,
+        country_code: Option<impl AsRef<str>>,
+        region_code: Option<impl AsRef<str>>,
+        asn: Option<i64>,
+        limit: Option<i64>,
+    ) -> Result<ObservationBreakdownResponse, ApiOpError<GetObservationBreakdownApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/breakdown");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("from".to_string(), from.as_ref().to_string()));
+            query_params.push(("to".to_string(), to.as_ref().to_string()));
+            query_params.push(("group_by".to_string(), group_by.to_string()));
+            if let Some(v) = monitor_id {
+                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = target {
+                query_params.push(("target".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = probe_type {
+                query_params.push(("probe_type".to_string(), v.to_string()));
+            }
+            if let Some(v) = scopes {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "scopes"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "scopes",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("scopes".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = country_code {
+                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = region_code {
+                query_params.push(("region_code".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = asn {
+                query_params.push(("asn".to_string(), v.to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetObservationBreakdownApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetObservationBreakdownApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Query regional and per-ASN aggregated observation map data
+    ///
+    /// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code,
+    /// asn)` so global and regional probe maps can slice historical latency and
+    /// availability by ASN without additional requests.
+    ///
+    /// `GET /api/v1/observations/map`
+    pub async fn get_observation_map(
+        &self,
+        from: impl AsRef<str>,
+        to: impl AsRef<str>,
+        monitor_id: Option<impl AsRef<str>>,
+        target: Option<impl AsRef<str>>,
+        probe_type: Option<ProbeType>,
+        scopes: Option<Vec<NodeScope>>,
+        country_code: Option<impl AsRef<str>>,
+    ) -> Result<ObservationMapResponse, ApiOpError<GetObservationMapApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/map");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("from".to_string(), from.as_ref().to_string()));
+            query_params.push(("to".to_string(), to.as_ref().to_string()));
+            if let Some(v) = monitor_id {
+                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = target {
+                query_params.push(("target".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = probe_type {
+                query_params.push(("probe_type".to_string(), v.to_string()));
+            }
+            if let Some(v) = scopes {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "scopes"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "scopes",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("scopes".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = country_code {
+                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetObservationMapApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetObservationMapApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Query aggregated latency and availability time series
+    ///
+    /// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`),
+    /// packet loss rate (`0..1`), and success rate (`0..1`) across retained probe runs and
+    /// scheduled monitors in the current project.
+    ///
+    /// `GET /api/v1/observations/timeseries`
+    pub async fn get_observation_timeseries(
+        &self,
+        from: impl AsRef<str>,
+        to: impl AsRef<str>,
+        bucket: Option<TimeBucket>,
+        monitor_id: Option<impl AsRef<str>>,
+        target: Option<impl AsRef<str>>,
+        probe_type: Option<ProbeType>,
+        scopes: Option<Vec<NodeScope>>,
+        country_code: Option<impl AsRef<str>>,
+        region_code: Option<impl AsRef<str>>,
+        asn: Option<i64>,
+        node_ids: Option<Vec<String>>,
+    ) -> Result<ObservationTimeseriesResponse, ApiOpError<GetObservationTimeseriesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/timeseries");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("from".to_string(), from.as_ref().to_string()));
+            query_params.push(("to".to_string(), to.as_ref().to_string()));
+            if let Some(v) = bucket {
+                query_params.push(("bucket".to_string(), v.to_string()));
+            }
+            if let Some(v) = monitor_id {
+                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = target {
+                query_params.push(("target".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = probe_type {
+                query_params.push(("probe_type".to_string(), v.to_string()));
+            }
+            if let Some(v) = scopes {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "scopes"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "scopes",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("scopes".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = country_code {
+                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = region_code {
+                query_params.push(("region_code".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = asn {
+                query_params.push(("asn".to_string(), v.to_string()));
+            }
+            if let Some(v) = node_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "node_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "node_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("node_ids".to_string(), parts.join(",")));
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetObservationTimeseriesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetObservationTimeseriesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get a retained probe run with full sample playback
     ///
     /// Returns full run metadata, point-in-time node snapshots, recorded samples, and IP metadata.
@@ -2653,438 +3085,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(PreflightDispatchApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Compare latency and availability across nodes, regions, countries, or ASNs
-    ///
-    /// Returns ranked aggregates grouped by the selected dimension over `[from, to)`.
-    ///
-    /// `GET /api/v1/observations/breakdown`
-    pub async fn query_observation_breakdown(
-        &self,
-        from: impl AsRef<str>,
-        to: impl AsRef<str>,
-        group_by: ObservationGroupBy,
-        monitor_id: Option<impl AsRef<str>>,
-        target: Option<impl AsRef<str>>,
-        probe_type: Option<ProbeType>,
-        scopes: Option<Vec<NodeScope>>,
-        country_code: Option<impl AsRef<str>>,
-        region_code: Option<impl AsRef<str>>,
-        asn: Option<i64>,
-        limit: Option<i64>,
-    ) -> Result<ObservationBreakdownResponse, ApiOpError<QueryObservationBreakdownApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/breakdown");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("from".to_string(), from.as_ref().to_string()));
-            query_params.push(("to".to_string(), to.as_ref().to_string()));
-            query_params.push(("group_by".to_string(), group_by.to_string()));
-            if let Some(v) = monitor_id {
-                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = target {
-                query_params.push(("target".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = probe_type {
-                query_params.push(("probe_type".to_string(), v.to_string()));
-            }
-            if let Some(v) = scopes {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "scopes"), String::new()));
-                } else {
-                    let mut parts = Vec::with_capacity(v.len());
-                    for item in &v {
-                        let item = item.to_string();
-                        if item.contains(',') {
-                            return Err(
-                                HttpError::serialization_error(
-                                        format!(
-                                            "query array `{}` contains a comma; use explode=true for lossless string values",
-                                            "scopes",
-                                        ),
-                                    )
-                                    .into(),
-                            );
-                        }
-                        parts.push(item);
-                    }
-                    query_params.push(("scopes".to_string(), parts.join(",")));
-                }
-            }
-            if let Some(v) = country_code {
-                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = region_code {
-                query_params.push(("region_code".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = asn {
-                query_params.push(("asn".to_string(), v.to_string()));
-            }
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<QueryObservationBreakdownApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(QueryObservationBreakdownApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Query regional and per-ASN aggregated observation map data
-    ///
-    /// Aggregates retained samples over `[from, to)` grouped by `(country_code, region_code,
-    /// asn)` so global and regional probe maps can slice historical latency and
-    /// availability by ASN without additional requests.
-    ///
-    /// `GET /api/v1/observations/map`
-    pub async fn query_observation_map(
-        &self,
-        from: impl AsRef<str>,
-        to: impl AsRef<str>,
-        monitor_id: Option<impl AsRef<str>>,
-        target: Option<impl AsRef<str>>,
-        probe_type: Option<ProbeType>,
-        scopes: Option<Vec<NodeScope>>,
-        country_code: Option<impl AsRef<str>>,
-    ) -> Result<ObservationMapResponse, ApiOpError<QueryObservationMapApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/map");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("from".to_string(), from.as_ref().to_string()));
-            query_params.push(("to".to_string(), to.as_ref().to_string()));
-            if let Some(v) = monitor_id {
-                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = target {
-                query_params.push(("target".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = probe_type {
-                query_params.push(("probe_type".to_string(), v.to_string()));
-            }
-            if let Some(v) = scopes {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "scopes"), String::new()));
-                } else {
-                    let mut parts = Vec::with_capacity(v.len());
-                    for item in &v {
-                        let item = item.to_string();
-                        if item.contains(',') {
-                            return Err(
-                                HttpError::serialization_error(
-                                        format!(
-                                            "query array `{}` contains a comma; use explode=true for lossless string values",
-                                            "scopes",
-                                        ),
-                                    )
-                                    .into(),
-                            );
-                        }
-                        parts.push(item);
-                    }
-                    query_params.push(("scopes".to_string(), parts.join(",")));
-                }
-            }
-            if let Some(v) = country_code {
-                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<QueryObservationMapApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(QueryObservationMapApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Query aggregated latency and availability time series
-    ///
-    /// Returns bucketed latency percentiles (`p50`, `p75`, `p95`, `p99`, `avg`, `min`, `max`),
-    /// packet loss rate (`0..1`), and success rate (`0..1`) across retained probe runs and
-    /// scheduled monitors in the current project.
-    ///
-    /// `GET /api/v1/observations/timeseries`
-    pub async fn query_observation_timeseries(
-        &self,
-        from: impl AsRef<str>,
-        to: impl AsRef<str>,
-        bucket: Option<TimeBucket>,
-        monitor_id: Option<impl AsRef<str>>,
-        target: Option<impl AsRef<str>>,
-        probe_type: Option<ProbeType>,
-        scopes: Option<Vec<NodeScope>>,
-        country_code: Option<impl AsRef<str>>,
-        region_code: Option<impl AsRef<str>>,
-        asn: Option<i64>,
-        node_ids: Option<Vec<String>>,
-    ) -> Result<ObservationTimeseriesResponse, ApiOpError<QueryObservationTimeseriesApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/observations/timeseries");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("from".to_string(), from.as_ref().to_string()));
-            query_params.push(("to".to_string(), to.as_ref().to_string()));
-            if let Some(v) = bucket {
-                query_params.push(("bucket".to_string(), v.to_string()));
-            }
-            if let Some(v) = monitor_id {
-                query_params.push(("monitor_id".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = target {
-                query_params.push(("target".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = probe_type {
-                query_params.push(("probe_type".to_string(), v.to_string()));
-            }
-            if let Some(v) = scopes {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "scopes"), String::new()));
-                } else {
-                    let mut parts = Vec::with_capacity(v.len());
-                    for item in &v {
-                        let item = item.to_string();
-                        if item.contains(',') {
-                            return Err(
-                                HttpError::serialization_error(
-                                        format!(
-                                            "query array `{}` contains a comma; use explode=true for lossless string values",
-                                            "scopes",
-                                        ),
-                                    )
-                                    .into(),
-                            );
-                        }
-                        parts.push(item);
-                    }
-                    query_params.push(("scopes".to_string(), parts.join(",")));
-                }
-            }
-            if let Some(v) = country_code {
-                query_params.push(("country_code".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = region_code {
-                query_params.push(("region_code".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = asn {
-                query_params.push(("asn".to_string(), v.to_string()));
-            }
-            if let Some(v) = node_ids {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "node_ids"), String::new()));
-                } else {
-                    let mut parts = Vec::with_capacity(v.len());
-                    for item in &v {
-                        let item = item.to_string();
-                        if item.contains(',') {
-                            return Err(
-                                HttpError::serialization_error(
-                                        format!(
-                                            "query array `{}` contains a comma; use explode=true for lossless string values",
-                                            "node_ids",
-                                        ),
-                                    )
-                                    .into(),
-                            );
-                        }
-                        parts.push(item);
-                    }
-                    query_params.push(("node_ids".to_string(), parts.join(",")));
-                }
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<QueryObservationTimeseriesApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(QueryObservationTimeseriesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

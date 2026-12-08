@@ -342,12 +342,7 @@ pub enum ApproveEnrollmentApiError {
 pub enum ApprovePrivilegeRequestApiError {
     Default(Error),
 }
-///Typed error responses for `call-mcp-tool`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CallMcpToolApiError {
-    Default(Error),
-}
-///Typed error responses for `callTool`. One variant per declared non-2xx response.
+///Typed error responses for `call-tool`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CallToolApiError {
     Default(Error),
@@ -717,7 +712,7 @@ pub enum ListSessionsApiError {
 pub enum ListToolsApiError {
     Default(Error),
 }
-///Typed error responses for `pollToolActivities`. One variant per declared non-2xx response.
+///Typed error responses for `poll-tool-activities`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PollToolActivitiesApiError {
     Default(Error),
@@ -1095,107 +1090,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ApprovePrivilegeRequestApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Call an MCP tool
-    ///
-    /// Calls one tool of one of the caller's servers on the machine and returns its MCP
-    /// `CallToolResult`. A tool that reports an error, with `isError`, is a successful request. A
-    /// tool whose name cannot appear in a path is called with `send-mcp-request`. Neither the
-    /// arguments nor the result is hidden from the platform. Requires `fleet:machines.login` on
-    /// the machine.
-    ///
-    /// Fails as sending a request does, and with `MCP_REQUEST_FAILED` when the server answers
-    /// with a JSON-RPC error, such as for a tool it does not offer or arguments it does not
-    /// accept, with the error's `metadata.code` and `metadata.message`.
-    ///
-    /// `POST /api/v1/machines/{machineId}/mcp-servers/{serverName}/tools/{toolName}:call`
-    #[deprecated]
-    pub async fn call_mcp_tool(
-        &self,
-        machine_id: impl AsRef<str>,
-        server_name: impl AsRef<str>,
-        tool_name: impl AsRef<str>,
-        request: CallMcpToolRequest,
-    ) -> Result<CallMcpToolResponse, ApiOpError<CallMcpToolApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/machines/{}/mcp-servers/{}/tools/{}:call",
-                __pct_encode_path_segment(machine_id.as_ref()),
-                __pct_encode_path_segment(server_name.as_ref()),
-                __pct_encode_path_segment(tool_name.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<CallMcpToolApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CallMcpToolApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

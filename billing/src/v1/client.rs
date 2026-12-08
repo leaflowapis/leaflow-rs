@@ -359,9 +359,14 @@ impl AsRef<str> for ListSpendGroupBy {
         self.as_str()
     }
 }
-///Typed error responses for `batch-get-usage-charge-breakdowns`. One variant per declared non-2xx response.
+///Typed error responses for `batch-breakdown-usage-charges`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum BatchGetUsageChargeBreakdownsApiError {
+pub enum BatchBreakdownUsageChargesApiError {
+    Default(Error),
+}
+///Typed error responses for `breakdown-usage-charges`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum BreakdownUsageChargesApiError {
     Default(Error),
 }
 ///Typed error responses for `cancel-order`. One variant per declared non-2xx response.
@@ -557,11 +562,6 @@ pub enum GetTopUpApiError {
 ///Typed error responses for `get-trial-grant`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetTrialGrantApiError {
-    Default(Error),
-}
-///Typed error responses for `get-usage-charge-breakdown`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetUsageChargeBreakdownApiError {
     Default(Error),
 }
 ///Typed error responses for `get-withdrawal`. One variant per declared non-2xx response.
@@ -769,11 +769,6 @@ pub enum PayTogetherApiError {
 pub enum PreviewCancellationApiError {
     Default(Error),
 }
-///Typed error responses for `preview-checkout-session`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum PreviewCheckoutSessionApiError {
-    Default(Error),
-}
 ///Typed error responses for `preview-invoice-payment`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreviewInvoicePaymentApiError {
@@ -792,6 +787,11 @@ pub enum PreviewPayTogetherApiError {
 ///Typed error responses for `preview-withdrawal`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreviewWithdrawalApiError {
+    Default(Error),
+}
+///Typed error responses for `query-quotes`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryQuotesApiError {
     Default(Error),
 }
 ///Typed error responses for `renew-subscription`. One variant per declared non-2xx response.
@@ -860,16 +860,16 @@ impl HttpClient {
     /// Calculates cost breakdowns for up to 100 metered usage slices (at most 1000 measured entries in total) in a
     /// single read-only snapshot, returning one outcome per request in request order, including per-entry errors.
     /// Nothing is stored or charged. Each entry follows the same pricing, allowance, discount, tax, and funding rules
-    /// as `get-usage-charge-breakdown` and is authorized independently.
+    /// as `breakdown-usage-charges` and is authorized independently.
     ///
     /// Refused at the batch level with 400 `BILLING_USAGE_BREAKDOWN_INVALID` when `requests` is empty, exceeds 100
     /// entries, or contains more than 1000 total measured items across the batch.
     ///
     /// `QUERY /api/v1/usage-charges:batchBreakdown`
-    pub async fn batch_get_usage_charge_breakdowns(
+    pub async fn batch_breakdown_usage_charges(
         &self,
         request: BatchUsageChargeBreakdownRequest,
-    ) -> Result<BatchUsageChargeBreakdownResponse, ApiOpError<BatchGetUsageChargeBreakdownsApiError>>
+    ) -> Result<BatchUsageChargeBreakdownResponse, ApiOpError<BatchBreakdownUsageChargesApiError>>
     {
         let request_url = format!(
             "{}{}",
@@ -924,12 +924,111 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<BatchGetUsageChargeBreakdownsApiError>;
+            let typed: Option<BatchBreakdownUsageChargesApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(BatchGetUsageChargeBreakdownsApiError::Default(v));
+                        typed = Some(BatchBreakdownUsageChargesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Break down usage charges
+    ///
+    /// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per item and in
+    /// total. Nothing is stored or charged. Settled items return the recorded window's unit rate and allowance
+    /// coverage; invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
+    /// not yet settled are evaluated against the historical rate and account discounts effective at `occurred_at`.
+    /// Items that had no effective rate at `occurred_at` return `unpriced` with null amounts rather than zero.
+    ///
+    /// Open to the owner of the billing account that covers `occurred_at` and to members of the subscription's project
+    /// with the project permission `billing:finance.manage` when that project is currently assigned to the same
+    /// account.
+    ///
+    /// Refused with:
+    ///
+    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the subscription item is
+    ///   not metered, `occurred_at` is outside the item's active service period or project assignment, a duration
+    ///   exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
+    ///   non-duration meter;
+    /// - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+    ///
+    /// `QUERY /api/v1/usage-charges:breakdown`
+    pub async fn breakdown_usage_charges(
+        &self,
+        request: UsageChargeBreakdownRequest,
+    ) -> Result<UsageChargeBreakdown, ApiOpError<BreakdownUsageChargesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/usage-charges:breakdown");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<BreakdownUsageChargesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(BreakdownUsageChargesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -5215,105 +5314,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetTrialGrantApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Break down usage charges
-    ///
-    /// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per item and in
-    /// total. Nothing is stored or charged. Settled items return the recorded window's unit rate and allowance
-    /// coverage; invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
-    /// not yet settled are evaluated against the historical rate and account discounts effective at `occurred_at`.
-    /// Items that had no effective rate at `occurred_at` return `unpriced` with null amounts rather than zero.
-    ///
-    /// Open to the owner of the billing account that covers `occurred_at` and to members of the subscription's project
-    /// with the project permission `billing:finance.manage` when that project is currently assigned to the same
-    /// account.
-    ///
-    /// Refused with:
-    ///
-    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`metadata.field`), the subscription item is
-    ///   not metered, `occurred_at` is outside the item's active service period or project assignment, a duration
-    ///   exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
-    ///   non-duration meter;
-    /// - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
-    ///
-    /// `QUERY /api/v1/usage-charges:breakdown`
-    pub async fn get_usage_charge_breakdown(
-        &self,
-        request: UsageChargeBreakdownRequest,
-    ) -> Result<UsageChargeBreakdown, ApiOpError<GetUsageChargeBreakdownApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/usage-charges:breakdown");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetUsageChargeBreakdownApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetUsageChargeBreakdownApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10190,102 +10190,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Preview a Checkout Session
-    ///
-    /// What a Checkout Session for a purchase, a change of your subscriptions or their renewal would invoice if it
-    /// were completed now, returned as a session that is not saved: it has no `id`, and nothing is ordered, reserved
-    /// or redeemed. Use it to show prices before buying; the service that sells a resource creates the session for its
-    /// purchase or change, and you create renewal sessions here.
-    ///
-    /// With `billing_account_id` the preview is for that billing account: its currency, account discounts, tax,
-    /// funds and free trial grants apply, changes and renewals use the account currently paying for each
-    /// subscription, and an access token is required. The account must be yours or currently pay for a project you
-    /// are a member of. Without it, a purchase is priced in `currency` for anyone, signed in or not: no account
-    /// discount, funds or trial grant apply, and tax that would be added is included only for `address`.
-    ///
-    /// A promotion code is evaluated without being applied; conditions that depend on the account, such as a first
-    /// purchase, are checked only with an account and otherwise reported as `unverified`. An invalid or inapplicable
-    /// code or trial grant fails the request. Future usage of metered prices is estimated with `estimate-usage`.
-    ///
-    /// `QUERY /api/v1/checkout-sessions:preview`
-    pub async fn preview_checkout_session(
-        &self,
-        request: CheckoutSessionPreviewRequest,
-    ) -> Result<CheckoutSession, ApiOpError<PreviewCheckoutSessionApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/checkout-sessions:preview");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<PreviewCheckoutSessionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(PreviewCheckoutSessionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Preview invoice payment
     ///
     /// What paying this invoice now would take from credit grants, from the balance and, for the rest,
@@ -10394,11 +10298,11 @@ impl HttpClient {
     ///
     /// What canceling the listed items, or the whole order, would refund to the original payment sources. Nothing is canceled or refunded. Open to the owner of the order's billing account and to members of its project.
     ///
-    /// `GET /api/v1/orders/{orderId}:previewRefund`
+    /// `QUERY /api/v1/orders/{orderId}:previewRefund`
     pub async fn preview_order_refund(
         &self,
         order_id: impl AsRef<str>,
-        order_item_ids: Option<Vec<String>>,
+        request: OrderRefundPreviewRequest,
     ) -> Result<OrderRefundPreview, ApiOpError<PreviewOrderRefundApiError>> {
         let request_url = format!(
             "{}{}",
@@ -10408,36 +10312,13 @@ impl HttpClient {
                 __pct_encode_path_segment(order_id.as_ref())
             )
         );
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = order_item_ids {
-                if v.is_empty() {
-                    query_params.push((format!("{}[]", "order_item_ids"), String::new()));
-                } else {
-                    let mut parts = Vec::with_capacity(v.len());
-                    for item in &v {
-                        let item = item.to_string();
-                        if item.contains(',') {
-                            return Err(
-                                HttpError::serialization_error(
-                                        format!(
-                                            "query array `{}` contains a comma; use explode=true for lossless string values",
-                                            "order_item_ids",
-                                        ),
-                                    )
-                                    .into(),
-                            );
-                        }
-                        parts.push(item);
-                    }
-                    query_params.push(("order_item_ids".to_string(), parts.join(",")));
-                }
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -10511,7 +10392,7 @@ impl HttpClient {
     /// `QUERY /api/v1/payments:preview`
     pub async fn preview_pay_together(
         &self,
-        request: PayTogetherRequest,
+        request: PayTogetherPreviewRequest,
     ) -> Result<PaymentPreview, ApiOpError<PreviewPayTogetherApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/payments:preview");
         let mut req = self.http_client.request(
@@ -10591,12 +10472,118 @@ impl HttpClient {
     ///
     /// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all available balance. Nothing is created or reserved. Fails when a selected source has no refund route or its original processing cost is not yet known.
     ///
-    /// `QUERY /api/v1/withdrawals:preview`
+    /// `GET /api/v1/withdrawals:preview`
     pub async fn preview_withdrawal(
         &self,
-        request: WithdrawalPreviewRequest,
+        billing_account_id: i64,
+        amount: Option<impl AsRef<str>>,
     ) -> Result<WithdrawalPreview, ApiOpError<PreviewWithdrawalApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/withdrawals:preview");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push((
+                "billing_account_id".to_string(),
+                billing_account_id.to_string(),
+            ));
+            if let Some(v) = amount {
+                query_params.push(("amount".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<PreviewWithdrawalApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(PreviewWithdrawalApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Query checkout quotes
+    ///
+    /// Calculates one or more stateless quotes in a single consistent snapshot for proposed purchases, changes of
+    /// your subscriptions or their renewal, including immediate checkout amounts, renewal amounts, account funding
+    /// and metered admission thresholds. Nothing is saved, ordered, reserved or redeemed.
+    ///
+    /// Provide either `billing_account_id` or `currency`. With `billing_account_id` the quotes are for that billing
+    /// account: its currency, account discounts, tax, funds, allowance-waived metered admission and free trial grants
+    /// apply, changes and renewals use the account currently paying for each subscription, and an access token is
+    /// required. The account must be yours or currently pay for a project you are a member of. Without it, purchases
+    /// are priced in `currency` for anyone, signed in or not: no account discount, funds, metered admission threshold
+    /// or trial grant apply, and tax that would be added is included only for `address`.
+    ///
+    /// Each entry in `quotes` is evaluated independently at the same instant, and returned in `items` in request
+    /// order. Per-quote business errors (such as an invalid promotion code, inapplicable trial grant or unavailable
+    /// price) are returned on that entry's `error` field without failing valid sibling quotes. Promotion code
+    /// conditions that depend on the account, such as a first purchase, are checked only with an account and
+    /// otherwise reported as `unverified`. Future usage of metered prices is estimated with `estimate-usage`.
+    ///
+    /// `QUERY /api/v1/quotes`
+    pub async fn query_quotes(
+        &self,
+        request: QuoteBatchRequest,
+    ) -> Result<QuoteBatch, ApiOpError<QueryQuotesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/quotes");
         let mut req = self.http_client.request(
             reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
             request_url,
@@ -10646,12 +10633,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<PreviewWithdrawalApiError>;
+            let typed: Option<QueryQuotesApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(PreviewWithdrawalApiError::Default(v));
+                        typed = Some(QueryQuotesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

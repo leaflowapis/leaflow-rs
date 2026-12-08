@@ -594,13 +594,16 @@ impl HttpClient {
     ///
     /// Only ids that have belonged to the current project resolve; anything else is omitted, as are ids that do not resolve at all. Match the response against the request by id; the order is not significant.
     ///
-    /// `POST /api/v1/members:batchGet`
+    /// `QUERY /api/v1/members:batchGet`
     pub async fn batch_get_members(
         &self,
         request: BatchGetMembersRequestBody,
     ) -> Result<BatchGetMembersResponseBody, ApiOpError<BatchGetMembersApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/members:batchGet");
-        let mut req = self.http_client.post(request_url);
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
             .header("content-type", "application/json");

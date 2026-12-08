@@ -1534,6 +1534,672 @@ impl AsRef<str> for RefundReason {
         self.as_str()
     }
 }
+/**One or more quotes evaluated in a single consistent snapshot. Give exactly one of `billing_account_id` and
+`currency`; changes, renewals, items added to an existing subscription and trial grants need the account. At
+most 20 quotes and at most 200 total items across the batch.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteBatchRequest {
+    /**Only with `currency`. Where the customer is, to include the tax that would be added there for a customer
+    who is not tax exempt; `tax_status` is then `complete`. Refused with `billing_account_id`, whose invoice
+    contact decides tax.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address: Option<CustomerAddress>,
+    ///The billing account to price for; it must be yours or currently pay for a project you are a member of, and an access token is required. Subscriptions changed or renewed must currently be paid by it.
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub billing_account_id: Option<i64>,
+    ///For `new` quotes only. The ISO 4217 currency to price in without an account.
+    ///Constraint: minLength=3, maxLength=3
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    ///Quotes to evaluate independently in the same snapshot.
+    ///Constraint: minItems=1, maxItems=20
+    pub quotes: Vec<QuoteInput>,
+}
+impl QuoteBatchRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(quotes: Vec<QuoteInput>) -> Self {
+        Self {
+            quotes,
+            address: None,
+            billing_account_id: None,
+            currency: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(quotes: Vec<QuoteInput>) -> QuoteBatchRequestBuilder {
+        QuoteBatchRequestBuilder::new(quotes)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct QuoteBatchRequestBuilder {
+    value: QuoteBatchRequest,
+}
+impl QuoteBatchRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(quotes: Vec<QuoteInput>) -> Self {
+        Self {
+            value: QuoteBatchRequest::new(quotes),
+        }
+    }
+    #[doc = concat!("Set the optional `", "address", "` request field.")]
+    #[must_use]
+    pub fn address(mut self, address: CustomerAddress) -> Self {
+        self.value.address = Some(address);
+        self
+    }
+    #[doc = concat!("Set the optional `", "billing_account_id", "` request field.")]
+    #[must_use]
+    pub fn billing_account_id(mut self, billing_account_id: i64) -> Self {
+        self.value.billing_account_id = Some(billing_account_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "currency", "` request field.")]
+    #[must_use]
+    pub fn currency(mut self, currency: String) -> Self {
+        self.value.currency = Some(currency);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> QuoteBatchRequest {
+        self.value
+    }
+}
+/**One proposed purchase, subscription change or renewal to quote. A quote that does not fit `type` fails that
+entry with `BILLING_PURCHASE_INVALID` and the field.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteInput {
+    /**For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
+    `proration_date`, charging an upgrade the difference and showing what a downgrade refunds. `period_end`
+    prices the first period at the new terms, which replaces the renewal when the paid period ends.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub change_effective: Option<QuoteInputChangeEffective>,
+    ///For `renew` only, as in creating a renewal Checkout Session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early_cancellation_policy: Option<EarlyCancellationPolicy>,
+    ///For `renew` only, as in creating a renewal Checkout Session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval: Option<QuoteInputInterval>,
+    ///For `renew` only, as in creating a renewal Checkout Session.
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval_count: Option<i64>,
+    ///For `renew` only, as in creating a renewal Checkout Session.
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub periods: Option<i64>,
+    ///For `new` and `modify`. Evaluated without being applied.
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub promotion_code: Option<String>,
+    ///At most 100 items in all for `new` and `modify`, and each subscription at most once for `renew`.
+    ///Constraint: minItems=1, maxItems=100
+    pub subscriptions: Vec<QuoteSubscriptionInput>,
+    ///For `new` with `billing_account_id`. A free trial grant of the account to quote the purchase with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_grant_id: Option<uuid::Uuid>,
+    ///`new` quotes a purchase, `modify` a change of subscription items, `renew` a renewal.
+    pub r#type: QuoteInputType,
+}
+/**One subscription of a quoted purchase, change or renewal. For `new`, give its items, with `subscription_id` to
+add them to that existing subscription and otherwise optionally `subscription_data`; for `modify`, the
+subscription and the items changed; for `renew`, only the subscription.*/
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct QuoteSubscriptionInput {
+    ///Constraint: minItems=1, maxItems=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<QuoteItemInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_data: Option<SubscriptionDataInput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_id: Option<uuid::Uuid>,
+}
+///Settings of a subscription a quoted purchase opens, as the owning service would give them.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SubscriptionDataInput {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_end: Option<chrono::DateTime<chrono::Utc>>,
+    ///Give this or `trial_end`, not both.
+    ///Constraint: minimum=1, maximum=730
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_period_days: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial_settings: Option<TrialSettings>,
+}
+/**Identify a price, or select one for a plan; give each resource's ID or lookup key, never both, and
+product_id with lookup keys. A change names its `subscription_item_id`; without a price or billing terms the
+plan's price with the item's price type, usage type, interval, interval count and early cancellation policy is
+selected, and omitted dimensions keep the item's. A metered item includes only any setup charge in immediate
+checkout amounts and reports its effective admission threshold in `minimum_funds`; its future usage is
+estimated with `estimate-usage`.*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteItemInput {
+    ///The dimension values of what is bought, such as region and instance type, or after a change, given in full. Required whenever the price uses a rate card; prices with their own amounts ignore them. Every key the meter declares must be given. A combination no rate covers is refused with `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency may not offer some combinations at all, for example in a region it does not sell to.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dimensions: Option<QuoteItemInputDimensions>,
+    ///Selects among licensed prices with otherwise identical billing terms. Ambiguous terms are refused instead of choosing a price arbitrarily.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early_cancellation_policy: Option<EarlyCancellationPolicy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval: Option<QuoteItemInputInterval>,
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interval_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan_id: Option<uuid::Uuid>,
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan_lookup_key: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_id: Option<uuid::Uuid>,
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_lookup_key: Option<String>,
+    ///Narrows the selection when a plan offers more than one price type.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_type: Option<PriceType>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<ProductId>,
+    ///The quantity bought, or after a change.
+    ///Constraint: pattern=`^(?:(?:[1-9][0-9]{0,27}|0(?:[1-9][0-9]{0,26}|0(?:[1-9][0-9]{0,25}|0(?:[1-9][0-9]{0,24}|0(?:[1-9][0-9]{0,23}|0(?:[1-9][0-9]{0,22}|0(?:[1-9][0-9]{0,21}|0(?:[1-9][0-9]{0,20}|0(?:[1-9][0-9]{0,19}|0(?:[1-9][0-9]{0,18}|0(?:[1-9][0-9]{0,17}|0(?:[1-9][0-9]{0,16}|0(?:[1-9][0-9]{0,15}|0(?:[1-9][0-9]{0,14}|0(?:[1-9][0-9]{0,13}|0(?:[1-9][0-9]{0,12}|0(?:[1-9][0-9]{0,11}|0(?:[1-9][0-9]{0,10}|0(?:[1-9][0-9]{0,9}|0(?:[1-9][0-9]{0,8}|0(?:[1-9][0-9]{0,7}|0(?:[1-9][0-9]{0,6}|0(?:[1-9][0-9]{0,5}|0(?:[1-9][0-9]{0,4}|0(?:[1-9][0-9]{0,3}|0(?:[1-9][0-9]{0,2}|0(?:[1-9][0-9]{0,1}|0[1-9])))))))))))))))))))))))))))([.][0-9]{1,10})?|0{1,28}[.](?:[1-9][0-9]{0,9}|0(?:[1-9][0-9]{0,8}|0(?:[1-9][0-9]{0,7}|0(?:[1-9][0-9]{0,6}|0(?:[1-9][0-9]{0,5}|0(?:[1-9][0-9]{0,4}|0(?:[1-9][0-9]{0,3}|0(?:[1-9][0-9]{0,2}|0(?:[1-9][0-9]{0,1}|0[1-9]))))))))))$`
+    pub quantity: String,
+    ///For `modify` only. The subscription item changed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscription_item_id: Option<uuid::Uuid>,
+    ///Narrows the selection when a plan offers more than one usage type.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage_type: Option<UsageType>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteItemInputInterval {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl QuoteItemInputInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Day => "day",
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteItemInputInterval {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteItemInputInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///The dimension values of what is bought, such as region and instance type, or after a change, given in full. Required whenever the price uses a rate card; prices with their own amounts ignore them. Every key the meter declares must be given. A combination no rate covers is refused with `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency may not offer some combinations at all, for example in a region it does not sell to.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct QuoteItemInputDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
+}
+///`new` quotes a purchase, `modify` a change of subscription items, `renew` a renewal.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteInputType {
+    #[default]
+    #[serde(rename = "new")]
+    New,
+    #[serde(rename = "renew")]
+    Renew,
+    #[serde(rename = "modify")]
+    Modify,
+}
+impl QuoteInputType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::New => "new",
+            Self::Renew => "renew",
+            Self::Modify => "modify",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteInputType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteInputType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///For `renew` only, as in creating a renewal Checkout Session.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteInputInterval {
+    #[default]
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl QuoteInputInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Day => "day",
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteInputInterval {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteInputInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
+`proration_date`, charging an upgrade the difference and showing what a downgrade refunds. `period_end`
+prices the first period at the new terms, which replaces the renewal when the paid period ends.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteInputChangeEffective {
+    #[default]
+    #[serde(rename = "immediate")]
+    Immediate,
+    #[serde(rename = "period_end")]
+    PeriodEnd,
+}
+impl QuoteInputChangeEffective {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Immediate => "immediate",
+            Self::PeriodEnd => "period_end",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteInputChangeEffective {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteInputChangeEffective {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Where a customer is, for the tax that would be added there.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CustomerAddress {
+    ///ISO 3166-1 alpha-2, two uppercase letters.
+    ///Constraint: pattern=`^[A-Z]{2}$`
+    pub country: String,
+    ///The state or province, as the tax rates name it.
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+}
+///Shared pricing context and one quote outcome per entry in `quotes`, in request order.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteBatch {
+    ///Null for a visitor quote without an account.
+    pub account: Option<AccountIdentity>,
+    ///Null for a visitor quote without an account.
+    pub billing_account_id: Option<i64>,
+    pub currency: String,
+    ///One entry per request in `quotes`, in request order, including per-entry errors.
+    pub items: Vec<QuoteBatchEntry>,
+    /**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a visitor
+quote without an account. `requires_location_inputs`: a visitor quote without an account or `address`,
+which leaves out tax that would be added; tax already contained in a price is included."*/
+    pub tax_status: QuoteBatchTaxStatus,
+}
+/**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a visitor
+quote without an account. `requires_location_inputs`: a visitor quote without an account or `address`,
+which leaves out tax that would be added; tax already contained in a price is included."*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteBatchTaxStatus {
+    #[default]
+    #[serde(rename = "complete")]
+    Complete,
+    #[serde(rename = "requires_location_inputs")]
+    RequiresLocationInputs,
+}
+impl QuoteBatchTaxStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Complete => "complete",
+            Self::RequiresLocationInputs => "requires_location_inputs",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteBatchTaxStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteBatchTaxStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Outcome for the corresponding entry in `quotes`, in request order. Exactly one of `quote` or `error` is present.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteBatchEntry {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<Error>,
+    ///Zero-based index into `quotes`.
+    ///Constraint: minimum=0
+    pub index: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quote: Option<Quote>,
+}
+///Stateless quote of what completing a purchase, subscription change or renewal now would invoice, together with account funding and metered admission requirements. Nothing is saved, ordered, reserved or redeemed.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Quote {
+    ///When a change takes effect; `none` for anything that is not a change.
+    pub change_effective: QuoteChangeEffective,
+    pub currency: String,
+    ///The discount the quote gets, from its promotion code or otherwise the best applicable account discount. Null when there is none.
+    pub discount: Option<CheckoutSessionDiscount>,
+    ///Total item discounts.
+    pub discount_amount: Money,
+    ///Account funding and metered admission evaluation; null without an account.
+    pub funds: Option<Funds>,
+    pub product_id: ProductId,
+    ///The promotion code evaluated for this quote; null without one.
+    pub promotion_code: Option<String>,
+    ///Immediate changes and items added to an existing subscription only; null otherwise. The instant they are priced from.
+    pub proration_date: Option<chrono::DateTime<chrono::Utc>>,
+    ///The subscriptions quoted, in order, each with its items.
+    pub subscriptions: Vec<QuoteSubscription>,
+    ///Sum before discounts, excluding tax already included in the item amounts.
+    pub subtotal: Money,
+    ///Total tax on the discounted amounts.
+    pub tax_amount: Money,
+    /**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a visitor
+quote without an account. `requires_location_inputs`: a visitor quote without an account or `address`,
+which leaves out tax that would be added; tax already contained in a price is included."*/
+    pub tax_status: QuoteTaxStatus,
+    ///subtotal minus discount_amount plus tax_amount, before credit grants and balance.
+    pub total: Money,
+    ///The free trial grants of the account that this quote can use now, soonest to expire first. Empty without an account, and for changes and renewals.
+    pub trial_grants: Vec<TrialGrant>,
+    ///`new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or billing terms.
+    pub r#type: QuoteType,
+}
+///`new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or billing terms.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteType {
+    #[default]
+    #[serde(rename = "new")]
+    New,
+    #[serde(rename = "renew")]
+    Renew,
+    #[serde(rename = "modify")]
+    Modify,
+}
+impl QuoteType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::New => "new",
+            Self::Renew => "renew",
+            Self::Modify => "modify",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a visitor
+quote without an account. `requires_location_inputs`: a visitor quote without an account or `address`,
+which leaves out tax that would be added; tax already contained in a price is included."*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteTaxStatus {
+    #[default]
+    #[serde(rename = "complete")]
+    Complete,
+    #[serde(rename = "requires_location_inputs")]
+    RequiresLocationInputs,
+}
+impl QuoteTaxStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Complete => "complete",
+            Self::RequiresLocationInputs => "requires_location_inputs",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteTaxStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteTaxStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///One subscription of a quote and its items, with its share of the quote's amounts.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteSubscription {
+    ///The items' amounts before discounts, including any setup charge.
+    pub amount: Money,
+    pub discount_amount: Money,
+    ///The term every item of the subscription renews for, for renewals; `none` otherwise.
+    pub interval: QuoteSubscriptionInterval,
+    ///Renewals only; null otherwise.
+    ///Constraint: minimum=1
+    pub interval_count: Option<i64>,
+    ///The subscription's items, in order.
+    pub items: Vec<QuoteItem>,
+    ///Renewals only; null otherwise. How many consecutive terms are renewed.
+    ///Constraint: minimum=1
+    pub periods: Option<i64>,
+    ///The settings given to a subscription the purchase opens; null without any.
+    pub subscription_data: Option<SubscriptionData>,
+    ///The existing subscription renewed or changed, or that new items are added to. Null for a subscription the purchase opens.
+    pub subscription_id: Option<uuid::Uuid>,
+    ///Tax on the discounted amount, including any tax already contained in it.
+    pub tax_amount: Money,
+    ///The part of `tax_amount` already contained in `amount` minus `discount_amount`.
+    pub tax_included_amount: Money,
+    ///amount minus discount_amount plus tax_amount minus tax_included_amount; this subscription's share of the quote's `total`.
+    pub total: Money,
+    ///The free trial the subscription opens with, from `subscription_data` or the trial grant. Null without one.
+    pub trial: Option<CheckoutSessionTrial>,
+    ///The free trial grant this subscription uses in the quote; null otherwise.
+    pub trial_grant_id: Option<uuid::Uuid>,
+}
+///The term every item of the subscription renews for, for renewals; `none` otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteSubscriptionInterval {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl QuoteSubscriptionInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Day => "day",
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteSubscriptionInterval {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteSubscriptionInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///One quoted line item with its selected price, immediate checkout amounts, renewal amount and metered admission threshold.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuoteItem {
+    ///Amount before discounts, including any setup charge. Zero for a metered line without a setup charge.
+    pub amount: Money,
+    /**The coupon behind `discount_amount`, so the discount can be named: the one this quote applies, or on a
+    renewal the one continuing from the purchase that first used it. Null when the item has no coupon discount.*/
+    pub coupon: Option<ObjectIdentity>,
+    ///The dimension values of what is bought, such as region and instance type.
+    pub dimensions: QuoteItemDimensions,
+    ///Total reduction on this item, including any continuing renewal discount.
+    pub discount_amount: Money,
+    ///Immediate downgrades only, when `unused_amount` exceeds `remaining_amount`; null otherwise.
+    pub downgrade_refund: Option<CheckoutSessionItemDowngradeRefund>,
+    ///The billing period of a recurring licensed price; `none` otherwise.
+    pub interval: QuoteItemInterval,
+    ///Periods per billing cycle of a recurring licensed price; null otherwise.
+    ///Constraint: minimum=1
+    pub interval_count: Option<i64>,
+    /**New metered-only subscription lines with `billing_account_id` only; null otherwise. Effective minimum
+    available funds (balance plus applicable credits) required to open this metered line, after applying the
+    price's `minimum_funds` override (or currency `minimum_top_up`) and active allowance waivers (`0` when
+    waived).*/
+    pub minimum_funds: Option<Money>,
+    ///Renewals only; null otherwise. How many consecutive periods are renewed.
+    ///Constraint: minimum=1
+    pub periods: Option<i64>,
+    pub plan_id: uuid::Uuid,
+    pub plan_name: String,
+    ///Counted across the quote's subscriptions in order, starting from zero.
+    ///Constraint: minimum=0
+    pub position: i64,
+    ///The price the item is charged under.
+    pub price_id: uuid::Uuid,
+    pub product_id: ProductId,
+    pub quantity: String,
+    /**Recurring licensed items only; null otherwise. What each later period renews at, before discounts and
+    tax, which differs from `amount` when the first period is priced differently, such as in a free trial. The
+    quote's `discount` says whether its discount continues on renewals.*/
+    pub recurring_amount: Option<Money>,
+    /**Immediate changes only; null otherwise. Before tax, the new terms for the time from `proration_date` to
+    the end of the paid period. An upgrade invoices `remaining_amount` minus `unused_amount`.*/
+    pub remaining_amount: Option<Money>,
+    ///The setup charge already included in `amount`; null when none applies.
+    pub setup_amount: Option<Money>,
+    ///The subscription item changed or renewed. Null for an item the purchase adds.
+    pub subscription_item_id: Option<uuid::Uuid>,
+    ///Tax on the discounted amount, including any tax already contained in that amount.
+    pub tax_amount: Money,
+    ///The part of `tax_amount` already contained in `amount` minus `discount_amount`.
+    pub tax_included_amount: Money,
+    ///amount minus discount_amount plus tax_amount minus tax_included_amount.
+    pub total: Money,
+    pub r#type: PriceType,
+    ///Unit price before discounts. Null when no single unit price applies, such as tiered, metered or multiple-rate pricing.
+    pub unit_amount: Option<Money>,
+    ///The plan's unit label, which a licensed line's quantity counts, such as GiB or Mbps. Absent for a metered line and when the plan has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unit_label: Option<String>,
+    /**Immediate changes only; null otherwise. Before tax, for an upgrade or an unchanged period price, the
+    amount paid for that time, up to the new terms' value for the same time; for a downgrade, the remaining
+    value of what was paid, under the refund terms of each paid period.*/
+    pub unused_amount: Option<Money>,
+    pub usage_type: UsageType,
+}
+///The billing period of a recurring licensed price; `none` otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteItemInterval {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl QuoteItemInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Day => "day",
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteItemInterval {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteItemInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///The dimension values of what is bought, such as region and instance type.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct QuoteItemDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
+}
+///When a change takes effect; `none` for anything that is not a change.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum QuoteChangeEffective {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "immediate")]
+    Immediate,
+    #[serde(rename = "period_end")]
+    PeriodEnd,
+}
+impl QuoteChangeEffective {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Immediate => "immediate",
+            Self::PeriodEnd => "period_end",
+        }
+    }
+}
+impl ::std::fmt::Display for QuoteChangeEffective {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for QuoteChangeEffective {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectAssignmentList {
     pub items: Vec<ProjectAssignment>,
@@ -4057,386 +4723,10 @@ pub struct InvoiceSummary {
     pub tax_amount: String,
     pub total: String,
 }
-/**The session to preview, as it would be created. Give exactly one of `billing_account_id` and `currency`;
-changes, renewals, items added to an existing subscription and trial grants need the account. A request that
-does not fit `type` fails with `BILLING_PURCHASE_INVALID` and the field.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CheckoutSessionPreviewRequest {
-    /**Only with `currency`. Where the customer is, to include the tax that would be added there for a customer
-    who is not tax exempt; `tax_status` is then `complete`. Refused with `billing_account_id`, whose invoice
-    contact decides tax.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<CustomerAddress>,
-    ///The billing account to price for; it must be yours or currently pay for a project you are a member of, and an access token is required. Subscriptions changed or renewed must currently be paid by it.
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub billing_account_id: Option<i64>,
-    /**For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
-    `proration_date`, charging an upgrade the difference and showing what a downgrade refunds. `period_end`
-    prices the first period at the new terms, which replaces the renewal when the paid period ends.*/
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub change_effective: Option<CheckoutSessionPreviewRequestChangeEffective>,
-    ///For `new` only. The ISO 4217 currency to price in without an account.
-    ///Constraint: minLength=3, maxLength=3
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub currency: Option<String>,
-    ///For `renew` only, as in creating a renewal Checkout Session.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub early_cancellation_policy: Option<EarlyCancellationPolicy>,
-    ///For `renew` only, as in creating a renewal Checkout Session.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interval: Option<CheckoutSessionPreviewRequestInterval>,
-    ///For `renew` only, as in creating a renewal Checkout Session.
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interval_count: Option<i64>,
-    ///For `renew` only, as in creating a renewal Checkout Session.
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub periods: Option<i64>,
-    ///For `new` and `modify`. Evaluated without being applied.
-    ///Constraint: minLength=1, maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub promotion_code: Option<String>,
-    ///At most 100 items in all for `new` and `modify`, and each subscription at most once for `renew`.
-    ///Constraint: minItems=1, maxItems=100
-    pub subscriptions: Vec<CheckoutSessionPreviewSubscription>,
-    ///For `new` with `billing_account_id`. A free trial grant of the account to preview the purchase with.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_grant_id: Option<uuid::Uuid>,
-    ///`new` previews a purchase, `modify` a change of subscription items, `renew` a renewal.
-    pub r#type: CheckoutSessionPreviewRequestType,
-}
-impl CheckoutSessionPreviewRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(
-        subscriptions: Vec<CheckoutSessionPreviewSubscription>,
-        r#type: CheckoutSessionPreviewRequestType,
-    ) -> Self {
-        Self {
-            subscriptions,
-            r#type,
-            address: None,
-            billing_account_id: None,
-            change_effective: None,
-            currency: None,
-            early_cancellation_policy: None,
-            interval: None,
-            interval_count: None,
-            periods: None,
-            promotion_code: None,
-            trial_grant_id: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        subscriptions: Vec<CheckoutSessionPreviewSubscription>,
-        r#type: CheckoutSessionPreviewRequestType,
-    ) -> CheckoutSessionPreviewRequestBuilder {
-        CheckoutSessionPreviewRequestBuilder::new(subscriptions, r#type)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CheckoutSessionPreviewRequestBuilder {
-    value: CheckoutSessionPreviewRequest,
-}
-impl CheckoutSessionPreviewRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(
-        subscriptions: Vec<CheckoutSessionPreviewSubscription>,
-        r#type: CheckoutSessionPreviewRequestType,
-    ) -> Self {
-        Self {
-            value: CheckoutSessionPreviewRequest::new(subscriptions, r#type),
-        }
-    }
-    #[doc = concat!("Set the optional `", "address", "` request field.")]
-    #[must_use]
-    pub fn address(mut self, address: CustomerAddress) -> Self {
-        self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "billing_account_id", "` request field.")]
-    #[must_use]
-    pub fn billing_account_id(mut self, billing_account_id: i64) -> Self {
-        self.value.billing_account_id = Some(billing_account_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "change_effective", "` request field.")]
-    #[must_use]
-    pub fn change_effective(
-        mut self,
-        change_effective: CheckoutSessionPreviewRequestChangeEffective,
-    ) -> Self {
-        self.value.change_effective = Some(change_effective);
-        self
-    }
-    #[doc = concat!("Set the optional `", "currency", "` request field.")]
-    #[must_use]
-    pub fn currency(mut self, currency: String) -> Self {
-        self.value.currency = Some(currency);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional `", "early_cancellation_policy", "` request field."
-    )]
-    #[must_use]
-    pub fn early_cancellation_policy(
-        mut self,
-        early_cancellation_policy: EarlyCancellationPolicy,
-    ) -> Self {
-        self.value.early_cancellation_policy = Some(early_cancellation_policy);
-        self
-    }
-    #[doc = concat!("Set the optional `", "interval", "` request field.")]
-    #[must_use]
-    pub fn interval(mut self, interval: CheckoutSessionPreviewRequestInterval) -> Self {
-        self.value.interval = Some(interval);
-        self
-    }
-    #[doc = concat!("Set the optional `", "interval_count", "` request field.")]
-    #[must_use]
-    pub fn interval_count(mut self, interval_count: i64) -> Self {
-        self.value.interval_count = Some(interval_count);
-        self
-    }
-    #[doc = concat!("Set the optional `", "periods", "` request field.")]
-    #[must_use]
-    pub fn periods(mut self, periods: i64) -> Self {
-        self.value.periods = Some(periods);
-        self
-    }
-    #[doc = concat!("Set the optional `", "promotion_code", "` request field.")]
-    #[must_use]
-    pub fn promotion_code(mut self, promotion_code: String) -> Self {
-        self.value.promotion_code = Some(promotion_code);
-        self
-    }
-    #[doc = concat!("Set the optional `", "trial_grant_id", "` request field.")]
-    #[must_use]
-    pub fn trial_grant_id(mut self, trial_grant_id: uuid::Uuid) -> Self {
-        self.value.trial_grant_id = Some(trial_grant_id);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CheckoutSessionPreviewRequest {
-        self.value
-    }
-}
-///Where a customer is, for the tax that would be added there.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CustomerAddress {
-    ///ISO 3166-1 alpha-2, two uppercase letters.
-    ///Constraint: pattern=`^[A-Z]{2}$`
-    pub country: String,
-    ///The state or province, as the tax rates name it.
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub state: Option<String>,
-}
-/**One subscription of the previewed session. For `new`, give its items, with `subscription_id` to add them to
-that existing subscription and otherwise optionally `subscription_data`; for `modify`, the subscription and the
-items changed; for `renew`, only the subscription.*/
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CheckoutSessionPreviewSubscription {
-    ///Constraint: minItems=1, maxItems=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub items: Option<Vec<CheckoutSessionItemInput>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_data: Option<SubscriptionDataInput>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_id: Option<uuid::Uuid>,
-}
-///Settings of a subscription a previewed purchase opens, as the owning service would give them.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct SubscriptionDataInput {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_end: Option<chrono::DateTime<chrono::Utc>>,
-    ///Give this or `trial_end`, not both.
-    ///Constraint: minimum=1, maximum=730
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_period_days: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trial_settings: Option<TrialSettings>,
-}
-///`new` previews a purchase, `modify` a change of subscription items, `renew` a renewal.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutSessionPreviewRequestType {
-    #[default]
-    #[serde(rename = "new")]
-    New,
-    #[serde(rename = "renew")]
-    Renew,
-    #[serde(rename = "modify")]
-    Modify,
-}
-impl CheckoutSessionPreviewRequestType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::New => "new",
-            Self::Renew => "renew",
-            Self::Modify => "modify",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutSessionPreviewRequestType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutSessionPreviewRequestType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///For `renew` only, as in creating a renewal Checkout Session.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutSessionPreviewRequestInterval {
-    #[default]
-    #[serde(rename = "day")]
-    Day,
-    #[serde(rename = "month")]
-    Month,
-    #[serde(rename = "year")]
-    Year,
-}
-impl CheckoutSessionPreviewRequestInterval {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Day => "day",
-            Self::Month => "month",
-            Self::Year => "year",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutSessionPreviewRequestInterval {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutSessionPreviewRequestInterval {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**For `modify` only; defaults to `immediate`. `immediate` prices the rest of the paid period from
-`proration_date`, charging an upgrade the difference and showing what a downgrade refunds. `period_end`
-prices the first period at the new terms, which replaces the renewal when the paid period ends.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutSessionPreviewRequestChangeEffective {
-    #[default]
-    #[serde(rename = "immediate")]
-    Immediate,
-    #[serde(rename = "period_end")]
-    PeriodEnd,
-}
-impl CheckoutSessionPreviewRequestChangeEffective {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Immediate => "immediate",
-            Self::PeriodEnd => "period_end",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutSessionPreviewRequestChangeEffective {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutSessionPreviewRequestChangeEffective {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CheckoutSessionList {
     pub items: Vec<CheckoutSession>,
     pub pagination: OffsetPagination,
-}
-/**Identify a price, or select one for a plan; give each resource's ID or lookup key, never both, and
-product_id with lookup keys. A change names its `subscription_item_id`; without a price or billing terms the
-plan's price with the item's price type, usage type, interval, interval count and early cancellation policy is
-selected, and omitted dimensions keep the item's. A metered item includes only any setup charge; its usage is
-estimated with `estimate-usage`.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CheckoutSessionItemInput {
-    ///The dimension values of what is bought, such as region and instance type, or after a change, given in full. Required whenever the price uses a rate card; prices with their own amounts ignore them. Every key the meter declares must be given. A combination no rate covers is refused with `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency may not offer some combinations at all, for example in a region it does not sell to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dimensions: Option<CheckoutSessionItemInputDimensions>,
-    ///Selects among licensed prices with otherwise identical billing terms. Ambiguous terms are refused instead of choosing a price arbitrarily.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub early_cancellation_policy: Option<EarlyCancellationPolicy>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interval: Option<CheckoutSessionItemInputInterval>,
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interval_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub plan_id: Option<uuid::Uuid>,
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub plan_lookup_key: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_id: Option<uuid::Uuid>,
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_lookup_key: Option<String>,
-    ///Narrows the selection when a plan offers more than one price type.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_type: Option<PriceType>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub product_id: Option<ProductId>,
-    ///The quantity bought, or after a change.
-    ///Constraint: pattern=`^(?:(?:[1-9][0-9]{0,27}|0(?:[1-9][0-9]{0,26}|0(?:[1-9][0-9]{0,25}|0(?:[1-9][0-9]{0,24}|0(?:[1-9][0-9]{0,23}|0(?:[1-9][0-9]{0,22}|0(?:[1-9][0-9]{0,21}|0(?:[1-9][0-9]{0,20}|0(?:[1-9][0-9]{0,19}|0(?:[1-9][0-9]{0,18}|0(?:[1-9][0-9]{0,17}|0(?:[1-9][0-9]{0,16}|0(?:[1-9][0-9]{0,15}|0(?:[1-9][0-9]{0,14}|0(?:[1-9][0-9]{0,13}|0(?:[1-9][0-9]{0,12}|0(?:[1-9][0-9]{0,11}|0(?:[1-9][0-9]{0,10}|0(?:[1-9][0-9]{0,9}|0(?:[1-9][0-9]{0,8}|0(?:[1-9][0-9]{0,7}|0(?:[1-9][0-9]{0,6}|0(?:[1-9][0-9]{0,5}|0(?:[1-9][0-9]{0,4}|0(?:[1-9][0-9]{0,3}|0(?:[1-9][0-9]{0,2}|0(?:[1-9][0-9]{0,1}|0[1-9])))))))))))))))))))))))))))([.][0-9]{1,10})?|0{1,28}[.](?:[1-9][0-9]{0,9}|0(?:[1-9][0-9]{0,8}|0(?:[1-9][0-9]{0,7}|0(?:[1-9][0-9]{0,6}|0(?:[1-9][0-9]{0,5}|0(?:[1-9][0-9]{0,4}|0(?:[1-9][0-9]{0,3}|0(?:[1-9][0-9]{0,2}|0(?:[1-9][0-9]{0,1}|0[1-9]))))))))))$`
-    pub quantity: String,
-    ///For `modify` only. The subscription item changed.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subscription_item_id: Option<uuid::Uuid>,
-    ///Narrows the selection when a plan offers more than one usage type.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub usage_type: Option<UsageType>,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum CheckoutSessionItemInputInterval {
-    #[default]
-    #[serde(rename = "none")]
-    None,
-    #[serde(rename = "day")]
-    Day,
-    #[serde(rename = "month")]
-    Month,
-    #[serde(rename = "year")]
-    Year,
-}
-impl CheckoutSessionItemInputInterval {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Day => "day",
-            Self::Month => "month",
-            Self::Year => "year",
-        }
-    }
-}
-impl ::std::fmt::Display for CheckoutSessionItemInputInterval {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for CheckoutSessionItemInputInterval {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///The dimension values of what is bought, such as region and instance type, or after a change, given in full. Required whenever the price uses a rate card; prices with their own amounts ignore them. Every key the meter declares must be given. A combination no rate covers is refused with `BILLING_PRICE_UNAVAILABLE` rather than priced at zero. Prices are set per currency, and a currency may not offer some combinations at all, for example in a region it does not sell to.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CheckoutSessionItemInputDimensions {
-    /// Additional properties matching the spec's
-    /// `additionalProperties` value schema.
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 ///The subscriptions to renew together, and the periods and price chosen as in renewing, applied to each.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -4669,43 +4959,39 @@ impl AsRef<str> for PaymentBehavior {
 }
 /**A purchase, a change of subscriptions or their renewal, waiting for checkout to be completed, and what
 completing it invoices. Completing it applies the choices saved on it and creates the order with its invoice
-issued; the order carries the session's ID. A preview returns the same object without saving it.
+issued; the order carries the session's ID.
 
 Amounts are what completing an open session would invoice at the time it is read, and for a complete session
 those of its order's invoice. An expired session has no amounts; they are null.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CheckoutSession {
-    ///Null in a preview without an account.
-    pub account: Option<AccountIdentity>,
-    ///Null in a preview without an account.
-    pub billing_account_id: Option<i64>,
+    pub account: AccountIdentity,
+    pub billing_account_id: i64,
     ///When a change takes effect, as on the order it creates; `none` for anything that is not a change.
     pub change_effective: CheckoutSessionChangeEffective,
     /**The checkout choices, as the purchase gave them and as you saved them since. Billing does not check
     `return_url`; validate it before navigating.*/
     pub checkout: CheckoutOptions,
     pub completed_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Null in a preview.
-    pub created_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
     pub currency: String,
     ///The discount the session gets, from its promotion code or otherwise the best applicable account discount. Null when there is none, and for an expired session.
     pub discount: Option<CheckoutSessionDiscount>,
     ///Total item discounts.
     pub discount_amount: Option<Money>,
     pub expired_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///When an open session expires; null in a preview. The order a complete session created has its own payment deadline.
-    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Account funds for completing an open session; null for other sessions and without an account.
+    ///When an open session expires. The order a complete session created has its own payment deadline.
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    ///Account funds for completing an open session; null for other sessions.
     pub funds: Option<Funds>,
-    ///Null in a preview.
-    pub id: Option<uuid::Uuid>,
+    pub id: uuid::Uuid,
     ///The order created when the session completed. Null otherwise.
     pub order_id: Option<uuid::Uuid>,
     pub product_id: ProductId,
     /**The project and its current name. Null when `project_id` is, or when the project cannot be read;
     `project_id` still identifies it.*/
     pub project: Option<NamedIdentity>,
-    ///The project the purchase is for. Null for an account-level purchase, such as a membership, and in a preview.
+    ///The project the purchase is for. Null for an account-level purchase, such as a membership.
     pub project_id: Option<uuid::Uuid>,
     ///The promotion code saved on the session, or used to complete it; null without one.
     pub promotion_code: Option<String>,
@@ -4715,7 +5001,6 @@ pub struct CheckoutSession {
     ///Incremented on every persisted session change and used for optimistic concurrency.
     ///Constraint: minimum=1
     pub revision: i64,
-    ///`open` in a preview.
     pub status: CheckoutSessionStatus,
     ///The subscriptions the session buys, renews or changes, in order, each with its items.
     pub subscriptions: Vec<CheckoutSessionSubscription>,
@@ -4723,14 +5008,13 @@ pub struct CheckoutSession {
     pub subtotal: Option<Money>,
     ///Total tax on the discounted amounts.
     pub tax_amount: Option<Money>,
-    /**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a preview
-without an account. `requires_location_inputs`: a preview without an account or `address`, which leaves out
-tax that would be added; tax already contained in a price is included."*/
+    /**"`complete`: tax is calculated for the billing account's invoice contact. `requires_location_inputs`:
+    leaves out tax that would be added; tax already contained in a price is included."*/
     pub tax_status: CheckoutSessionTaxStatus,
     ///subtotal minus discount_amount plus tax_amount, before credit grants and balance. Confirm an open session with it as `expected_amount`.
     pub total: Option<Money>,
     /**The free trial grants of the account that the session can use now, soonest to expire first. Empty for a
-    session that is not open, without an account, and for changes and renewals.*/
+    session that is not open, and for changes and renewals.*/
     pub trial_grants: Vec<TrialGrant>,
     /**"`new` buys, `renew` extends subscriptions, `modify` changes subscription items' configuration or
     billing terms."*/
@@ -4862,9 +5146,8 @@ impl AsRef<str> for CheckoutSessionType {
         self.as_str()
     }
 }
-/**"`complete`: tax is calculated for the billing account's invoice contact, or for `address` in a preview
-without an account. `requires_location_inputs`: a preview without an account or `address`, which leaves out
-tax that would be added; tax already contained in a price is included."*/
+/**"`complete`: tax is calculated for the billing account's invoice contact. `requires_location_inputs`:
+leaves out tax that would be added; tax already contained in a price is included."*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CheckoutSessionTaxStatus {
     #[default]
@@ -5166,7 +5449,7 @@ impl AsRef<str> for CheckoutSessionStatus {
 ///The discount a session gets. It is redeemed only when the session completes.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CheckoutSessionDiscount {
-    /**"`confirmed`: every condition of the discount holds for the billing account. `unverified`: a preview
+    /**"`confirmed`: every condition of the discount holds for the billing account. `unverified`: a visitor quote
 without an account, where conditions that depend on the account, such as a first purchase or a per-account
 limit, are checked only when a session is completed."*/
     pub eligibility: CheckoutSessionDiscountEligibility,
@@ -5239,7 +5522,7 @@ impl AsRef<str> for CheckoutSessionDiscountFrequency {
         self.as_str()
     }
 }
-/**"`confirmed`: every condition of the discount holds for the billing account. `unverified`: a preview
+/**"`confirmed`: every condition of the discount holds for the billing account. `unverified`: a visitor quote
 without an account, where conditions that depend on the account, such as a first purchase or a per-account
 limit, are checked only when a session is completed."*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -7215,6 +7498,14 @@ pub struct OrderCancel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order_item_ids: Option<Vec<String>>,
 }
+///Items of the order to preview refunding. Send an empty object to preview refunding the whole order.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OrderRefundPreviewRequest {
+    ///Only these items of the order. Omit for the whole order.
+    ///Constraint: minItems=1, maxItems=100, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order_item_ids: Option<Vec<String>>,
+}
 /**Applies eligible credit grants and the available balance as requested, then collects only the remainder
 through the selected gateway. Grants restricted to other purchases are not counted as available funds.
 An unresolved channel payment is reused; retries do not apply the grant or balance portions twice.
@@ -7244,6 +7535,16 @@ pub struct PayInvoiceRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub use_credits: Option<bool>,
 }
+///Name at least one invoice or order to preview paying together. All must belong to one account in its currency.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PayTogetherPreviewRequest {
+    ///Constraint: maxItems=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub invoice_ids: Option<Vec<String>>,
+    ///Constraint: maxItems=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order_ids: Option<Vec<String>>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PaymentMethodSetup {
     pub billing_account_id: i64,
@@ -7260,48 +7561,4 @@ pub struct SetProjectAssignmentRequest {
 pub struct SubscriptionUpdate {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_renew: Option<bool>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct WithdrawalPreviewRequest {
-    ///Constraint: pattern=`^[0-9]{1,15}([.][0-9]{1,10})?$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub amount: Option<String>,
-    pub billing_account_id: i64,
-}
-impl WithdrawalPreviewRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(billing_account_id: i64) -> Self {
-        Self {
-            billing_account_id,
-            amount: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(billing_account_id: i64) -> WithdrawalPreviewRequestBuilder {
-        WithdrawalPreviewRequestBuilder::new(billing_account_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct WithdrawalPreviewRequestBuilder {
-    value: WithdrawalPreviewRequest,
-}
-impl WithdrawalPreviewRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(billing_account_id: i64) -> Self {
-        Self {
-            value: WithdrawalPreviewRequest::new(billing_account_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "amount", "` request field.")]
-    #[must_use]
-    pub fn amount(mut self, amount: String) -> Self {
-        self.value.amount = Some(amount);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> WithdrawalPreviewRequest {
-        self.value
-    }
 }

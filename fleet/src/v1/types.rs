@@ -3433,35 +3433,6 @@ pub struct CallToolRequestArguments {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CallMcpToolResponse {
-    ///The tool's MCP `CallToolResult`, with `content`, `structuredContent` and `isError`
-    pub result: CallMcpToolResponseResult,
-}
-///The tool's MCP `CallToolResult`, with `content`, `structuredContent` and `isError`
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CallMcpToolResponseResult {
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CallMcpToolRequest {
-    ///The tool's arguments, as its `input_schema` describes them
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub arguments: Option<CallMcpToolRequestArguments>,
-    ///How long to wait for the result
-    ///Constraint: minimum=1, maximum=300
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub timeout_seconds: Option<i64>,
-}
-///The tool's arguments, as its `input_schema` describes them
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CallMcpToolRequestArguments {
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AccountDelegationList {
     pub items: Vec<AccountDelegationResource>,
     ///Constraint: minimum=1
