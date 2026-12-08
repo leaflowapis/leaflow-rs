@@ -561,6 +561,11 @@ pub enum GetTopUpApiError {
 pub enum GetTrialGrantApiError {
     Default(Error),
 }
+///Typed error responses for `get-usage-charge-breakdown`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetUsageChargeBreakdownApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-withdrawal`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetWithdrawalApiError {
@@ -5210,6 +5215,105 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetTrialGrantApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Break down usage charges
+    ///
+    /// Calculates the cost breakdown of a metered usage slice on a subscription item at `occurred_at`, per item and in
+    /// total. Nothing is stored or charged. Settled items return the recorded window's unit rate and allowance
+    /// coverage; invoiced items also include finalized discounts, tax, and net payment source splits once paid; items
+    /// not yet settled are evaluated against the historical rate and account discounts effective at `occurred_at`.
+    /// Items that had no effective rate at `occurred_at` return `unpriced` with null amounts rather than zero.
+    ///
+    /// Open to the owner of the billing account that covers `occurred_at` and to members of the subscription's project
+    /// with the project permission `billing:finance.manage` when that project is currently assigned to the same
+    /// account.
+    ///
+    /// Refused with:
+    ///
+    /// - 400 `BILLING_USAGE_BREAKDOWN_INVALID` when any input field is invalid (`meta.field`), the subscription item is
+    ///   not metered, `occurred_at` is outside the item's active service period or project assignment, a duration
+    ///   exceeds 31 days or crosses a rate-rule or discount boundary, or `duration_seconds` is given for a
+    ///   non-duration meter;
+    /// - 404 `BILLING_SUBSCRIPTION_ITEM_NOT_FOUND` when `subscription_item_id` does not exist.
+    ///
+    /// `QUERY /api/v1/usage-charges:breakdown`
+    pub async fn get_usage_charge_breakdown(
+        &self,
+        request: UsageChargeBreakdownRequest,
+    ) -> Result<UsageChargeBreakdown, ApiOpError<GetUsageChargeBreakdownApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/usage-charges:breakdown");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetUsageChargeBreakdownApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetUsageChargeBreakdownApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

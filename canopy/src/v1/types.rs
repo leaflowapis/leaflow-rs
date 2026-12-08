@@ -1241,6 +1241,13 @@ pub struct RequestResource {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub audio_output_tokens: Option<Option<i64>>,
+    ///Billing metering coordinates reported for this request so clients can query Billing for its cost breakdown. Null when the request is not billed (such as keyless free traffic, requests in flight, or when billing is disabled).
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub billing: Option<Option<RequestBilling>>,
     ///The portion served from the upstream prefix cache, which costs an order of magnitude less than ordinary input. Null on a request billed on a non-token meter.
     pub cache_read_tokens: Option<i64>,
     ///Tokens written to the provider's prompt cache. Null on a request billed on a non-token meter.
@@ -1398,6 +1405,101 @@ pub struct CursorPagination {
     pub next_cursor: Option<Option<String>>,
     ///Constraint: minimum=1
     pub page_size: i64,
+}
+///Billing metering coordinates for a billed request. Carries no monetary amounts; pass `subscription_item_id`, `occurred_at`, and `items` to Billing's usage charge breakdown endpoint.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RequestBilling {
+    pub items: Vec<RequestBillingItem>,
+    ///When Billing accepted the reported usage. Null while pending or rejected.
+    pub metered_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///UTC timestamp reported to Billing for this request.
+    pub occurred_at: chrono::DateTime<chrono::Utc>,
+    pub product_id: String,
+    ///Final Billing rejection reason when the usage was rejected; null otherwise.
+    pub rejection: Option<String>,
+    pub subscription_id: uuid::Uuid,
+    pub subscription_item_id: uuid::Uuid,
+}
+///One metered usage entry emitted to Billing for this request.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RequestBillingItem {
+    pub dimensions: RequestBillingItemDimensions,
+    ///Billable usage kind within Canopy, matching the meter definitions on models.
+    pub kind: RequestBillingItemKind,
+    pub meter_lookup_key: String,
+    ///Positive decimal string reported to Billing.
+    pub quantity: String,
+    pub unit: String,
+}
+///Billable usage kind within Canopy, matching the meter definitions on models.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum RequestBillingItemKind {
+    #[default]
+    #[serde(rename = "input")]
+    Input,
+    #[serde(rename = "output")]
+    Output,
+    #[serde(rename = "cache_read")]
+    CacheRead,
+    #[serde(rename = "cache_write")]
+    CacheWrite,
+    #[serde(rename = "reasoning")]
+    Reasoning,
+    #[serde(rename = "audio_input")]
+    AudioInput,
+    #[serde(rename = "audio_output")]
+    AudioOutput,
+    #[serde(rename = "audio_cache_read")]
+    AudioCacheRead,
+    #[serde(rename = "images")]
+    Images,
+    #[serde(rename = "input_images")]
+    InputImages,
+    #[serde(rename = "audio_characters")]
+    AudioCharacters,
+    #[serde(rename = "audio_seconds")]
+    AudioSeconds,
+    #[serde(rename = "video_seconds")]
+    VideoSeconds,
+    #[serde(rename = "rerank_units")]
+    RerankUnits,
+}
+impl RequestBillingItemKind {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Input => "input",
+            Self::Output => "output",
+            Self::CacheRead => "cache_read",
+            Self::CacheWrite => "cache_write",
+            Self::Reasoning => "reasoning",
+            Self::AudioInput => "audio_input",
+            Self::AudioOutput => "audio_output",
+            Self::AudioCacheRead => "audio_cache_read",
+            Self::Images => "images",
+            Self::InputImages => "input_images",
+            Self::AudioCharacters => "audio_characters",
+            Self::AudioSeconds => "audio_seconds",
+            Self::VideoSeconds => "video_seconds",
+            Self::RerankUnits => "rerank_units",
+        }
+    }
+}
+impl ::std::fmt::Display for RequestBillingItemKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for RequestBillingItemKind {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct RequestBillingItemDimensions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ReasoningDiagnostics {
