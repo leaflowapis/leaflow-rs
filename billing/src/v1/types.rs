@@ -5922,7 +5922,7 @@ pub struct BatchUsageChargeBreakdownRequest {
 pub struct UsageChargeBreakdownRequest {
     ///Constraint: minItems=1, maxItems=100
     pub items: Vec<UsageChargeBreakdownInput>,
-    ///UTC timestamp at which the usage occurred.
+    ///UTC timestamp at which the usage occurred. Preserves subsecond precision.
     pub occurred_at: chrono::DateTime<chrono::Utc>,
     pub subscription_item_id: uuid::Uuid,
 }

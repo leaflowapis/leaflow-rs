@@ -1412,7 +1412,7 @@ pub struct RequestBilling {
     pub items: Vec<RequestBillingItem>,
     ///When Billing accepted the reported usage. Null while pending or rejected.
     pub metered_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///UTC timestamp reported to Billing for this request.
+    ///UTC timestamp reported to Billing for this request. Preserves subsecond precision.
     pub occurred_at: chrono::DateTime<chrono::Utc>,
     pub product_id: String,
     ///Final Billing rejection reason when the usage was rejected; null otherwise.
