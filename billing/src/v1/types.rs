@@ -3715,6 +3715,13 @@ pub struct Invoice {
     pub tax_items: Vec<TaxItem>,
     ///Subtotal less discount plus tax. Balance and credit grants pay it plus rounding_amount; they do not reduce it.
     pub total: Money,
+    ///When the invoice was marked uncollectible. Preserved if later paid.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub uncollectible_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     ///Collection has stopped; accepted return obligations are completed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub void_requested_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -5035,7 +5042,7 @@ pub struct InvoiceSummary {
     pub tax_amount: String,
     pub total: String,
 }
-///`open`: issued and not yet settled; a zero-total invoice is paid at once. `paid` stays paid after a refund, with the refunded part in amount_refunded. `void`: collection has stopped and any funds received have been returned. Usage remains in the open Statement until the normal month-end closing and is not on an invoice before then.
+///`open`: issued and not yet settled; a zero-total invoice is paid at once. `paid` stays paid after a refund, with the refunded part in amount_refunded. `void`: collection has stopped and any funds received have been returned. `uncollectible`: marked as bad debt after prolonged non-payment; can still be paid to recover to `paid`. Usage remains in the open Statement until the normal month-end closing and is not on an invoice before then.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum InvoiceStatus {
     #[default]
@@ -5045,6 +5052,8 @@ pub enum InvoiceStatus {
     Paid,
     #[serde(rename = "void")]
     Void,
+    #[serde(rename = "uncollectible")]
+    Uncollectible,
 }
 impl InvoiceStatus {
     pub fn as_str(&self) -> &'static str {
@@ -5052,6 +5061,7 @@ impl InvoiceStatus {
             Self::Open => "open",
             Self::Paid => "paid",
             Self::Void => "void",
+            Self::Uncollectible => "uncollectible",
         }
     }
 }
