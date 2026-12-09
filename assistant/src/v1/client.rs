@@ -298,31 +298,28 @@ fn __pct_encode_path_segment(s: &str) -> String {
     }
     out
 }
-///Allowed values for the `mine` query parameter.
+///Allowed values for the `scope` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
-pub enum ListFormsMine {
+pub enum ListMemoriesScope {
+    #[serde(rename = "account")]
+    Account,
     #[serde(rename = "all")]
     All,
-    #[serde(rename = "pending_submission")]
-    PendingSubmission,
-    #[serde(rename = "created")]
-    Created,
 }
-impl ListFormsMine {
+impl ListMemoriesScope {
     pub fn as_str(&self) -> &'static str {
         match self {
+            Self::Account => "account",
             Self::All => "all",
-            Self::PendingSubmission => "pending_submission",
-            Self::Created => "created",
         }
     }
 }
-impl std::fmt::Display for ListFormsMine {
+impl std::fmt::Display for ListMemoriesScope {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for ListFormsMine {
+impl AsRef<str> for ListMemoriesScope {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -353,38 +350,6 @@ impl AsRef<str> for ListThreadCommandsState {
         self.as_str()
     }
 }
-///Allowed values for the `mine` query parameter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
-pub enum ListWorkflowRunsMine {
-    #[serde(rename = "all")]
-    All,
-    #[serde(rename = "inbox")]
-    Inbox,
-    #[serde(rename = "processed")]
-    Processed,
-    #[serde(rename = "initiated")]
-    Initiated,
-}
-impl ListWorkflowRunsMine {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::All => "all",
-            Self::Inbox => "inbox",
-            Self::Processed => "processed",
-            Self::Initiated => "initiated",
-        }
-    }
-}
-impl std::fmt::Display for ListWorkflowRunsMine {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ListWorkflowRunsMine {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///Typed error responses for `answer-question`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AnswerQuestionApiError {
@@ -393,11 +358,6 @@ pub enum AnswerQuestionApiError {
 ///Typed error responses for `background-tool-call`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum BackgroundToolCallApiError {
-    Default(Error),
-}
-///Typed error responses for `batch-create-tasks`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum BatchCreateTasksApiError {
     Default(Error),
 }
 ///Typed error responses for `begin-weixin-login`. One variant per declared non-2xx response.
@@ -420,19 +380,9 @@ pub enum CancelTriggerRunApiError {
 pub enum CancelUploadApiError {
     Default(Error),
 }
-///Typed error responses for `cancel-workflow-run`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CancelWorkflowRunApiError {
-    Default(Error),
-}
 ///Typed error responses for `check-sender`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CheckSenderApiError {
-    Default(Error),
-}
-///Typed error responses for `close-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CloseFormApiError {
     Default(Error),
 }
 ///Typed error responses for `compact-thread`. One variant per declared non-2xx response.
@@ -445,16 +395,6 @@ pub enum CompactThreadApiError {
 pub enum CompleteUploadApiError {
     Default(Error),
 }
-///Typed error responses for `create-agent`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateAgentApiError {
-    Default(Error),
-}
-///Typed error responses for `create-annotation`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateAnnotationApiError {
-    Default(Error),
-}
 ///Typed error responses for `create-binding-code`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateBindingCodeApiError {
@@ -465,34 +405,14 @@ pub enum CreateBindingCodeApiError {
 pub enum CreateChannelApiError {
     Default(Error),
 }
-///Typed error responses for `create-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateFormApiError {
-    Default(Error),
-}
-///Typed error responses for `create-group`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateGroupApiError {
-    Default(Error),
-}
-///Typed error responses for `create-plan`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreatePlanApiError {
-    Default(Error),
-}
-///Typed error responses for `create-plan-collab-ticket`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreatePlanCollabTicketApiError {
-    Default(Error),
-}
 ///Typed error responses for `create-schedule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateScheduleApiError {
     Default(Error),
 }
-///Typed error responses for `create-task`. One variant per declared non-2xx response.
+///Typed error responses for `create-space`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum CreateTaskApiError {
+pub enum CreateSpaceApiError {
     Default(Error),
 }
 ///Typed error responses for `create-thread`. One variant per declared non-2xx response.
@@ -510,29 +430,9 @@ pub enum CreateTriggerApiError {
 pub enum CreateUploadApiError {
     Default(Error),
 }
-///Typed error responses for `create-workflow`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateWorkflowApiError {
-    Default(Error),
-}
 ///Typed error responses for `decide-tool-calls`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DecideToolCallsApiError {
-    Default(Error),
-}
-///Typed error responses for `decide-workflow-run`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DecideWorkflowRunApiError {
-    Default(Error),
-}
-///Typed error responses for `delete-agent`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteAgentApiError {
-    Default(Error),
-}
-///Typed error responses for `delete-annotation`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteAnnotationApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-binding`. One variant per declared non-2xx response.
@@ -550,24 +450,9 @@ pub enum DeleteChannelApiError {
 pub enum DeleteFileApiError {
     Default(Error),
 }
-///Typed error responses for `delete-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteFormApiError {
-    Default(Error),
-}
-///Typed error responses for `delete-group`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteGroupApiError {
-    Default(Error),
-}
 ///Typed error responses for `delete-memory`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteMemoryApiError {
-    Default(Error),
-}
-///Typed error responses for `delete-plan`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeletePlanApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-schedule`. One variant per declared non-2xx response.
@@ -580,9 +465,9 @@ pub enum DeleteScheduleApiError {
 pub enum DeleteSkillApiError {
     Default(Error),
 }
-///Typed error responses for `delete-task`. One variant per declared non-2xx response.
+///Typed error responses for `delete-space`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum DeleteTaskApiError {
+pub enum DeleteSpaceApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-thread`. One variant per declared non-2xx response.
@@ -600,24 +485,9 @@ pub enum DeleteTriggerApiError {
 pub enum DeleteUploadApiError {
     Default(Error),
 }
-///Typed error responses for `delete-workflow`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteWorkflowApiError {
-    Default(Error),
-}
 ///Typed error responses for `download-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DownloadFileApiError {
-    Default(Error),
-}
-///Typed error responses for `export-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ExportFormApiError {
-    Default(Error),
-}
-///Typed error responses for `get-agent`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetAgentApiError {
     Default(Error),
 }
 ///Typed error responses for `get-binding`. One variant per declared non-2xx response.
@@ -630,34 +500,9 @@ pub enum GetBindingApiError {
 pub enum GetChannelApiError {
     Default(Error),
 }
-///Typed error responses for `get-companion-thread`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetCompanionThreadApiError {
-    Default(Error),
-}
 ///Typed error responses for `get-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetFileApiError {
-    Default(Error),
-}
-///Typed error responses for `get-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetFormApiError {
-    Default(Error),
-}
-///Typed error responses for `get-group`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetGroupApiError {
-    Default(Error),
-}
-///Typed error responses for `get-plan`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetPlanApiError {
-    Default(Error),
-}
-///Typed error responses for `get-plan-revision`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetPlanRevisionApiError {
     Default(Error),
 }
 ///Typed error responses for `get-schedule`. One variant per declared non-2xx response.
@@ -680,9 +525,9 @@ pub enum GetSettingsApiError {
 pub enum GetSkillApiError {
     Default(Error),
 }
-///Typed error responses for `get-task`. One variant per declared non-2xx response.
+///Typed error responses for `get-space`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum GetTaskApiError {
+pub enum GetSpaceApiError {
     Default(Error),
 }
 ///Typed error responses for `get-thread`. One variant per declared non-2xx response.
@@ -720,34 +565,9 @@ pub enum GetUploadConfigurationApiError {
 pub enum GetWeixinLoginApiError {
     Default(Error),
 }
-///Typed error responses for `get-workflow`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetWorkflowApiError {
-    Default(Error),
-}
-///Typed error responses for `get-workflow-revision`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetWorkflowRevisionApiError {
-    Default(Error),
-}
-///Typed error responses for `get-workflow-run`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetWorkflowRunApiError {
-    Default(Error),
-}
 ///Typed error responses for `interrupt-thread`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum InterruptThreadApiError {
-    Default(Error),
-}
-///Typed error responses for `list-agents`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListAgentsApiError {
-    Default(Error),
-}
-///Typed error responses for `list-annotations`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListAnnotationsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-bindings`. One variant per declared non-2xx response.
@@ -765,24 +585,9 @@ pub enum ListChannelRejectionsApiError {
 pub enum ListChannelsApiError {
     Default(Error),
 }
-///Typed error responses for `list-forms`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListFormsApiError {
-    Default(Error),
-}
-///Typed error responses for `list-groups`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListGroupsApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-memories`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMemoriesApiError {
-    Default(Error),
-}
-///Typed error responses for `list-plan-revisions`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListPlanRevisionsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-platforms`. One variant per declared non-2xx response.
@@ -798,6 +603,11 @@ pub enum ListScheduleRunsApiError {
 ///Typed error responses for `list-skills`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListSkillsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-spaces`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSpacesApiError {
     Default(Error),
 }
 ///Typed error responses for `list-thread-commands`. One variant per declared non-2xx response.
@@ -830,24 +640,14 @@ pub enum ListTriggerRunsApiError {
 pub enum ListUploadsApiError {
     Default(Error),
 }
-///Typed error responses for `list-workflow-revisions`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListWorkflowRevisionsApiError {
-    Default(Error),
-}
-///Typed error responses for `list-workflow-runs`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListWorkflowRunsApiError {
-    Default(Error),
-}
-///Typed error responses for `list-workflows`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListWorkflowsApiError {
-    Default(Error),
-}
 ///Typed error responses for `mark-thread-read`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum MarkThreadReadApiError {
+    Default(Error),
+}
+///Typed error responses for `move-space`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum MoveSpaceApiError {
     Default(Error),
 }
 ///Typed error responses for `pause-schedule`. One variant per declared non-2xx response.
@@ -860,9 +660,9 @@ pub enum PauseScheduleApiError {
 pub enum PauseTriggerApiError {
     Default(Error),
 }
-///Typed error responses for `publish-workflow`. One variant per declared non-2xx response.
+///Typed error responses for `place-thread`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum PublishWorkflowApiError {
+pub enum PlaceThreadApiError {
     Default(Error),
 }
 ///Typed error responses for `put-skill`. One variant per declared non-2xx response.
@@ -875,29 +675,9 @@ pub enum PutSkillApiError {
 pub enum PutUploadPartApiError {
     Default(Error),
 }
-///Typed error responses for `remind-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RemindFormApiError {
-    Default(Error),
-}
 ///Typed error responses for `renew-thread-presence`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RenewThreadPresenceApiError {
-    Default(Error),
-}
-///Typed error responses for `reply-annotation`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ReplyAnnotationApiError {
-    Default(Error),
-}
-///Typed error responses for `restore-plan-revision`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RestorePlanRevisionApiError {
-    Default(Error),
-}
-///Typed error responses for `resubmit-workflow-run`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ResubmitWorkflowRunApiError {
     Default(Error),
 }
 ///Typed error responses for `resume-schedule`. One variant per declared non-2xx response.
@@ -915,34 +695,14 @@ pub enum ResumeThreadApiError {
 pub enum ResumeTriggerApiError {
     Default(Error),
 }
-///Typed error responses for `return-form-submission`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ReturnFormSubmissionApiError {
-    Default(Error),
-}
 ///Typed error responses for `revert-thread`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RevertThreadApiError {
     Default(Error),
 }
-///Typed error responses for `rollback-workflow-revision`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RollbackWorkflowRevisionApiError {
-    Default(Error),
-}
-///Typed error responses for `rotate-agent-webhook-token`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RotateAgentWebhookTokenApiError {
-    Default(Error),
-}
 ///Typed error responses for `rotate-channel-secret`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RotateChannelSecretApiError {
-    Default(Error),
-}
-///Typed error responses for `rotate-group-webhook-token`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RotateGroupWebhookTokenApiError {
     Default(Error),
 }
 ///Typed error responses for `run-schedule`. One variant per declared non-2xx response.
@@ -960,19 +720,9 @@ pub enum RunTriggerApiError {
 pub enum SearchFilesApiError {
     Default(Error),
 }
-///Typed error responses for `search-plans`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SearchPlansApiError {
-    Default(Error),
-}
 ///Typed error responses for `search-schedules`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchSchedulesApiError {
-    Default(Error),
-}
-///Typed error responses for `search-tasks`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SearchTasksApiError {
     Default(Error),
 }
 ///Typed error responses for `search-threads`. One variant per declared non-2xx response.
@@ -995,19 +745,9 @@ pub enum SendMessageApiError {
 pub enum SetSkillEnabledApiError {
     Default(Error),
 }
-///Typed error responses for `simulate-workflow`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SimulateWorkflowApiError {
-    Default(Error),
-}
 ///Typed error responses for `stop-thread-command`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum StopThreadCommandApiError {
-    Default(Error),
-}
-///Typed error responses for `submit-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SubmitFormApiError {
     Default(Error),
 }
 ///Typed error responses for `submit-secret-input`. One variant per declared non-2xx response.
@@ -1025,21 +765,6 @@ pub enum SubmitToolResultApiError {
 pub enum SubmitWeixinVerifyCodeApiError {
     Default(Error),
 }
-///Typed error responses for `submit-workflow-run`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum SubmitWorkflowRunApiError {
-    Default(Error),
-}
-///Typed error responses for `update-agent`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateAgentApiError {
-    Default(Error),
-}
-///Typed error responses for `update-annotation`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateAnnotationApiError {
-    Default(Error),
-}
 ///Typed error responses for `update-channel`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateChannelApiError {
@@ -1048,21 +773,6 @@ pub enum UpdateChannelApiError {
 ///Typed error responses for `update-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateFileApiError {
-    Default(Error),
-}
-///Typed error responses for `update-form`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateFormApiError {
-    Default(Error),
-}
-///Typed error responses for `update-group`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateGroupApiError {
-    Default(Error),
-}
-///Typed error responses for `update-plan`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdatePlanApiError {
     Default(Error),
 }
 ///Typed error responses for `update-schedule`. One variant per declared non-2xx response.
@@ -1075,9 +785,9 @@ pub enum UpdateScheduleApiError {
 pub enum UpdateSettingsApiError {
     Default(Error),
 }
-///Typed error responses for `update-task`. One variant per declared non-2xx response.
+///Typed error responses for `update-space`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum UpdateTaskApiError {
+pub enum UpdateSpaceApiError {
     Default(Error),
 }
 ///Typed error responses for `update-thread`. One variant per declared non-2xx response.
@@ -1093,11 +803,6 @@ pub enum UpdateTriggerApiError {
 ///Typed error responses for `update-upload`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateUploadApiError {
-    Default(Error),
-}
-///Typed error responses for `update-workflow`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateWorkflowApiError {
     Default(Error),
 }
 ///Typed error responses for `upload-file`. One variant per declared non-2xx response.
@@ -1299,86 +1004,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(BackgroundToolCallApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Create tasks in batch
-    ///
-    /// Creates multiple project-shared tasks in a single transaction.
-    ///
-    /// `POST /api/v1/tasks:batch`
-    pub async fn batch_create_tasks(
-        &self,
-        request: BatchCreateTasksRequestBody,
-    ) -> Result<BatchCreateTasksResponseBody, ApiOpError<BatchCreateTasksApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/tasks:batch");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<BatchCreateTasksApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(BatchCreateTasksApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1721,92 +1346,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Withdraw (by initiator) or emergency-halt (by `assistant:workflow.halt` holder) a workflow run
-    ///
-    /// `POST /api/v1/workflow-runs/{run}:cancel`
-    pub async fn cancel_workflow_run(
-        &self,
-        run: impl AsRef<str>,
-        request: CancelWorkflowRunRequestBody,
-    ) -> Result<WorkflowRunResource, ApiOpError<CancelWorkflowRunApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflow-runs/{}:cancel",
-                __pct_encode_path_segment(run.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<CancelWorkflowRunApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CancelWorkflowRunApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Test whether a sender would be let through
     ///
     /// For checking a sender policy after changing it. Sends nothing and changes nothing: it runs exactly the same decision a real inbound message goes through, and says which rule produced the answer. The binding-code rule cannot be tested this way — whether something is a binding code depends on what the sender actually wrote.
@@ -1885,89 +1424,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CheckSenderApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Close form submissions and notify creator thread
-    ///
-    /// `POST /api/v1/forms/{form}:close`
-    pub async fn close_form(
-        &self,
-        form_2: impl AsRef<str>,
-    ) -> Result<FormResource, ApiOpError<CloseFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}:close",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<CloseFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CloseFormApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2162,165 +1618,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a project agent
-    ///
-    /// Creates a resident agent visible to the whole project, provisions its dedicated IAM service
-    /// account and `<slug>.<code8>@agents.onleaflow.cloud` mailbox, and creates its single conversation thread.
-    ///
-    /// `POST /api/v1/agents`
-    pub async fn create_agent(
-        &self,
-        request: CreateAgentRequestBody,
-    ) -> Result<AgentResource, ApiOpError<CreateAgentApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/agents");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateAgentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAgentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Create a plan annotation
-    ///
-    /// `POST /api/v1/annotations`
-    pub async fn create_annotation(
-        &self,
-        request: CreateAnnotationRequestBody,
-    ) -> Result<AnnotationResource, ApiOpError<CreateAnnotationApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/annotations");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateAnnotationApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateAnnotationApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Issue a binding code
     ///
     /// Produces a single-use code to hand to the person being bound. They send that code to the assistant from their own account on that platform, which completes the binding. A binding can only be established this way, by the person themselves — a platform account cannot be named directly. Codes expire and have to be reissued.
@@ -2486,336 +1783,10 @@ impl HttpClient {
             }))
         }
     }
-    /// Create an information collection form or template
-    ///
-    /// `POST /api/v1/forms`
-    pub async fn create_form(
-        &self,
-        request: CreateFormRequestBody,
-    ) -> Result<FormResource, ApiOpError<CreateFormApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/forms");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Create an agent group
-    ///
-    /// Creates an agent group in this project and atomically provisions its 1:1 group-lead `Agent`,
-    /// dedicated IAM service account, permanent main conversation thread, and `<slug>.<code>@agents.onleaflow.cloud` mailbox.
-    ///
-    /// `POST /api/v1/groups`
-    pub async fn create_group(
-        &self,
-        request: CreateGroupRequestBody,
-    ) -> Result<GroupResource, ApiOpError<CreateGroupApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/groups");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateGroupApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateGroupApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Create an actionable project plan
-    ///
-    /// Creates an actionable Markdown plan blueprint visible to project members and project agents
-    /// (or isolated to a specific agent group when `groupId` is set), starting at revision 1.
-    ///
-    /// `POST /api/v1/plans`
-    pub async fn create_plan(
-        &self,
-        request: CreatePlanRequestBody,
-    ) -> Result<PlanResource, ApiOpError<CreatePlanApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/plans");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreatePlanApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreatePlanApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Issue a collaborative editing ticket for a plan
-    ///
-    /// Issues a short-lived ticket for joining the Yjs collaborative WebSocket room
-    /// `/api/v1/collab/ws/{room}?ticket=...` of this plan.
-    ///
-    /// `POST /api/v1/plans/{plan}:collabTicket`
-    pub async fn create_plan_collab_ticket(
-        &self,
-        plan: impl AsRef<str>,
-    ) -> Result<PlanCollabTicketResponseBody, ApiOpError<CreatePlanCollabTicketApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/plans/{}:collabTicket",
-                __pct_encode_path_segment(plan.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<CreatePlanCollabTicketApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreatePlanCollabTicketApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Create a schedule
     ///
-    /// Creates a time-driven schedule (`now`, `at`, `interval`, or `cron`) backed by Temporal that sends
-    /// a prompt to a conversation or runs a command on an instance/Fleet machine and reports back.
+    /// Creates a time-driven schedule (`now`, `at`, `interval`, or `cron`) that sends a prompt to a
+    /// conversation or runs a command on an instance/Fleet machine and reports back.
     ///
     /// `POST /api/v1/schedules`
     pub async fn create_schedule(
@@ -2893,18 +1864,20 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a task
+    /// Create a space
     ///
-    /// Creates a project-shared task (optionally broken into subtasks via `parentId` or assigned to an
-    /// `@agent`, `@group`, or project member). Execution steps inside a task or conversation are maintained
-    /// by agents via `step__write`.
+    /// A space groups conversations on the board and can isolate memories from the rest of the
+    /// account. When `memoryScope` is omitted it defaults to `shared`. New spaces go after the
+    /// existing ones.
     ///
-    /// `POST /api/v1/tasks`
-    pub async fn create_task(
+    /// Names are unique among the caller's spaces; a duplicate fails with 409 and code SPACE_EXISTS.
+    ///
+    /// `POST /api/v1/spaces`
+    pub async fn create_space(
         &self,
-        request: CreateTaskRequestBody,
-    ) -> Result<TaskResource, ApiOpError<CreateTaskApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/tasks");
+        request: CreateSpaceRequestBody,
+    ) -> Result<SpaceResource, ApiOpError<CreateSpaceApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/spaces");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -2951,12 +1924,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<CreateTaskApiError>;
+            let typed: Option<CreateSpaceApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(CreateTaskApiError::Default(v));
+                        typed = Some(CreateSpaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3065,8 +2038,8 @@ impl HttpClient {
     }
     /// Create an event trigger
     ///
-    /// Subscribes a conversation to EventBus messages (such as cloud resource events or
-    /// `leaflow.assistant.task.updated`) with optional CEL filtering and cooldown.
+    /// Subscribes a conversation to EventBus messages (such as cloud resource events) with optional
+    /// CEL filtering and cooldown.
     ///
     /// `POST /api/v1/triggers`
     pub async fn create_trigger(
@@ -3222,84 +2195,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Create a workflow draft
-    ///
-    /// `POST /api/v1/workflows`
-    pub async fn create_workflow(
-        &self,
-        request: CreateWorkflowRequestBody,
-    ) -> Result<WorkflowResource, ApiOpError<CreateWorkflowApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/workflows");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateWorkflowApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateWorkflowApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Approve or decline tool calls
     ///
     /// Decides the tool calls the conversation is waiting on, listed in `pendingAction.itemIds`. One
@@ -3365,239 +2260,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DecideToolCallsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Approve, reject, return, add-sign, transfer, or complete an active workflow step
-    ///
-    /// `POST /api/v1/workflow-runs/{run}:decide`
-    pub async fn decide_workflow_run(
-        &self,
-        run: impl AsRef<str>,
-        request: DecideWorkflowRunRequestBody,
-    ) -> Result<WorkflowRunResource, ApiOpError<DecideWorkflowRunApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflow-runs/{}:decide",
-                __pct_encode_path_segment(run.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<DecideWorkflowRunApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DecideWorkflowRunApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Delete a project agent
-    ///
-    /// Removes the agent, its mailbox and its conversation when idle. Fails with 409 and code THREAD_RUNNING while
-    /// its conversation is running.
-    ///
-    /// `DELETE /api/v1/agents/{agent}`
-    pub async fn delete_agent(
-        &self,
-        agent: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteAgentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/agents/{}",
-                __pct_encode_path_segment(agent.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteAgentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteAgentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Delete an annotation
-    ///
-    /// `DELETE /api/v1/annotations/{annotation}`
-    pub async fn delete_annotation(
-        &self,
-        annotation: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteAnnotationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/annotations/{}",
-                __pct_encode_path_segment(annotation.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteAnnotationApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteAnnotationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3690,7 +2352,7 @@ impl HttpClient {
     }
     /// Delete a channel
     ///
-    /// The channel stops accepting inbound messages and every binding on it stops working. This operation remains available while the project is suspended or being cleaned up.
+    /// The channel stops accepting inbound messages and every binding on it stops working.
     ///
     /// `DELETE /api/v1/channels/{channel}`
     pub async fn delete_channel(
@@ -3765,7 +2427,7 @@ impl HttpClient {
     /// Remove a file from the library
     ///
     /// Hides the file from the library. Conversations that already use it keep it: the file stays
-    /// readable by id and keeps rendering in their history. Its bytes are released when the project
+    /// readable by id and keeps rendering in their history. Its bytes are released when the account
     /// is deleted. A draft is cleared for good when its expiry passes. Idempotent.
     ///
     /// `DELETE /api/v1/files/{file}`
@@ -3835,164 +2497,14 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete a form
-    ///
-    /// `DELETE /api/v1/forms/{form}`
-    pub async fn delete_form(
-        &self,
-        form_2: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Delete an agent group
-    ///
-    /// Removes the group along with its 1:1 group-lead agent, mailbox and main conversation when idle, while
-    /// detaching any member specialist agents (`groupId` becomes null) without deleting those specialist agents.
-    ///
-    /// `DELETE /api/v1/groups/{group}`
-    pub async fn delete_group(
-        &self,
-        group: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteGroupApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteGroupApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteGroupApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Delete one memory
     ///
-    /// Removes a stored memory immediately. Pass `agentId` or `groupId` when deleting a memory
-    /// belonging to a project agent or an agent group.
+    /// Removes a stored memory immediately.
     ///
     /// `DELETE /api/v1/memories/{memory}`
     pub async fn delete_memory(
         &self,
         memory: impl AsRef<str>,
-        agent_id: Option<impl AsRef<str>>,
-        group_id: Option<impl AsRef<str>>,
     ) -> Result<(), ApiOpError<DeleteMemoryApiError>> {
         let request_url = format!(
             "{}{}",
@@ -4003,18 +2515,6 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = agent_id {
-                query_params.push(("agentId".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = group_id {
-                query_params.push(("groupId".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -4053,75 +2553,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteMemoryApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Delete a project plan
-    ///
-    /// `DELETE /api/v1/plans/{plan}`
-    pub async fn delete_plan(
-        &self,
-        plan: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeletePlanApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeletePlanApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeletePlanApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4212,7 +2643,7 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete this project's skill
+    /// Delete a personal skill
     ///
     /// A built-in skill of the same name, if there was one, becomes visible again.
     ///
@@ -4286,17 +2717,24 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete a task
+    /// Delete a space
     ///
-    /// `DELETE /api/v1/tasks/{task}`
-    pub async fn delete_task(
+    /// The conversations inside are not deleted; they move to the end of the inbox. Any isolated
+    /// memories belonging to the space are removed. The inbox cannot be deleted and fails with 409
+    /// and code INBOX_READ_ONLY. Deleting a space that is already gone succeeds.
+    ///
+    /// `DELETE /api/v1/spaces/{space}`
+    pub async fn delete_space(
         &self,
-        task: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteTaskApiError>> {
+        space: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteSpaceApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
-            format!("/api/v1/tasks/{}", __pct_encode_path_segment(task.as_ref()))
+            format!(
+                "/api/v1/spaces/{}",
+                __pct_encode_path_segment(space.as_ref())
+            )
         );
         let mut req = self.http_client.delete(request_url);
         if let Some(api_key) = &self.api_key {
@@ -4331,12 +2769,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<DeleteTaskApiError>;
+            let typed: Option<DeleteSpaceApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(DeleteTaskApiError::Default(v));
+                        typed = Some(DeleteSpaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4559,78 +2997,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteUploadApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Archive or delete a workflow
-    ///
-    /// `DELETE /api/v1/workflows/{workflow}`
-    pub async fn delete_workflow(
-        &self,
-        workflow: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteWorkflowApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}",
-                __pct_encode_path_segment(workflow.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteWorkflowApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteWorkflowApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -5162,170 +3528,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Export aggregated form submissions as structured rows and CSV
-    ///
-    /// `GET /api/v1/forms/{form}:export`
-    pub async fn export_form(
-        &self,
-        form_2: impl AsRef<str>,
-    ) -> Result<ExportFormResponseBody, ApiOpError<ExportFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}:export",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ExportFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ExportFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a project agent
-    ///
-    /// `GET /api/v1/agents/{agent}`
-    pub async fn get_agent(
-        &self,
-        agent: impl AsRef<str>,
-    ) -> Result<AgentResource, ApiOpError<GetAgentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/agents/{}",
-                __pct_encode_path_segment(agent.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetAgentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetAgentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Get a binding
     ///
     /// `GET /api/v1/bindings/{binding}`
@@ -5490,84 +3692,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Get the personal companion conversation
-    ///
-    /// Returns (lazily provisioning on first access) the caller's single permanent, undeletable personal
-    /// companion conversation ("随行助手") in this project. Legacy personal conversations are archived
-    /// read-only and can be recalled on demand from the companion conversation via `thread__search` / `thread__read`.
-    ///
-    /// `GET /api/v1/threads/companion`
-    pub async fn get_companion_thread(
-        &self,
-    ) -> Result<ThreadResource, ApiOpError<GetCompanionThreadApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/companion");
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetCompanionThreadApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetCompanionThreadApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Get a file
     ///
     /// Metadata for one file. The bytes are at /api/v1/files/{file}:download.
@@ -5635,333 +3759,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetFileApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a form and viewer-visible submissions
-    ///
-    /// `GET /api/v1/forms/{form}`
-    pub async fn get_form(
-        &self,
-        form_2: impl AsRef<str>,
-    ) -> Result<FormResource, ApiOpError<GetFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get an agent group
-    ///
-    /// `GET /api/v1/groups/{group}`
-    pub async fn get_group(
-        &self,
-        group: impl AsRef<str>,
-    ) -> Result<GroupResource, ApiOpError<GetGroupApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetGroupApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetGroupApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a project plan
-    ///
-    /// `GET /api/v1/plans/{plan}`
-    pub async fn get_plan(
-        &self,
-        plan: impl AsRef<str>,
-    ) -> Result<PlanResource, ApiOpError<GetPlanApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetPlanApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetPlanApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a plan revision snapshot
-    ///
-    /// `GET /api/v1/plans/{plan}/revisions/{revision}`
-    pub async fn get_plan_revision(
-        &self,
-        plan: impl AsRef<str>,
-        revision: impl AsRef<str>,
-    ) -> Result<PlanRevisionResource, ApiOpError<GetPlanRevisionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/plans/{}/revisions/{}",
-                __pct_encode_path_segment(plan.as_ref()),
-                __pct_encode_path_segment(revision.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetPlanRevisionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetPlanRevisionApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6148,7 +3945,7 @@ impl HttpClient {
     }
     /// Get settings
     ///
-    /// The caller's assistant settings in this project. `defaultModel` is what a new conversation uses
+    /// The caller's personal assistant settings. `defaultModel` is what a new conversation uses
     /// when it names no model: the caller's choice, the platform default, or the first available model that supports tool calling.
     ///
     /// `GET /api/v1/settings`
@@ -6305,17 +4102,22 @@ impl HttpClient {
             }))
         }
     }
-    /// Get a task
+    /// Get a space
     ///
-    /// `GET /api/v1/tasks/{task}`
-    pub async fn get_task(
+    /// Its conversations are read with search-threads and `spaceId`.
+    ///
+    /// `GET /api/v1/spaces/{space}`
+    pub async fn get_space(
         &self,
-        task: impl AsRef<str>,
-    ) -> Result<TaskResource, ApiOpError<GetTaskApiError>> {
+        space: impl AsRef<str>,
+    ) -> Result<SpaceResource, ApiOpError<GetSpaceApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
-            format!("/api/v1/tasks/{}", __pct_encode_path_segment(task.as_ref()))
+            format!(
+                "/api/v1/spaces/{}",
+                __pct_encode_path_segment(space.as_ref())
+            )
         );
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
@@ -6360,12 +4162,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<GetTaskApiError>;
+            let typed: Option<GetSpaceApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetTaskApiError::Default(v));
+                        typed = Some(GetSpaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6387,7 +4189,7 @@ impl HttpClient {
     /// Get a conversation
     ///
     /// The conversation's state: model, reasoning effort, approval mode, what it is doing now, its
-    /// plan, what it is waiting for, context usage and token usage. The transcript is read separately
+    /// steps, what it is waiting for, context usage and token usage. The transcript is read separately
     /// from /items.
     ///
     /// `GET /api/v1/threads/{thread}`
@@ -6962,261 +4764,13 @@ impl HttpClient {
             }))
         }
     }
-    /// Get a workflow by id or slug
-    ///
-    /// `GET /api/v1/workflows/{workflow}`
-    pub async fn get_workflow(
-        &self,
-        workflow: impl AsRef<str>,
-    ) -> Result<WorkflowResource, ApiOpError<GetWorkflowApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}",
-                __pct_encode_path_segment(workflow.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetWorkflowApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetWorkflowApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a specific workflow revision
-    ///
-    /// `GET /api/v1/workflows/{workflow}/revisions/{revisionNumber}`
-    pub async fn get_workflow_revision(
-        &self,
-        workflow: impl AsRef<str>,
-        revision_number: i64,
-    ) -> Result<WorkflowRevisionResource, ApiOpError<GetWorkflowRevisionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}/revisions/{}",
-                __pct_encode_path_segment(workflow.as_ref()),
-                __pct_encode_path_segment(&revision_number.to_string())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetWorkflowRevisionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetWorkflowRevisionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get a workflow run with full step states, assignments, and audit events
-    ///
-    /// `GET /api/v1/workflow-runs/{run}`
-    pub async fn get_workflow_run(
-        &self,
-        run: impl AsRef<str>,
-    ) -> Result<WorkflowRunResource, ApiOpError<GetWorkflowRunApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflow-runs/{}",
-                __pct_encode_path_segment(run.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetWorkflowRunApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetWorkflowRunApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Stop the running turn
     ///
     /// Stops this conversation's running turn and discards its queued messages. Subagents keep
     /// running; stop them through their own conversations.
     ///
     /// Succeeds when nothing is running, because pressing stop races with the turn finishing on its
-    /// own. Available while the project is suspended or being cleaned up.
+    /// own.
     ///
     /// `POST /api/v1/threads/{thread}:interrupt`
     pub async fn interrupt_thread(
@@ -7271,182 +4825,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(InterruptThreadApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List project agents
-    ///
-    /// Lists the resident specialist and ungrouped agents in this project, ordered by name (group lead
-    /// backing agents are exposed on their owning `/api/v1/groups` resources). Each agent has a single
-    /// living conversation (`threadId`), an isolated IAM service account (`serviceAccountId`), a dedicated
-    /// mailbox (`mailbox`), and an inbound webhook (`webhook`). Fleet machine login and sudo permissions
-    /// are governed directly by IAM on `serviceAccountId`.
-    ///
-    /// `GET /api/v1/agents`
-    pub async fn list_agents(
-        &self,
-        group_id: Option<impl AsRef<str>>,
-    ) -> Result<AgentListResponseBody, ApiOpError<ListAgentsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/agents");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = group_id {
-                query_params.push(("groupId".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListAgentsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListAgentsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List annotations on a plan
-    ///
-    /// `GET /api/v1/annotations`
-    pub async fn list_annotations(
-        &self,
-        plan_id: impl AsRef<str>,
-        status: Option<AnnotationStatus>,
-    ) -> Result<AnnotationListResponseBody, ApiOpError<ListAnnotationsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/annotations");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("planId".to_string(), plan_id.as_ref().to_string()));
-            if let Some(v) = status {
-                query_params.push(("status".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListAnnotationsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListAnnotationsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -7757,217 +5135,30 @@ impl HttpClient {
             }))
         }
     }
-    /// List project information collection forms
-    ///
-    /// `GET /api/v1/forms`
-    pub async fn list_forms(
-        &self,
-        status: Option<FormStatus>,
-        mine: Option<ListFormsMine>,
-        is_template: Option<bool>,
-        q: Option<impl AsRef<str>>,
-    ) -> Result<FormListResponseBody, ApiOpError<ListFormsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/forms");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = status {
-                query_params.push(("status".to_string(), v.to_string()));
-            }
-            if let Some(v) = mine {
-                query_params.push(("mine".to_string(), v.to_string()));
-            }
-            if let Some(v) = is_template {
-                query_params.push(("isTemplate".to_string(), v.to_string()));
-            }
-            if let Some(v) = q {
-                query_params.push(("q".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListFormsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListFormsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List agent groups
-    ///
-    /// Lists agent groups in this project, ordered by name. Each group is an independent entity backed
-    /// 1:1 by its dedicated group-lead `Agent` (`agentId`, `threadId`, `serviceAccountId`, `mailbox`, `webhook`),
-    /// shares `@slug` mention space with project agents, holds group-scoped memories and isolated plans,
-    /// and coordinates its member specialist agents.
-    ///
-    /// `GET /api/v1/groups`
-    pub async fn list_groups(
-        &self,
-        q: Option<impl AsRef<str>>,
-    ) -> Result<GroupListResponseBody, ApiOpError<ListGroupsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/groups");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = q {
-                query_params.push(("q".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListGroupsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListGroupsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List or search stored memories
     ///
-    /// Facts remembered in this project. Without `agentId` or `groupId`, returns the current
-    /// account's private memories; with `agentId`, returns that project agent's private memories;
-    /// with `groupId`, returns shared memories belonging to that agent group. Pass `q` to rank and
-    /// filter matching memories.
+    /// Facts remembered for the caller's account or isolated spaces. Pass `q` to rank and filter
+    /// matching memories.
     ///
     /// `GET /api/v1/memories`
     pub async fn list_memories(
         &self,
-        agent_id: Option<impl AsRef<str>>,
-        group_id: Option<impl AsRef<str>>,
         q: Option<impl AsRef<str>>,
+        space_id: Option<impl AsRef<str>>,
+        scope: Option<ListMemoriesScope>,
     ) -> Result<MemoryListResponseBody, ApiOpError<ListMemoriesApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/memories");
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = agent_id {
-                query_params.push(("agentId".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = group_id {
-                query_params.push(("groupId".to_string(), v.as_ref().to_string()));
-            }
             if let Some(v) = q {
                 query_params.push(("q".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = space_id {
+                query_params.push(("spaceId".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = scope {
+                query_params.push(("scope".to_string(), v.to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -8021,104 +5212,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListMemoriesApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List plan revision snapshots
-    ///
-    /// Timestamped editing snapshots of this plan, newest first.
-    ///
-    /// `GET /api/v1/plans/{plan}/revisions`
-    pub async fn list_plan_revisions(
-        &self,
-        plan: impl AsRef<str>,
-        cursor: Option<impl AsRef<str>>,
-        limit: Option<i64>,
-    ) -> Result<PlanRevisionListResponseBody, ApiOpError<ListPlanRevisionsApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/plans/{}/revisions",
-                __pct_encode_path_segment(plan.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = cursor {
-                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListPlanRevisionsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListPlanRevisionsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8309,13 +5402,12 @@ impl HttpClient {
             }))
         }
     }
-    /// List the skills this project can use
+    /// List the skills your account can use
     ///
-    /// Everything the assistant can reach in this project, including the ones that are turned off —
-    /// an entry that disappeared once it was switched off could not be switched back on.
+    /// Everything the assistant can reach for the caller's personal account, including the ones that are
+    /// turned off — an entry that disappeared once it was switched off could not be switched back on.
     ///
-    /// `origin` says whether a skill can be edited here. Skills belonging to the project are
-    /// visible to everyone in it, whoever wrote them.
+    /// `origin` says whether a skill can be edited here. Personal skills belong to the caller's account.
     ///
     /// `GET /api/v1/skills`
     pub async fn list_skills(
@@ -8371,6 +5463,84 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListSkillsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List spaces
+    ///
+    /// The caller's spaces in their own order, inbox first. Every conversation is in exactly one
+    /// space; the inbox holds the ones nobody filed. Not paginated: the number of spaces is capped
+    /// and all of them come back at once.
+    ///
+    /// `GET /api/v1/spaces`
+    pub async fn list_spaces(
+        &self,
+    ) -> Result<SpaceListResponseBody, ApiOpError<ListSpacesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/spaces");
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSpacesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSpacesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8499,8 +5669,8 @@ impl HttpClient {
     /// all of it. Messages are never cut.
     ///
     /// When the window reaches the end, `queued` holds the messages waiting for the assistant and
-    /// `streamCursor` is set: subscribe to `thread:{id}` on /api/v1/realtime from it to follow what is
-    /// written next.
+    /// `streamCursor` is set for resuming live EventBus updates (`assistant.thread.frame`) from this
+    /// point.
     ///
     /// `GET /api/v1/threads/{thread}/items`
     pub async fn list_thread_items(
@@ -8608,7 +5778,7 @@ impl HttpClient {
     ///
     /// An outline of the messages the person sent in this conversation, from the console or a chat
     /// app, oldest first: what a timeline needs to place and preview every message without reading
-    /// the transcript. Replies, tool calls and messages from subagents, tasks or other conversations
+    /// the transcript. Replies, tool calls and messages from subagents or other conversations
     /// are not included, nor are reverted messages or messages waiting in the queue.
     ///
     /// `index` is the message's position, from 1, and matches `messageIndex` on the transcript item.
@@ -9008,291 +6178,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List immutable workflow revisions
-    ///
-    /// `GET /api/v1/workflows/{workflow}/revisions`
-    pub async fn list_workflow_revisions(
-        &self,
-        workflow: impl AsRef<str>,
-    ) -> Result<WorkflowRevisionListResponseBody, ApiOpError<ListWorkflowRevisionsApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}/revisions",
-                __pct_encode_path_segment(workflow.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListWorkflowRevisionsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListWorkflowRevisionsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List workflow runs
-    ///
-    /// `GET /api/v1/workflow-runs`
-    pub async fn list_workflow_runs(
-        &self,
-        workflow_id: Option<impl AsRef<str>>,
-        status: Option<WorkflowRunStatus>,
-        external_ref: Option<impl AsRef<str>>,
-        mine: Option<ListWorkflowRunsMine>,
-        breached_only: Option<bool>,
-        q: Option<impl AsRef<str>>,
-        cursor: Option<impl AsRef<str>>,
-        limit: Option<i64>,
-    ) -> Result<WorkflowRunListResponseBody, ApiOpError<ListWorkflowRunsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/workflow-runs");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = workflow_id {
-                query_params.push(("workflowId".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = status {
-                query_params.push(("status".to_string(), v.to_string()));
-            }
-            if let Some(v) = external_ref {
-                query_params.push(("externalRef".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = mine {
-                query_params.push(("mine".to_string(), v.to_string()));
-            }
-            if let Some(v) = breached_only {
-                query_params.push(("breachedOnly".to_string(), v.to_string()));
-            }
-            if let Some(v) = q {
-                query_params.push(("q".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = cursor {
-                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = limit {
-                query_params.push(("limit".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListWorkflowRunsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListWorkflowRunsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List project workflows
-    ///
-    /// Lists workflows in the current project. Active workflows define organization-wide governance
-    /// SOPs with deterministic DAG routing, SLA critical-path bounds, and optional mandatory personal-user sign-off.
-    ///
-    /// `GET /api/v1/workflows`
-    pub async fn list_workflows(
-        &self,
-        status: Option<WorkflowStatus>,
-        q: Option<impl AsRef<str>>,
-    ) -> Result<WorkflowListResponseBody, ApiOpError<ListWorkflowsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/workflows");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = status {
-                query_params.push(("status".to_string(), v.to_string()));
-            }
-            if let Some(v) = q {
-                query_params.push(("q".to_string(), v.as_ref().to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListWorkflowsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListWorkflowsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Mark a conversation as read
     ///
     /// Clears `unread` until the assistant replies again.
@@ -9350,6 +6235,96 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(MarkThreadReadApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Reorder a space
+    ///
+    /// Places the space before `beforeSpaceId`, or last when it is null. The inbox stays first.
+    /// Fails with 409 and code ORDER_CHANGED when `expectedVersion` is stale; read the spaces again
+    /// and retry.
+    ///
+    /// `POST /api/v1/spaces/{space}:move`
+    pub async fn move_space(
+        &self,
+        space: impl AsRef<str>,
+        request: MoveSpaceRequestBody,
+    ) -> Result<SpaceResource, ApiOpError<MoveSpaceApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/spaces/{}:move",
+                __pct_encode_path_segment(space.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<MoveSpaceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(MoveSpaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9534,27 +6509,32 @@ impl HttpClient {
             }))
         }
     }
-    /// Publish workflow draft as a new immutable active revision
+    /// Place a conversation in a space
     ///
-    /// Compiles and verifies the workflow's draft DAG (acyclicity, field type safety, mandatory personal-user
-    /// approval paths, and critical-path SLA bounds),
-    /// and publishes an immutable revision attributed to the signing personal IAM user.
+    /// Puts the conversation into this space at the given position, moving it out of the space it
+    /// was in. Give `beforeThreadId` or `afterThreadId` to place it next to a conversation of this
+    /// space; with neither it goes last. Moving does not change the conversation's activity time.
     ///
-    /// `POST /api/v1/workflows/{workflow}:publish`
-    pub async fn publish_workflow(
+    /// Subagents are not filed and fail with 409 and code SUBAGENT_NOT_FILED. Fails with 409 and code
+    /// ORDER_CHANGED when `expectedVersion` is stale.
+    ///
+    /// `PUT /api/v1/spaces/{space}/threads/{thread}`
+    pub async fn place_thread(
         &self,
-        workflow: impl AsRef<str>,
-        request: PublishWorkflowRequestBody,
-    ) -> Result<WorkflowResource, ApiOpError<PublishWorkflowApiError>> {
+        space: impl AsRef<str>,
+        thread: impl AsRef<str>,
+        request: PlaceThreadRequestBody,
+    ) -> Result<ThreadResource, ApiOpError<PlaceThreadApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
             format!(
-                "/api/v1/workflows/{}:publish",
-                __pct_encode_path_segment(workflow.as_ref())
+                "/api/v1/spaces/{}/threads/{}",
+                __pct_encode_path_segment(space.as_ref()),
+                __pct_encode_path_segment(thread.as_ref())
             )
         );
-        let mut req = self.http_client.post(request_url);
+        let mut req = self.http_client.put(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
             .header("content-type", "application/json");
@@ -9600,12 +6580,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<PublishWorkflowApiError>;
+            let typed: Option<PlaceThreadApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(PublishWorkflowApiError::Default(v));
+                        typed = Some(PlaceThreadApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9624,14 +6604,14 @@ impl HttpClient {
             }))
         }
     }
-    /// Write a skill for this project
+    /// Write a personal skill
     ///
-    /// Creates it, or replaces the project's skill of that name. The whole package goes in each
+    /// Creates it, or replaces the caller's personal skill of that name. The whole package goes in each
     /// time: files left out of a write are removed, so the stored skill is what was sent and not
     /// what accumulated.
     ///
-    /// A project skill takes precedence over a built-in one of the same name for this project only.
-    /// The built-in is untouched and reappears if the project's is deleted.
+    /// A personal skill takes precedence over a built-in one of the same name for the caller's account
+    /// only. The built-in is untouched and reappears if the personal skill is deleted.
     ///
     /// `POST /api/v1/skills`
     pub async fn put_skill(
@@ -9807,89 +6787,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Send reminders to respondents with pending or returned submissions
-    ///
-    /// `POST /api/v1/forms/{form}:remind`
-    pub async fn remind_form(
-        &self,
-        form_2: impl AsRef<str>,
-    ) -> Result<RemindFormResponseBody, ApiOpError<RemindFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}:remind",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RemindFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RemindFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Renew client presence
     ///
     /// Renews an already announced browser client while the thread is open. It does not create or replace the client catalogue.
@@ -9947,266 +6844,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RenewThreadPresenceApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Reply to an annotation thread
-    ///
-    /// `POST /api/v1/annotations/{annotation}/replies`
-    pub async fn reply_annotation(
-        &self,
-        annotation: impl AsRef<str>,
-        request: ReplyAnnotationRequestBody,
-    ) -> Result<AnnotationResource, ApiOpError<ReplyAnnotationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/annotations/{}/replies",
-                __pct_encode_path_segment(annotation.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ReplyAnnotationApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReplyAnnotationApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Restore a plan to a historical snapshot
-    ///
-    /// Saves a snapshot of the current live state if needed, then restores the plan's title and
-    /// content to the selected historical snapshot and broadcasts the update to any active Yjs session.
-    ///
-    /// `POST /api/v1/plans/{plan}/revisions/{revision}:restore`
-    pub async fn restore_plan_revision(
-        &self,
-        plan: impl AsRef<str>,
-        revision: impl AsRef<str>,
-    ) -> Result<PlanResource, ApiOpError<RestorePlanRevisionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/plans/{}/revisions/{}:restore",
-                __pct_encode_path_segment(plan.as_ref()),
-                __pct_encode_path_segment(revision.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RestorePlanRevisionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RestorePlanRevisionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Resubmit a returned workflow run after updating inputs
-    ///
-    /// `POST /api/v1/workflow-runs/{run}:resubmit`
-    pub async fn resubmit_workflow_run(
-        &self,
-        run: impl AsRef<str>,
-        request: ResubmitWorkflowRunRequestBody,
-    ) -> Result<WorkflowRunResource, ApiOpError<ResubmitWorkflowRunApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflow-runs/{}:resubmit",
-                __pct_encode_path_segment(run.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ResubmitWorkflowRunApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ResubmitWorkflowRunApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10482,94 +7119,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Return a submission to the respondent for correction
-    ///
-    /// `POST /api/v1/forms/{form}/submissions/{submission}:return`
-    pub async fn return_form_submission(
-        &self,
-        form_2: impl AsRef<str>,
-        submission: impl AsRef<str>,
-        request: ReturnFormSubmissionRequestBody,
-    ) -> Result<FormSubmissionResource, ApiOpError<ReturnFormSubmissionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}/submissions/{}:return",
-                __pct_encode_path_segment(form_2.as_ref()),
-                __pct_encode_path_segment(submission.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ReturnFormSubmissionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ReturnFormSubmissionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Revert from a given point
     ///
     /// Reverts the item at `ordinal` and everything after it. Reverted items stay in the transcript
@@ -10642,182 +7191,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RevertThreadApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Roll back workflow to a previous published revision
-    ///
-    /// Creates a new immutable published revision whose schema and DAG restore the target historical
-    /// revision, preserving audit history for runs submitted under superseded revisions.
-    ///
-    /// `POST /api/v1/workflows/{workflow}/revisions/{revisionNumber}:rollback`
-    pub async fn rollback_workflow_revision(
-        &self,
-        workflow: impl AsRef<str>,
-        revision_number: i64,
-        request: RollbackWorkflowRequestBody,
-    ) -> Result<WorkflowResource, ApiOpError<RollbackWorkflowRevisionApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}/revisions/{}:rollback",
-                __pct_encode_path_segment(workflow.as_ref()),
-                __pct_encode_path_segment(&revision_number.to_string())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RollbackWorkflowRevisionApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RollbackWorkflowRevisionApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Rotate agent inbound webhook token
-    ///
-    /// Generates or replaces the agent's inbound webhook token, invalidating the previous URL immediately, and enables the webhook.
-    ///
-    /// `POST /api/v1/agents/{agent}:rotateWebhookToken`
-    pub async fn rotate_agent_webhook_token(
-        &self,
-        agent: impl AsRef<str>,
-    ) -> Result<AgentResource, ApiOpError<RotateAgentWebhookTokenApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/agents/{}:rotateWebhookToken",
-                __pct_encode_path_segment(agent.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RotateAgentWebhookTokenApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RotateAgentWebhookTokenApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10910,91 +7283,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RotateChannelSecretApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Rotate group inbound webhook token
-    ///
-    /// Generates or replaces the group lead's inbound webhook token and enables the webhook.
-    ///
-    /// `POST /api/v1/groups/{group}:rotateWebhookToken`
-    pub async fn rotate_group_webhook_token(
-        &self,
-        group: impl AsRef<str>,
-    ) -> Result<GroupResource, ApiOpError<RotateGroupWebhookTokenApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/groups/{}:rotateWebhookToken",
-                __pct_encode_path_segment(group.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RotateGroupWebhookTokenApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RotateGroupWebhookTokenApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -11181,9 +7469,8 @@ impl HttpClient {
     }
     /// Search files
     ///
-    /// The caller's library in this project, most recently uploaded first: the files they attached to
-    /// messages, plus uploads that no message has referenced yet. Files that tools produced are not
-    /// listed here.
+    /// The caller's file library, most recently uploaded first: the files they attached to messages,
+    /// plus uploads that no message has referenced yet. Files that tools produced are not listed here.
     ///
     /// A file with no message referencing it is a draft: `draftExpiresAt` says when it is cleared.
     /// Sending a message with the id makes it permanent and that field becomes null.
@@ -11270,92 +7557,9 @@ impl HttpClient {
             }))
         }
     }
-    /// Search project plans
-    ///
-    /// Actionable Markdown plans in this project, pinned and recently updated first.
-    ///
-    /// `QUERY /api/v1/plans`
-    pub async fn search_plans(
-        &self,
-        request: SearchPlansRequestBody,
-    ) -> Result<PlanListResponseBody, ApiOpError<SearchPlansApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/plans");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<SearchPlansApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SearchPlansApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Search schedules
     ///
-    /// Time-driven schedules visible to the caller in this project, newest first.
+    /// Time-driven schedules owned by the caller's account, newest first.
     ///
     /// `QUERY /api/v1/schedules`
     pub async fn search_schedules(
@@ -11436,94 +7640,10 @@ impl HttpClient {
             }))
         }
     }
-    /// Search tasks
-    ///
-    /// Searches project-shared tasks. By default (`scope: project`), returns all tasks in the project;
-    /// `scope: mine` returns tasks assigned to the caller.
-    ///
-    /// `QUERY /api/v1/tasks`
-    pub async fn search_tasks(
-        &self,
-        request: SearchTasksRequestBody,
-    ) -> Result<TaskListResponseBody, ApiOpError<SearchTasksApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/tasks");
-        let mut req = self.http_client.request(
-            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
-            request_url,
-        );
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<SearchTasksApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SearchTasksApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Search conversations
     ///
-    /// Lists the caller's conversations in this project with their state, progress and usage. The
-    /// criteria travel in the request body. Keep the same criteria when following `nextCursor`.
+    /// Lists the caller's conversations with their state, progress and usage. The criteria travel in
+    /// the request body. Keep the same criteria when following `nextCursor`.
     ///
     /// Subagents are conversations too. They are excluded unless `parentId` or `role` asks for them.
     /// `ids` reads a bounded batch, including subagents and archived conversations, and cannot be
@@ -11613,7 +7733,7 @@ impl HttpClient {
     }
     /// Search event triggers
     ///
-    /// EventBus triggers visible to the caller in this project, newest first.
+    /// EventBus triggers owned by the caller's account, newest first.
     ///
     /// `QUERY /api/v1/triggers`
     pub async fn search_triggers(
@@ -11697,8 +7817,9 @@ impl HttpClient {
     /// Send a message
     ///
     /// Starts a turn and returns at once; a turn can run for tens of minutes and its progress arrives
-    /// on /api/v1/realtime. Sending while the assistant is working is allowed: the message is queued
-    /// and read at the next step of the running turn, and `queued` is true.
+    /// on account-level EventBus (`assistant.thread.frame`). Sending while the assistant is working is
+    /// allowed: the message is queued and read at the next step of the running turn, and `queued` is
+    /// true.
     ///
     /// Fails with 409 and code THREAD_ARCHIVED for an archived conversation.
     ///
@@ -11791,8 +7912,8 @@ impl HttpClient {
     /// Separate from writing it, because this is the frequent one: a skill that is off costs
     /// nothing and stays where it is.
     ///
-    /// Only skills belonging to the project can be switched. To keep a built-in one out of the
-    /// way, write a project skill of the same name and turn that off.
+    /// Only personal skills belonging to the caller's account can be switched. To keep a built-in one
+    /// out of the way, write a personal skill of the same name and turn that off.
     ///
     /// `PATCH /api/v1/skills/{skill}`
     pub async fn set_skill_enabled(
@@ -11860,92 +7981,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SetSkillEnabledApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Simulate workflow DAG routing and SLA against sample inputs
-    ///
-    /// `POST /api/v1/workflows/{workflow}:simulate`
-    pub async fn simulate_workflow(
-        &self,
-        workflow: impl AsRef<str>,
-        request: SimulateWorkflowRequestBody,
-    ) -> Result<SimulateWorkflowResponseBody, ApiOpError<SimulateWorkflowApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}:simulate",
-                __pct_encode_path_segment(workflow.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<SimulateWorkflowApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SimulateWorkflowApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -12033,92 +8068,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(StopThreadCommandApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Submit or update a response to an open form
-    ///
-    /// `POST /api/v1/forms/{form}/submissions`
-    pub async fn submit_form(
-        &self,
-        form_2: impl AsRef<str>,
-        request: SubmitFormRequestBody,
-    ) -> Result<FormSubmissionResource, ApiOpError<SubmitFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}/submissions",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<SubmitFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SubmitFormApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -12402,264 +8351,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Submit a new workflow run
-    ///
-    /// Validates `inputs` against the workflow's active revision schema, enforces `expectedRevision`
-    /// optimistic concurrency (returning 409 `WORKFLOW_REVISION_CONFLICT` when stale), checks
-    /// `assistant:workflow.submit` IAM authorization and `externalRef` deduplication, and returns the
-    /// created run with real-time critical-path `estimatedCompletionAt`.
-    ///
-    /// `POST /api/v1/workflow-runs`
-    pub async fn submit_workflow_run(
-        &self,
-        request: SubmitWorkflowRunRequestBody,
-    ) -> Result<WorkflowRunResource, ApiOpError<SubmitWorkflowRunApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/workflow-runs");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<SubmitWorkflowRunApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(SubmitWorkflowRunApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Update a project agent
-    ///
-    /// Updates the agent's profile, instructions, group membership, webhook/mailbox settings,
-    /// or conversation model settings. Omitted fields stay as they are; setting `groupId` to null unbinds it.
-    ///
-    /// `PATCH /api/v1/agents/{agent}`
-    pub async fn update_agent(
-        &self,
-        agent: impl AsRef<str>,
-        request: UpdateAgentRequestBody,
-    ) -> Result<AgentResource, ApiOpError<UpdateAgentApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/agents/{}",
-                __pct_encode_path_segment(agent.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateAgentApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateAgentApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Resolve, reopen, or edit an annotation
-    ///
-    /// `PATCH /api/v1/annotations/{annotation}`
-    pub async fn update_annotation(
-        &self,
-        annotation: impl AsRef<str>,
-        request: UpdateAnnotationRequestBody,
-    ) -> Result<AnnotationResource, ApiOpError<UpdateAnnotationApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/annotations/{}",
-                __pct_encode_path_segment(annotation.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateAnnotationApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateAnnotationApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Update a channel
     ///
     /// Only the fields present are changed. senderPolicy and allowFrom go together, and senderPolicy decides whether they are replaced. For platforms held open by a long-lived connection the change applies once that connection is rebuilt; for webhook platforms it applies at once.
@@ -12816,265 +8507,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateFileApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Update form metadata, deadline, or schema
-    ///
-    /// `PATCH /api/v1/forms/{form}`
-    pub async fn update_form(
-        &self,
-        form_2: impl AsRef<str>,
-        request: UpdateFormRequestBody,
-    ) -> Result<FormResource, ApiOpError<UpdateFormApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/forms/{}",
-                __pct_encode_path_segment(form_2.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateFormApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateFormApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Update an agent group
-    ///
-    /// `PATCH /api/v1/groups/{group}`
-    pub async fn update_group(
-        &self,
-        group: impl AsRef<str>,
-        request: UpdateGroupRequestBody,
-    ) -> Result<GroupResource, ApiOpError<UpdateGroupApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/groups/{}",
-                __pct_encode_path_segment(group.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateGroupApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateGroupApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Update a project plan
-    ///
-    /// Updates the plan's metadata or Markdown content and increments `revision` when changed. When
-    /// `expectedRevision` is given and does not match the current revision, fails with 409 and code
-    /// PLAN_REVISION_CONFLICT.
-    ///
-    /// `PATCH /api/v1/plans/{plan}`
-    pub async fn update_plan(
-        &self,
-        plan: impl AsRef<str>,
-        request: UpdatePlanRequestBody,
-    ) -> Result<PlanResource, ApiOpError<UpdatePlanApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!("/api/v1/plans/{}", __pct_encode_path_segment(plan.as_ref()))
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdatePlanApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdatePlanApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -13263,18 +8695,25 @@ impl HttpClient {
             }))
         }
     }
-    /// Update a task
+    /// Update a space
     ///
-    /// `PATCH /api/v1/tasks/{task}`
-    pub async fn update_task(
+    /// Renames the space, changes its `memoryScope`, or both. Omitted fields stay as they are.
+    /// Names are unique among the caller's spaces; a duplicate fails with 409 and code
+    /// SPACE_EXISTS. The inbox is read-only and fails with 409 and code INBOX_READ_ONLY.
+    ///
+    /// `PATCH /api/v1/spaces/{space}`
+    pub async fn update_space(
         &self,
-        task: impl AsRef<str>,
-        request: UpdateTaskRequestBody,
-    ) -> Result<TaskResource, ApiOpError<UpdateTaskApiError>> {
+        space: impl AsRef<str>,
+        request: UpdateSpaceRequestBody,
+    ) -> Result<SpaceResource, ApiOpError<UpdateSpaceApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
-            format!("/api/v1/tasks/{}", __pct_encode_path_segment(task.as_ref()))
+            format!(
+                "/api/v1/spaces/{}",
+                __pct_encode_path_segment(space.as_ref())
+            )
         );
         let mut req = self.http_client.patch(request_url);
         req = req
@@ -13322,12 +8761,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<UpdateTaskApiError>;
+            let typed: Option<UpdateSpaceApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(UpdateTaskApiError::Default(v));
+                        typed = Some(UpdateSpaceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -13614,99 +9053,13 @@ impl HttpClient {
             }))
         }
     }
-    /// Update workflow metadata or draft definition
-    ///
-    /// `PATCH /api/v1/workflows/{workflow}`
-    pub async fn update_workflow(
-        &self,
-        workflow: impl AsRef<str>,
-        request: UpdateWorkflowRequestBody,
-    ) -> Result<WorkflowResource, ApiOpError<UpdateWorkflowApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/workflows/{}",
-                __pct_encode_path_segment(workflow.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateWorkflowApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateWorkflowApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Upload a file
     ///
     /// The body is the file bytes themselves, not multipart, one file per request. The type is determined from the content, not from Content-Type or from the name. Put the returned id in a `file` part when sending a message.
     ///
     /// An upload that no message ever references is a draft, and drafts are collected — `draftExpiresAt` in the response says when this one goes. Sending a message with the id makes it permanent.
     ///
-    /// The returned `type` says how the assistant will see it. An `image` is read directly, and only by models that accept image input. A small `text` file is placed inline in the message. A large `text` file, and anything `binary`, arrives as a reference the assistant reads on demand — for a binary that usually means downloading it onto one of the project's cloud instances.
+    /// The returned `type` says how the assistant will see it. An `image` is read directly, and only by models that accept image input. A small `text` file is placed inline in the message. A large `text` file, and anything `binary`, arrives as a reference the assistant reads on demand — for a binary that usually means downloading it onto one of the caller's cloud instances or Fleet machines.
     ///
     /// `POST /api/v1/files`
     ///A present request body requires a concrete Content-Type; use [`Self::upload_file_with_content_type`] or the operation builder's `content_type` setter.
@@ -13806,7 +9159,7 @@ impl HttpClient {
     ///
     /// An upload that no message ever references is a draft, and drafts are collected — `draftExpiresAt` in the response says when this one goes. Sending a message with the id makes it permanent.
     ///
-    /// The returned `type` says how the assistant will see it. An `image` is read directly, and only by models that accept image input. A small `text` file is placed inline in the message. A large `text` file, and anything `binary`, arrives as a reference the assistant reads on demand — for a binary that usually means downloading it onto one of the project's cloud instances.
+    /// The returned `type` says how the assistant will see it. An `image` is read directly, and only by models that accept image input. A small `text` file is placed inline in the message. A large `text` file, and anything `binary`, arrives as a reference the assistant reads on demand — for a binary that usually means downloading it onto one of the caller's cloud instances or Fleet machines.
     ///
     /// `POST /api/v1/files`
     ///Send a raw body with a concrete Content-Type matching a declared request media range. The per-call value overrides configured Content-Type headers. When the optional body is absent, this value is ignored.
