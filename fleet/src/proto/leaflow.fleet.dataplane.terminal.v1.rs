@@ -41,7 +41,7 @@ impl ::prost::Name for ClientMessage {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ServerMessage {
     /// The message.
-    #[prost(oneof = "server_message::Message", tags = "1, 2, 3, 4, 5")]
+    #[prost(oneof = "server_message::Message", tags = "1, 2, 3, 4, 5, 6")]
     pub message: ::core::option::Option<server_message::Message>,
 }
 /// Nested message and enum types in `ServerMessage`.
@@ -67,6 +67,11 @@ pub mod server_message {
         /// the output, or NOT_FOUND once the shell has exited. The only message.
         #[prost(message, tag = "5")]
         Error(super::super::super::super::super::super::google::rpc::Status),
+        /// Screen state snapshot sent immediately after TerminalAttached and before
+        /// live TerminalOutput when the session restores the current screen state
+        /// instead of replaying raw output bytes. Does not advance the stream offset.
+        #[prost(message, tag = "6")]
+        Snapshot(super::TerminalSnapshot),
     }
 }
 impl ::prost::Name for ServerMessage {
@@ -89,6 +94,11 @@ pub struct TerminalAttach {
     /// the participant sends those answers as TerminalAnswer.
     #[prost(bool, tag = "2")]
     pub answers_queries: bool,
+    /// The participant understands TerminalSnapshot frames and prefers restoring
+    /// from a serialized screen state snapshot when attaching from the beginning
+    /// of an alternate screen or from an offset that is no longer kept.
+    #[prost(bool, tag = "3")]
+    pub accepts_snapshot: bool,
 }
 impl ::prost::Name for TerminalAttach {
     const NAME: &'static str = "TerminalAttach";
@@ -103,12 +113,13 @@ impl ::prost::Name for TerminalAttach {
 /// Where the output that follows starts.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TerminalAttached {
-    /// The offset of the first output that follows: the requested one when it
-    /// is still kept, otherwise the current end, and nothing is replayed.
+    /// The offset of the first TerminalOutput that follows: the requested one when
+    /// it is still kept and replayed, otherwise the current end.
     #[prost(uint64, tag = "1")]
     pub offset: u64,
-    /// The requested offset is no longer kept. The participant resets its terminal
-    /// (ECMA-48 RIS) before applying what follows, and the session makes the
+    /// The participant resets its terminal (ECMA-48 RIS) before applying any
+    /// TerminalSnapshot frames and TerminalOutput that follow. When the
+    /// participant did not set accepts_snapshot, the session also makes the
     /// program redraw by changing the size and back (SIGWINCH).
     #[prost(bool, tag = "2")]
     pub reset: bool,
@@ -117,7 +128,7 @@ pub struct TerminalAttached {
     pub size: ::core::option::Option<TerminalSize>,
     /// The end of the output when the participant attached: the output from
     /// offset up to here is replayed, what follows is new. Equal to offset when
-    /// nothing is replayed.
+    /// no raw output bytes are replayed.
     #[prost(uint64, tag = "4")]
     pub replay_end: u64,
 }
@@ -180,6 +191,26 @@ impl ::prost::Name for TerminalOutput {
     }
     fn type_url() -> ::prost::alloc::string::String {
         "type.googleapis.com/leaflow.fleet.dataplane.terminal.v1.TerminalOutput".into()
+    }
+}
+/// A chunk of serialized terminal screen state (VT/ANSI sequences) sent on
+/// attach before live TerminalOutput resumes at TerminalAttached.offset.
+/// Does not advance the output stream offset; queries must not be answered
+/// while applying it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TerminalSnapshot {
+    /// The bytes, at most 64 KiB.
+    #[prost(bytes = "bytes", tag = "1")]
+    pub data: ::prost::bytes::Bytes,
+}
+impl ::prost::Name for TerminalSnapshot {
+    const NAME: &'static str = "TerminalSnapshot";
+    const PACKAGE: &'static str = "leaflow.fleet.dataplane.terminal.v1";
+    fn full_name() -> ::prost::alloc::string::String {
+        "leaflow.fleet.dataplane.terminal.v1.TerminalSnapshot".into()
+    }
+    fn type_url() -> ::prost::alloc::string::String {
+        "type.googleapis.com/leaflow.fleet.dataplane.terminal.v1.TerminalSnapshot".into()
     }
 }
 /// The size of a terminal (RFC 4254 §6.7 "window-change"; struct winsize).
