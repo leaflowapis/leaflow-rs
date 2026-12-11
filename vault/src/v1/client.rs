@@ -413,6 +413,11 @@ pub enum GetKvSecretApiError {
 pub enum GetLoginApiError {
     Default(Error),
 }
+///Typed error responses for `get-secret`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetSecretApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-secure-note`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetSecureNoteApiError {
@@ -471,11 +476,6 @@ pub enum ListSshKeysApiError {
 ///Typed error responses for `list-tls-certificates`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListTlsCertificatesApiError {
-    Default(Error),
-}
-///Typed error responses for `lookup-secret`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum LookupSecretApiError {
     Default(Error),
 }
 ///Typed error responses for `reveal-api-key`. One variant per declared non-2xx response.
@@ -2324,6 +2324,88 @@ impl HttpClient {
             }))
         }
     }
+    /// Get a secret summary of any type
+    ///
+    /// `GET /api/v1/secrets/{secretId}`
+    pub async fn get_secret(
+        &self,
+        secret_id: impl AsRef<str>,
+    ) -> Result<SecretSummaryResource, ApiOpError<GetSecretApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/secrets/{}",
+                __pct_encode_path_segment(secret_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetSecretApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetSecretApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get a secure note secret
     ///
     /// `GET /api/v1/secure-notes/{secretId}`
@@ -3496,88 +3578,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListTlsCertificatesApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Look up any secret by slug
-    ///
-    /// `GET /api/v1/secrets:lookup`
-    pub async fn lookup_secret(
-        &self,
-        slug: impl AsRef<str>,
-    ) -> Result<SecretSummaryResource, ApiOpError<LookupSecretApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/secrets:lookup");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            query_params.push(("slug".to_string(), slug.as_ref().to_string()));
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<LookupSecretApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(LookupSecretApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

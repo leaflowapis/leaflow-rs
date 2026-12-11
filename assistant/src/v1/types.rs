@@ -1130,8 +1130,9 @@ pub struct SecretInputResultResource {
     pub decided_at: Option<chrono::DateTime<chrono::Utc>>,
     #[serde(rename = "fieldKeys")]
     pub field_keys: Vec<String>,
+    ///Vault secret UUID when stored (or targeted by an update); null when a create request was declined or superseded.
     #[serde(rename = "secretId")]
-    pub secret_id: String,
+    pub secret_id: Option<uuid::Uuid>,
     #[serde(rename = "secretType")]
     pub secret_type: String,
     pub status: SecretInputResultResourceStatus,
@@ -1173,9 +1174,9 @@ pub struct SecretInputRequestResource {
     pub fields: Vec<SecretInputFieldResource>,
     pub mode: SecretInputRequestResourceMode,
     pub name: String,
-    ///Id to store the secret under; the assistant chooses it.
+    ///Existing Vault secret UUID to update or rotate; null when creating a new secret.
     #[serde(rename = "secretId")]
-    pub secret_id: String,
+    pub secret_id: Option<uuid::Uuid>,
     #[serde(rename = "secretType")]
     pub secret_type: SecretInputRequestResourceSecretType,
     pub tags: Vec<String>,
@@ -1229,14 +1230,14 @@ pub enum SecretInputRequestResourceMode {
     #[default]
     #[serde(rename = "create")]
     Create,
-    #[serde(rename = "upsert")]
-    Upsert,
+    #[serde(rename = "update")]
+    Update,
 }
 impl SecretInputRequestResourceMode {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Create => "create",
-            Self::Upsert => "upsert",
+            Self::Update => "update",
         }
     }
 }
@@ -4397,15 +4398,14 @@ pub struct SubmitSecretInputRequestBody {
     ///Constraint: maxItems=32
     #[serde(rename = "fieldKeys", skip_serializing_if = "Option::is_none")]
     pub field_keys: Option<Vec<String>>,
-    ///Id of the secret, as chosen when it was stored. Required unless declined.
-    ///Constraint: maxLength=64
+    ///Secret UUID returned by Vault after storing the credential. Required unless declined.
     #[serde(
         rename = "secretId",
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub secret_id: Option<Option<String>>,
+    pub secret_id: Option<Option<uuid::Uuid>>,
     ///Constraint: maxLength=32
     #[serde(
         rename = "secretType",
