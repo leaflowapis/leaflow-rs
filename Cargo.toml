@@ -4,6 +4,7 @@ members = [
     "account",
     "assistant",
     "audit",
+    "auth",
     "billing",
     "canopy",
     "compute",
@@ -26,7 +27,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.166.0"
+version = "1.167.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"

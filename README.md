@@ -12,9 +12,13 @@ Each service is a crate named `leaflow-<service>`.
 All features are enabled by default.
 
 ```rust
-let client = leaflow_fleet::v1::HttpClient::new().with_api_key(scoped_token);
+let provider = leaflow_auth::TokenProvider::from_env()?;
+let token = provider.token().await?;
+let client = leaflow_fleet::v1::HttpClient::new().with_api_key(token);
 let machines = client.list_machines(None, None, None::<&str>).await?;
 ```
+
+`leaflow-auth` loads service account credentials from `LEAFLOW_CREDENTIALS` (file path, inline JSON, or Base64 JSON), `LEAFLOW_CREDENTIALS_BASE64`, split `LEAFLOW_SERVICE_ACCOUNT_*` env vars, or `Credentials::from_parts(...)`, caches exchanged tokens, and refreshes automatically before expiry.
 
 ## Generation
 

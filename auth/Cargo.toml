@@ -1,0 +1,36 @@
+[package]
+name = "leaflow-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+doctest = false
+
+[features]
+default = ["rest", "rustls"]
+rest = [
+    "dep:base64",
+    "dep:chrono",
+    "dep:reqwest",
+    "dep:ring",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:thiserror",
+    "dep:tokio",
+    "dep:url",
+]
+rustls = ["rest", "reqwest/rustls"]
+
+[dependencies]
+base64 = { version = "0.22", optional = true }
+chrono = { version = "0.4", features = ["serde"], optional = true }
+reqwest = { version = "0.13", default-features = false, optional = true }
+ring = { version = "0.17", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+thiserror = { version = "2", optional = true }
+tokio = { version = "1", features = ["sync", "time"], optional = true }
+url = { version = "2", optional = true }

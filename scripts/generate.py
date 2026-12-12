@@ -15,6 +15,7 @@ BUF = "1.75.0"
 REDOCLY = "2.47.0"
 DEFAULT_VERSION = "0.33.0"
 PROTO_DEPENDENCIES = {"bytes": "1", "prost": "0.14", "prost-types": "0.14"}
+HANDWRITTEN_MEMBERS = {"auth"}
 
 
 def resolve_version():
@@ -70,6 +71,8 @@ def remove_generated():
     if not manifest.exists():
         return
     for member in tomllib.loads(manifest.read_text(encoding="utf-8"))["workspace"]["members"]:
+        if member in HANDWRITTEN_MEMBERS:
+            continue
         shutil.rmtree(ROOT / member, ignore_errors=True)
 
 
@@ -215,11 +218,17 @@ def write_library(crate):
 
 
 def write_workspace(crates, version):
+    members = sorted(
+        {
+            *(str(directory) for directory in crates),
+            *(m for m in HANDWRITTEN_MEMBERS if (ROOT / m / "Cargo.toml").exists()),
+        }
+    )
     lines = [
         "[workspace]",
         'resolver = "3"',
         "members = [",
-        *[f'    "{member}",' for member in sorted(str(directory) for directory in crates)],
+        *[f'    "{member}",' for member in members],
         "]",
         "",
         "[workspace.package]",
