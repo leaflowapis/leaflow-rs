@@ -1318,6 +1318,10 @@ pub struct FeedbackRequest {
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<i64>,
+    ///Optional viewer session identifier for organic interactions outside a feed. When `attribution_token` is supplied, the feed session is inherited automatically.
+    ///Constraint: minLength=1, maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
     pub r#type: FeedbackType,
     ///Constraint: minLength=1, maxLength=200
     pub viewer_id: String,
@@ -1334,6 +1338,7 @@ impl FeedbackRequest {
             dwell_ms: None,
             occurred_at: None,
             revision: None,
+            session_id: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -1381,6 +1386,12 @@ impl FeedbackRequestBuilder {
     #[must_use]
     pub fn revision(mut self, revision: i64) -> Self {
         self.value.revision = Some(revision);
+        self
+    }
+    #[doc = concat!("Set the optional `", "session_id", "` request field.")]
+    #[must_use]
+    pub fn session_id(mut self, session_id: String) -> Self {
+        self.value.session_id = Some(session_id);
         self
     }
     /// Finish building the request model.
