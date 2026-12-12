@@ -50,6 +50,51 @@ pub struct ViewerPreferences {
     pub preferred_topics: Vec<String>,
     pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TopicAffinity {
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=128
+    pub topic: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TagAffinity {
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=64
+    pub tag: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AuthorAffinity {
+    ///Constraint: minLength=1, maxLength=200
+    pub author_id: String,
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerList {
+    pub items: Vec<ViewerSummary>,
+    pub pagination: OffsetPagination,
+    pub window: ProfileWindow,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerSummary {
+    pub activity: ViewerActivity,
+    ///Whether explicit interests or mute filters are saved for this viewer.
+    pub has_preferences: bool,
+    pub maturity: ViewerMaturity,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ViewerMaturity {
     #[default]
@@ -107,36 +152,6 @@ pub struct ViewerActivity {
     pub skips: i64,
     ///Constraint: minimum=0
     pub total_dwell_ms: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TopicAffinity {
-    ///Constraint: minimum=1
-    pub interactions: i64,
-    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=0, maximum=1
-    pub score: f64,
-    ///Constraint: minLength=1, maxLength=128
-    pub topic: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TagAffinity {
-    ///Constraint: minimum=1
-    pub interactions: i64,
-    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=0, maximum=1
-    pub score: f64,
-    ///Constraint: minLength=1, maxLength=64
-    pub tag: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AuthorAffinity {
-    ///Constraint: minLength=1, maxLength=200
-    pub author_id: String,
-    ///Constraint: minimum=1
-    pub interactions: i64,
-    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=0, maximum=1
-    pub score: f64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ViewerInteractionList {
@@ -263,25 +278,6 @@ impl AsRef<str> for TrendingType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TrainingJobList {
-    pub items: Vec<TrainingJob>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TrainingJob {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub dataset_id: uuid::Uuid,
-    pub error_code: String,
-    pub error_message: String,
-    pub finished_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
-    pub model_id: Option<uuid::Uuid>,
-    pub started_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub status: TrainingJobStatus,
-    pub trigger: TrainingJobTrigger,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct StatList {
     pub items: Vec<Statistic>,
     pub window_end: chrono::DateTime<chrono::Utc>,
@@ -362,26 +358,6 @@ pub struct RankedItem {
     ///Monotonic personalized relevance score (`0` for unindexed items preserved at the tail).
     ///Constraint: minimum=0
     pub score: f64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ModelList {
-    pub items: Vec<Model>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Model {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub id: uuid::Uuid,
-    pub metrics: ModelMetrics,
-    ///Constraint: minimum=0
-    pub samples: i64,
-    pub trained_until: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct ModelMetrics {
-    /// Additional properties matching the spec's
-    /// `additionalProperties` value schema.
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, f64>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ItemStats {
@@ -833,8 +809,6 @@ pub struct DeleteEnablementResponse {
 pub struct DatasetQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<TimestampRange>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub has_active_model: Option<bool>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<String>>,
@@ -845,6 +819,8 @@ pub struct DatasetQuery {
     ///Constraint: minItems=1, maxItems=3
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order_by: Option<Vec<DatasetSort>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub personalization_status: Option<PersonalizationStatus>,
 }
 ///Inclusive and exclusive bounds on a UTC timestamp, combined with AND.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -938,12 +914,13 @@ pub struct OffsetPagination {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Dataset {
-    pub active_model_id: Option<uuid::Uuid>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub id: uuid::Uuid,
+    ///Timestamp of the most recent automatic personalization refresh, or null before the first refresh.
     pub last_trained_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Constraint: minLength=1, maxLength=160
     pub name: String,
+    pub personalization_status: PersonalizationStatus,
     pub policy: ServingPolicy,
     ///Constraint: minimum=1
     pub revision: i64,
@@ -962,14 +939,14 @@ pub struct Dashboard {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DatasetStatus {
-    pub active_model: Option<ModelSummary>,
     pub id: uuid::Uuid,
     ///Constraint: minimum=0
     pub items: i64,
+    pub last_trained_at: Option<chrono::DateTime<chrono::Utc>>,
     pub latest_item_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub latest_job: Option<TrainingJobSummary>,
     pub metrics: DashboardMetrics,
     pub name: String,
+    pub personalization_status: PersonalizationStatus,
     ///Constraint: minimum=0
     pub public_items: i64,
     ///Constraint: minimum=1
@@ -1003,84 +980,32 @@ pub struct TrendingItem {
     ///Constraint: minimum=0
     pub velocity: f64,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TrainingJobSummary {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub error_code: String,
-    pub finished_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: uuid::Uuid,
-    pub model_id: Option<uuid::Uuid>,
-    pub status: TrainingJobStatus,
-    pub trigger: TrainingJobTrigger,
-}
+///Whether automatic personalization is warming up on early traffic (`warming`) or active (`ready`).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum TrainingJobTrigger {
+pub enum PersonalizationStatus {
     #[default]
-    #[serde(rename = "manual")]
-    Manual,
-    #[serde(rename = "scheduled")]
-    Scheduled,
+    #[serde(rename = "warming")]
+    Warming,
+    #[serde(rename = "ready")]
+    Ready,
 }
-impl TrainingJobTrigger {
+impl PersonalizationStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Manual => "manual",
-            Self::Scheduled => "scheduled",
+            Self::Warming => "warming",
+            Self::Ready => "ready",
         }
     }
 }
-impl ::std::fmt::Display for TrainingJobTrigger {
+impl ::std::fmt::Display for PersonalizationStatus {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for TrainingJobTrigger {
+impl AsRef<str> for PersonalizationStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum TrainingJobStatus {
-    #[default]
-    #[serde(rename = "queued")]
-    Queued,
-    #[serde(rename = "running")]
-    Running,
-    #[serde(rename = "succeeded")]
-    Succeeded,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "canceled")]
-    Canceled,
-}
-impl TrainingJobStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Queued => "queued",
-            Self::Running => "running",
-            Self::Succeeded => "succeeded",
-            Self::Failed => "failed",
-            Self::Canceled => "canceled",
-        }
-    }
-}
-impl ::std::fmt::Display for TrainingJobStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for TrainingJobStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ModelSummary {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub id: uuid::Uuid,
-    ///Constraint: minimum=0
-    pub samples: i64,
-    pub trained_until: chrono::DateTime<chrono::Utc>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum DashboardWindow {
@@ -1117,13 +1042,7 @@ impl AsRef<str> for DashboardWindow {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DashboardSummary {
     ///Constraint: minimum=0
-    pub active_models: i64,
-    ///Constraint: minimum=0
-    pub active_training_jobs: i64,
-    ///Constraint: minimum=0
     pub datasets: i64,
-    ///Constraint: minimum=0
-    pub failed_training_jobs_24h: i64,
     ///Constraint: minimum=0
     pub items: i64,
     pub metrics: DashboardMetrics,
@@ -1609,11 +1528,6 @@ impl AsRef<str> for ProfileWindow {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ActivateModelRequest {
-    ///Retained model version UUID to activate, or `null` to revert to baseline ranking.
-    pub model_id: Option<uuid::Uuid>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RankRequest {
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1827,5 +1741,34 @@ impl SyncItemRequestBuilder {
     /// Finish building the request model.
     pub fn build(self) -> SyncItemRequest {
         self.value
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ViewerListSort {
+    #[default]
+    #[serde(rename = "last_active")]
+    LastActive,
+    #[serde(rename = "events")]
+    Events,
+    #[serde(rename = "likes")]
+    Likes,
+}
+impl ViewerListSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::LastActive => "last_active",
+            Self::Events => "events",
+            Self::Likes => "likes",
+        }
+    }
+}
+impl ::std::fmt::Display for ViewerListSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ViewerListSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
     }
 }
