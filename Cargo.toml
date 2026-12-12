@@ -21,6 +21,7 @@ members = [
     "okdata",
     "ping",
     "ping/public",
+    "recommendation",
     "support",
     "swas",
     "swas-legacy",
@@ -28,7 +29,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.169.0"
+version = "1.170.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
