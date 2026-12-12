@@ -384,6 +384,58 @@ impl AsRef<str> for GetAmazonProductCountry {
         self.as_str()
     }
 }
+///Allowed values for the `source` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetAutohomeVideoSource {
+    #[serde(rename = "chejiahao")]
+    Chejiahao,
+    #[serde(rename = "original")]
+    Original,
+}
+impl GetAutohomeVideoSource {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Chejiahao => "chejiahao",
+            Self::Original => "original",
+        }
+    }
+}
+impl std::fmt::Display for GetAutohomeVideoSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetAutohomeVideoSource {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `type` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetDongchediPostType {
+    #[serde(rename = "article")]
+    Article,
+    #[serde(rename = "video")]
+    Video,
+}
+impl GetDongchediPostType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Article => "article",
+            Self::Video => "video",
+        }
+    }
+}
+impl std::fmt::Display for GetDongchediPostType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetDongchediPostType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `type` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum GetDouyinLiveStreamerMetricsType {
@@ -464,6 +516,815 @@ impl std::fmt::Display for GetDouyinXingtuCreatorMetricsWindow {
     }
 }
 impl AsRef<str> for GetDouyinXingtuCreatorMetricsWindow {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `country` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetGooglePlayAppCountry {
+    #[serde(rename = "us")]
+    Us,
+    #[serde(rename = "gb")]
+    Gb,
+    #[serde(rename = "de")]
+    De,
+    #[serde(rename = "fr")]
+    Fr,
+    #[serde(rename = "jp")]
+    Jp,
+    #[serde(rename = "kr")]
+    Kr,
+    #[serde(rename = "in")]
+    In,
+    #[serde(rename = "br")]
+    Br,
+    #[serde(rename = "id")]
+    Id,
+    #[serde(rename = "mx")]
+    Mx,
+    #[serde(rename = "ca")]
+    Ca,
+    #[serde(rename = "au")]
+    Au,
+}
+impl GetGooglePlayAppCountry {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Us => "us",
+            Self::Gb => "gb",
+            Self::De => "de",
+            Self::Fr => "fr",
+            Self::Jp => "jp",
+            Self::Kr => "kr",
+            Self::In => "in",
+            Self::Br => "br",
+            Self::Id => "id",
+            Self::Mx => "mx",
+            Self::Ca => "ca",
+            Self::Au => "au",
+        }
+    }
+}
+impl std::fmt::Display for GetGooglePlayAppCountry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetGooglePlayAppCountry {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleAwardsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleAwardsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleAwardsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleAwardsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleBaseLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleBaseLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleBaseLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleBaseLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleBoxOfficeLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleBoxOfficeLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleBoxOfficeLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleBoxOfficeLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleContributionQuestionsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleContributionQuestionsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleContributionQuestionsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleContributionQuestionsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleCountriesLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleCountriesLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleCountriesLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleCountriesLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleCreditsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleCreditsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleCreditsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleCreditsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleCriticsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleCriticsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleCriticsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleCriticsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleExtendedLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleExtendedLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleExtendedLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleExtendedLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleOverviewLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleOverviewLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleOverviewLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleOverviewLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitlePlotLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitlePlotLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitlePlotLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitlePlotLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleReleaseLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleReleaseLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleReleaseLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleReleaseLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleTriviaLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleTriviaLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleTriviaLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleTriviaLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetImdbTitleUserReviewsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl GetImdbTitleUserReviewsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for GetImdbTitleUserReviewsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetImdbTitleUserReviewsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `country` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum GetShopeeShopCountry {
+    #[serde(rename = "id")]
+    Id,
+    #[serde(rename = "tw")]
+    Tw,
+    #[serde(rename = "th")]
+    Th,
+    #[serde(rename = "my")]
+    My,
+    #[serde(rename = "sg")]
+    Sg,
+    #[serde(rename = "ph")]
+    Ph,
+    #[serde(rename = "vn")]
+    Vn,
+    #[serde(rename = "br")]
+    Br,
+    #[serde(rename = "mx")]
+    Mx,
+    #[serde(rename = "co")]
+    Co,
+    #[serde(rename = "cl")]
+    Cl,
+}
+impl GetShopeeShopCountry {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Id => "id",
+            Self::Tw => "tw",
+            Self::Th => "th",
+            Self::My => "my",
+            Self::Sg => "sg",
+            Self::Ph => "ph",
+            Self::Vn => "vn",
+            Self::Br => "br",
+            Self::Mx => "mx",
+            Self::Co => "co",
+            Self::Cl => "cl",
+        }
+    }
+}
+impl std::fmt::Display for GetShopeeShopCountry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for GetShopeeShopCountry {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -1111,6 +1972,58 @@ impl AsRef<str> for ListCapabilitiesCategory {
 }
 ///Allowed values for the `sort` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListDoubanTitleCommentsSort {
+    #[serde(rename = "time")]
+    Time,
+    #[serde(rename = "new_score")]
+    NewScore,
+}
+impl ListDoubanTitleCommentsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Time => "time",
+            Self::NewScore => "new_score",
+        }
+    }
+}
+impl std::fmt::Display for ListDoubanTitleCommentsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListDoubanTitleCommentsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListDoubanTitleReviewsSort {
+    #[serde(rename = "time")]
+    Time,
+    #[serde(rename = "hot")]
+    Hot,
+}
+impl ListDoubanTitleReviewsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Time => "time",
+            Self::Hot => "hot",
+        }
+    }
+}
+impl std::fmt::Display for ListDoubanTitleReviewsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListDoubanTitleReviewsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListDouyinHashtagVideosSort {
     #[serde(rename = "relevance")]
     Relevance,
@@ -1333,6 +2246,108 @@ impl AsRef<str> for ListDouyinVideoCommentsSort {
         self.as_str()
     }
 }
+///Allowed values for the `domain` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListEbayShopProductsDomain {
+    #[serde(rename = "ebay.com")]
+    EbayCom,
+    #[serde(rename = "ebay.co.uk")]
+    EbayCoUk,
+    #[serde(rename = "ebay.de")]
+    EbayDe,
+    #[serde(rename = "ebay.fr")]
+    EbayFr,
+    #[serde(rename = "ebay.it")]
+    EbayIt,
+    #[serde(rename = "ebay.es")]
+    EbayEs,
+    #[serde(rename = "ebay.com.au")]
+    EbayComAu,
+    #[serde(rename = "ebay.ca")]
+    EbayCa,
+}
+impl ListEbayShopProductsDomain {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EbayCom => "ebay.com",
+            Self::EbayCoUk => "ebay.co.uk",
+            Self::EbayDe => "ebay.de",
+            Self::EbayFr => "ebay.fr",
+            Self::EbayIt => "ebay.it",
+            Self::EbayEs => "ebay.es",
+            Self::EbayComAu => "ebay.com.au",
+            Self::EbayCa => "ebay.ca",
+        }
+    }
+}
+impl std::fmt::Display for ListEbayShopProductsDomain {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListEbayShopProductsDomain {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListFacebookGroupPostsSort {
+    #[serde(rename = "latest")]
+    Latest,
+    #[serde(rename = "top")]
+    Top,
+}
+impl ListFacebookGroupPostsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Latest => "latest",
+            Self::Top => "top",
+        }
+    }
+}
+impl std::fmt::Display for ListFacebookGroupPostsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListFacebookGroupPostsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListGithubUserReposSort {
+    #[serde(rename = "updated")]
+    Updated,
+    #[serde(rename = "created")]
+    Created,
+    #[serde(rename = "pushed")]
+    Pushed,
+    #[serde(rename = "full_name")]
+    FullName,
+}
+impl ListGithubUserReposSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Updated => "updated",
+            Self::Created => "created",
+            Self::Pushed => "pushed",
+            Self::FullName => "full_name",
+        }
+    }
+}
+impl std::fmt::Display for ListGithubUserReposSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListGithubUserReposSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `format` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListGoogleAdvertiserAdsFormat {
@@ -1361,6 +2376,343 @@ impl std::fmt::Display for ListGoogleAdvertiserAdsFormat {
     }
 }
 impl AsRef<str> for ListGoogleAdvertiserAdsFormat {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `language` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListGooglePlayAppReviewsLanguage {
+    #[serde(rename = "en")]
+    En,
+    #[serde(rename = "zh")]
+    Zh,
+    #[serde(rename = "ja")]
+    Ja,
+    #[serde(rename = "ko")]
+    Ko,
+    #[serde(rename = "de")]
+    De,
+    #[serde(rename = "fr")]
+    Fr,
+    #[serde(rename = "es")]
+    Es,
+    #[serde(rename = "pt")]
+    Pt,
+    #[serde(rename = "id")]
+    Id,
+    #[serde(rename = "ru")]
+    Ru,
+    #[serde(rename = "ar")]
+    Ar,
+}
+impl ListGooglePlayAppReviewsLanguage {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::En => "en",
+            Self::Zh => "zh",
+            Self::Ja => "ja",
+            Self::Ko => "ko",
+            Self::De => "de",
+            Self::Fr => "fr",
+            Self::Es => "es",
+            Self::Pt => "pt",
+            Self::Id => "id",
+            Self::Ru => "ru",
+            Self::Ar => "ar",
+        }
+    }
+}
+impl std::fmt::Display for ListGooglePlayAppReviewsLanguage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListGooglePlayAppReviewsLanguage {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListGooglePlayAppReviewsSort {
+    #[serde(rename = "newest")]
+    Newest,
+    #[serde(rename = "top_rated")]
+    TopRated,
+}
+impl ListGooglePlayAppReviewsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Newest => "newest",
+            Self::TopRated => "top_rated",
+        }
+    }
+}
+impl std::fmt::Display for ListGooglePlayAppReviewsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListGooglePlayAppReviewsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `chart` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbChartTitlesChart {
+    #[serde(rename = "movies")]
+    Movies,
+    #[serde(rename = "tv")]
+    Tv,
+}
+impl ListImdbChartTitlesChart {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Movies => "movies",
+            Self::Tv => "tv",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbChartTitlesChart {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbChartTitlesChart {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbChartTitlesLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl ListImdbChartTitlesLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbChartTitlesLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbChartTitlesLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `category` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbNewsCategory {
+    #[serde(rename = "top")]
+    Top,
+    #[serde(rename = "movie")]
+    Movie,
+    #[serde(rename = "tv")]
+    Tv,
+    #[serde(rename = "celebrity")]
+    Celebrity,
+}
+impl ListImdbNewsCategory {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Movie => "movie",
+            Self::Tv => "tv",
+            Self::Celebrity => "celebrity",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbNewsCategory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbNewsCategory {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbNewsLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl ListImdbNewsLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbNewsLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbNewsLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbStreamingTitlesLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl ListImdbStreamingTitlesLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbStreamingTitlesLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbStreamingTitlesLang {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `lang` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListImdbTitleSimilarLang {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "fr_CA")]
+    FrCa,
+    #[serde(rename = "fr_FR")]
+    FrFr,
+    #[serde(rename = "de_DE")]
+    DeDe,
+    #[serde(rename = "hi_IN")]
+    HiIn,
+    #[serde(rename = "it_IT")]
+    ItIt,
+    #[serde(rename = "pt_BR")]
+    PtBr,
+    #[serde(rename = "es_ES")]
+    EsEs,
+    #[serde(rename = "es_US")]
+    EsUs,
+    #[serde(rename = "es_MX")]
+    EsMx,
+}
+impl ListImdbTitleSimilarLang {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EnUs => "en_US",
+            Self::FrCa => "fr_CA",
+            Self::FrFr => "fr_FR",
+            Self::DeDe => "de_DE",
+            Self::HiIn => "hi_IN",
+            Self::ItIt => "it_IT",
+            Self::PtBr => "pt_BR",
+            Self::EsEs => "es_ES",
+            Self::EsUs => "es_US",
+            Self::EsMx => "es_MX",
+        }
+    }
+}
+impl std::fmt::Display for ListImdbTitleSimilarLang {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListImdbTitleSimilarLang {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -1473,6 +2825,119 @@ impl AsRef<str> for ListKuaishouUserVideosSort {
         self.as_str()
     }
 }
+///Allowed values for the `posted_within` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListLinkedinCompanyJobsPostedWithin {
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "today")]
+    Today,
+    #[serde(rename = "3days")]
+    Variant3days,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+}
+impl ListLinkedinCompanyJobsPostedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Today => "today",
+            Self::Variant3days => "3days",
+            Self::Week => "week",
+            Self::Month => "month",
+        }
+    }
+}
+impl std::fmt::Display for ListLinkedinCompanyJobsPostedWithin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListLinkedinCompanyJobsPostedWithin {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListLinkedinCompanyJobsSort {
+    #[serde(rename = "relevance")]
+    Relevance,
+    #[serde(rename = "date")]
+    Date,
+}
+impl ListLinkedinCompanyJobsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Relevance => "relevance",
+            Self::Date => "date",
+        }
+    }
+}
+impl std::fmt::Display for ListLinkedinCompanyJobsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListLinkedinCompanyJobsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListLinkedinCompanyPostsSort {
+    #[serde(rename = "recent")]
+    Recent,
+    #[serde(rename = "top")]
+    Top,
+}
+impl ListLinkedinCompanyPostsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Recent => "recent",
+            Self::Top => "top",
+        }
+    }
+}
+impl std::fmt::Display for ListLinkedinCompanyPostsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListLinkedinCompanyPostsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListLinkedinPostCommentsSort {
+    #[serde(rename = "relevant")]
+    Relevant,
+    #[serde(rename = "recent")]
+    Recent,
+}
+impl ListLinkedinPostCommentsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Relevant => "relevant",
+            Self::Recent => "recent",
+        }
+    }
+}
+impl std::fmt::Display for ListLinkedinPostCommentsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListLinkedinPostCommentsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `media` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListMetaAdvertiserAdsMedia {
@@ -1553,6 +3018,71 @@ impl std::fmt::Display for ListMetaAdvertiserAdsStatus {
     }
 }
 impl AsRef<str> for ListMetaAdvertiserAdsStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `category` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListNewsArticlesCategory {
+    #[serde(rename = "top")]
+    Top,
+    #[serde(rename = "domestic")]
+    Domestic,
+    #[serde(rename = "world")]
+    World,
+    #[serde(rename = "society")]
+    Society,
+    #[serde(rename = "entertainment")]
+    Entertainment,
+    #[serde(rename = "sports")]
+    Sports,
+    #[serde(rename = "military")]
+    Military,
+    #[serde(rename = "tech")]
+    Tech,
+    #[serde(rename = "finance")]
+    Finance,
+    #[serde(rename = "games")]
+    Games,
+    #[serde(rename = "auto")]
+    Auto,
+    #[serde(rename = "health")]
+    Health,
+    #[serde(rename = "ai")]
+    Ai,
+    #[serde(rename = "internet")]
+    Internet,
+    #[serde(rename = "travel")]
+    Travel,
+}
+impl ListNewsArticlesCategory {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Domestic => "domestic",
+            Self::World => "world",
+            Self::Society => "society",
+            Self::Entertainment => "entertainment",
+            Self::Sports => "sports",
+            Self::Military => "military",
+            Self::Tech => "tech",
+            Self::Finance => "finance",
+            Self::Games => "games",
+            Self::Auto => "auto",
+            Self::Health => "health",
+            Self::Ai => "ai",
+            Self::Internet => "internet",
+            Self::Travel => "travel",
+        }
+    }
+}
+impl std::fmt::Display for ListNewsArticlesCategory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListNewsArticlesCategory {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -1682,6 +3212,59 @@ impl AsRef<str> for ListRequestsStatus {
         self.as_str()
     }
 }
+///Allowed values for the `country` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListShopeeShopProductsCountry {
+    #[serde(rename = "id")]
+    Id,
+    #[serde(rename = "tw")]
+    Tw,
+    #[serde(rename = "th")]
+    Th,
+    #[serde(rename = "my")]
+    My,
+    #[serde(rename = "sg")]
+    Sg,
+    #[serde(rename = "ph")]
+    Ph,
+    #[serde(rename = "vn")]
+    Vn,
+    #[serde(rename = "br")]
+    Br,
+    #[serde(rename = "mx")]
+    Mx,
+    #[serde(rename = "co")]
+    Co,
+    #[serde(rename = "cl")]
+    Cl,
+}
+impl ListShopeeShopProductsCountry {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Id => "id",
+            Self::Tw => "tw",
+            Self::Th => "th",
+            Self::My => "my",
+            Self::Sg => "sg",
+            Self::Ph => "ph",
+            Self::Vn => "vn",
+            Self::Br => "br",
+            Self::Mx => "mx",
+            Self::Co => "co",
+            Self::Cl => "cl",
+        }
+    }
+}
+impl std::fmt::Display for ListShopeeShopProductsCountry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListShopeeShopProductsCountry {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `sort` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListTaobaoProductReviewsSort {
@@ -1745,6 +3328,32 @@ impl AsRef<str> for ListTaobaoShopProductsSort {
 }
 ///Allowed values for the `sort` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListThreadsTopicPostsSort {
+    #[serde(rename = "top")]
+    Top,
+    #[serde(rename = "recent")]
+    Recent,
+}
+impl ListThreadsTopicPostsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Recent => "recent",
+        }
+    }
+}
+impl std::fmt::Display for ListThreadsTopicPostsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListThreadsTopicPostsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListTiktokUserVideosSort {
     #[serde(rename = "latest")]
     Latest,
@@ -1765,6 +3374,125 @@ impl std::fmt::Display for ListTiktokUserVideosSort {
     }
 }
 impl AsRef<str> for ListTiktokUserVideosSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `board` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListTrendingPipixiaPostsBoard {
+    #[serde(rename = "comments")]
+    Comments,
+    #[serde(rename = "videos")]
+    Videos,
+}
+impl ListTrendingPipixiaPostsBoard {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Comments => "comments",
+            Self::Videos => "videos",
+        }
+    }
+}
+impl std::fmt::Display for ListTrendingPipixiaPostsBoard {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListTrendingPipixiaPostsBoard {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `days` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListTrendingProducthuntProductsDays {
+    #[serde(rename = "1")]
+    Variant1,
+    #[serde(rename = "7")]
+    Variant7,
+    #[serde(rename = "30")]
+    Variant30,
+}
+impl ListTrendingProducthuntProductsDays {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Variant1 => "1",
+            Self::Variant7 => "7",
+            Self::Variant30 => "30",
+        }
+    }
+}
+impl std::fmt::Display for ListTrendingProducthuntProductsDays {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListTrendingProducthuntProductsDays {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListTrustpilotCompanyReviewsSort {
+    #[serde(rename = "recency")]
+    Recency,
+    #[serde(rename = "relevance")]
+    Relevance,
+}
+impl ListTrustpilotCompanyReviewsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Recency => "recency",
+            Self::Relevance => "relevance",
+        }
+    }
+}
+impl std::fmt::Display for ListTrustpilotCompanyReviewsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListTrustpilotCompanyReviewsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `stars` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListTrustpilotCompanyReviewsStars {
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "1")]
+    Variant1,
+    #[serde(rename = "2")]
+    Variant2,
+    #[serde(rename = "3")]
+    Variant3,
+    #[serde(rename = "4")]
+    Variant4,
+    #[serde(rename = "5")]
+    Variant5,
+}
+impl ListTrustpilotCompanyReviewsStars {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Variant1 => "1",
+            Self::Variant2 => "2",
+            Self::Variant3 => "3",
+            Self::Variant4 => "4",
+            Self::Variant5 => "5",
+        }
+    }
+}
+impl std::fmt::Display for ListTrustpilotCompanyReviewsStars {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListTrustpilotCompanyReviewsStars {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2241,6 +3969,61 @@ impl AsRef<str> for LookupDouyinUserHistoryWindow {
         self.as_str()
     }
 }
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum LookupFacebookGroupPostsSort {
+    #[serde(rename = "latest")]
+    Latest,
+    #[serde(rename = "top")]
+    Top,
+}
+impl LookupFacebookGroupPostsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Latest => "latest",
+            Self::Top => "top",
+        }
+    }
+}
+impl std::fmt::Display for LookupFacebookGroupPostsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LookupFacebookGroupPostsSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `state` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum LookupGithubRepoIssuesState {
+    #[serde(rename = "open")]
+    Open,
+    #[serde(rename = "closed")]
+    Closed,
+    #[serde(rename = "all")]
+    All,
+}
+impl LookupGithubRepoIssuesState {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Open => "open",
+            Self::Closed => "closed",
+            Self::All => "all",
+        }
+    }
+}
+impl std::fmt::Display for LookupGithubRepoIssuesState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LookupGithubRepoIssuesState {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `format` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum LookupGoogleAdvertiserAdsFormat {
@@ -2269,6 +4052,32 @@ impl std::fmt::Display for LookupGoogleAdvertiserAdsFormat {
     }
 }
 impl AsRef<str> for LookupGoogleAdvertiserAdsFormat {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `sort` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum LookupLinkedinPostCommentsSort {
+    #[serde(rename = "relevant")]
+    Relevant,
+    #[serde(rename = "recent")]
+    Recent,
+}
+impl LookupLinkedinPostCommentsSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Relevant => "relevant",
+            Self::Recent => "recent",
+        }
+    }
+}
+impl std::fmt::Display for LookupLinkedinPostCommentsSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LookupLinkedinPostCommentsSort {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2386,6 +4195,44 @@ impl AsRef<str> for LookupRedditPostCommentsSort {
         self.as_str()
     }
 }
+///Allowed values for the `rating` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum LookupShopeeProductReviewsRating {
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "1")]
+    Variant1,
+    #[serde(rename = "2")]
+    Variant2,
+    #[serde(rename = "3")]
+    Variant3,
+    #[serde(rename = "4")]
+    Variant4,
+    #[serde(rename = "5")]
+    Variant5,
+}
+impl LookupShopeeProductReviewsRating {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Variant1 => "1",
+            Self::Variant2 => "2",
+            Self::Variant3 => "3",
+            Self::Variant4 => "4",
+            Self::Variant5 => "5",
+        }
+    }
+}
+impl std::fmt::Display for LookupShopeeProductReviewsRating {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LookupShopeeProductReviewsRating {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Allowed values for the `sort` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum LookupYoutubeChannelVideosSort {
@@ -2485,6 +4332,26 @@ pub enum GetAmazonProductApiError {
 pub enum GetAppStoreAppApiError {
     Default(Error),
 }
+///Typed error responses for `get-autohome-article`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetAutohomeArticleApiError {
+    Default(Error),
+}
+///Typed error responses for `get-autohome-video`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetAutohomeVideoApiError {
+    Default(Error),
+}
+///Typed error responses for `get-baijiahao-user`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetBaijiahaoUserApiError {
+    Default(Error),
+}
+///Typed error responses for `get-baijiahao-video`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetBaijiahaoVideoApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-bilibili-live-room`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetBilibiliLiveRoomApiError {
@@ -2518,6 +4385,31 @@ pub enum GetBlueskyUserApiError {
 ///Typed error responses for `get-capability`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetCapabilityApiError {
+    Default(Error),
+}
+///Typed error responses for `get-company-icp`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetCompanyIcpApiError {
+    Default(Error),
+}
+///Typed error responses for `get-company-registration`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetCompanyRegistrationApiError {
+    Default(Error),
+}
+///Typed error responses for `get-dongchedi-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetDongchediPostApiError {
+    Default(Error),
+}
+///Typed error responses for `get-douban-review`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetDoubanReviewApiError {
+    Default(Error),
+}
+///Typed error responses for `get-douban-title`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetDoubanTitleApiError {
     Default(Error),
 }
 ///Typed error responses for `get-douyin-index-brand-history`. One variant per declared non-2xx response.
@@ -2630,6 +4522,91 @@ pub enum GetDouyinXingtuVideoApiError {
 pub enum GetEnablementApiError {
     Default(Error),
 }
+///Typed error responses for `get-etsy-shop`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetEtsyShopApiError {
+    Default(Error),
+}
+///Typed error responses for `get-facebook-video-transcript`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetFacebookVideoTranscriptApiError {
+    Default(Error),
+}
+///Typed error responses for `get-google-play-app`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetGooglePlayAppApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-awards`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleAwardsApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-base`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleBaseApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-box-office`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleBoxOfficeApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-contribution-questions`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleContributionQuestionsApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-countries`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleCountriesApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-credits`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleCreditsApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-critics`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleCriticsApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-extended`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleExtendedApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-overview`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleOverviewApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-plot`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitlePlotApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-release`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleReleaseApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-trivia`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleTriviaApiError {
+    Default(Error),
+}
+///Typed error responses for `get-imdb-title-user-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetImdbTitleUserReviewsApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-instagram-post`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetInstagramPostApiError {
@@ -2643,6 +4620,21 @@ pub enum GetInstagramPostTranscriptApiError {
 ///Typed error responses for `get-instagram-user`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetInstagramUserApiError {
+    Default(Error),
+}
+///Typed error responses for `get-jd-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetJdProductApiError {
+    Default(Error),
+}
+///Typed error responses for `get-jd-product-description`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetJdProductDescriptionApiError {
+    Default(Error),
+}
+///Typed error responses for `get-jd-product-price`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetJdProductPriceApiError {
     Default(Error),
 }
 ///Typed error responses for `get-kuaishou-live-user`. One variant per declared non-2xx response.
@@ -2660,9 +4652,54 @@ pub enum GetKuaishouUserApiError {
 pub enum GetKuaishouVideoApiError {
     Default(Error),
 }
+///Typed error responses for `get-lemon8-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLemon8PostApiError {
+    Default(Error),
+}
+///Typed error responses for `get-lemon8-topic`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLemon8TopicApiError {
+    Default(Error),
+}
+///Typed error responses for `get-linkedin-ad`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLinkedinAdApiError {
+    Default(Error),
+}
+///Typed error responses for `get-linkedin-company`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLinkedinCompanyApiError {
+    Default(Error),
+}
+///Typed error responses for `get-linkedin-job`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLinkedinJobApiError {
+    Default(Error),
+}
+///Typed error responses for `get-linkedin-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLinkedinPostApiError {
+    Default(Error),
+}
+///Typed error responses for `get-linkedin-post-transcript`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLinkedinPostTranscriptApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-meta-ad`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetMetaAdApiError {
+    Default(Error),
+}
+///Typed error responses for `get-pinterest-pin`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPinterestPinApiError {
+    Default(Error),
+}
+///Typed error responses for `get-pipixia-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPipixiaPostApiError {
     Default(Error),
 }
 ///Typed error responses for `get-reddit-post`. One variant per declared non-2xx response.
@@ -2695,6 +4732,21 @@ pub enum GetRequestApiError {
 pub enum GetRequestResultApiError {
     Default(Error),
 }
+///Typed error responses for `get-shopee-shop`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetShopeeShopApiError {
+    Default(Error),
+}
+///Typed error responses for `get-similarweb-site`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetSimilarwebSiteApiError {
+    Default(Error),
+}
+///Typed error responses for `get-similarweb-site-audience`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetSimilarwebSiteAudienceApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-taobao-product`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetTaobaoProductApiError {
@@ -2708,6 +4760,11 @@ pub enum GetTelegramChannelApiError {
 ///Typed error responses for `get-telegram-message`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetTelegramMessageApiError {
+    Default(Error),
+}
+///Typed error responses for `get-threads-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetThreadsPostApiError {
     Default(Error),
 }
 ///Typed error responses for `get-tiktok-creative-center-ad`. One variant per declared non-2xx response.
@@ -2753,6 +4810,11 @@ pub enum GetToutiaoUserApiError {
 ///Typed error responses for `get-toutiao-video`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetToutiaoVideoApiError {
+    Default(Error),
+}
+///Typed error responses for `get-trustpilot-company`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetTrustpilotCompanyApiError {
     Default(Error),
 }
 ///Typed error responses for `get-twitch-live-user`. One variant per declared non-2xx response.
@@ -2920,6 +4982,26 @@ pub enum GetXiguaUserApiError {
 pub enum GetXiguaVideoApiError {
     Default(Error),
 }
+///Typed error responses for `get-yiche-article`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetYicheArticleApiError {
+    Default(Error),
+}
+///Typed error responses for `get-yiche-video`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetYicheVideoApiError {
+    Default(Error),
+}
+///Typed error responses for `get-youku-user`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetYoukuUserApiError {
+    Default(Error),
+}
+///Typed error responses for `get-youku-video`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetYoukuVideoApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-youtube-channel`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetYoutubeChannelApiError {
@@ -3000,6 +5082,11 @@ pub enum ListAmazonProductReviewsApiError {
 pub enum ListAppStoreAppReviewsApiError {
     Default(Error),
 }
+///Typed error responses for `list-autohome-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListAutohomeUserPostsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-baidu-trends`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListBaiduTrendsApiError {
@@ -3048,6 +5135,26 @@ pub enum ListBlueskyUserPostsApiError {
 ///Typed error responses for `list-capabilities`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListCapabilitiesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-capterra-product-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListCapterraProductReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-dongchedi-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListDongchediUserPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-douban-title-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListDoubanTitleCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-douban-title-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListDoubanTitleReviewsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-douyin-backup-user-videos`. One variant per declared non-2xx response.
@@ -3135,9 +5242,79 @@ pub enum ListDouyinXingtuCampaignsApiError {
 pub enum ListDouyinXingtuCreatorVideosApiError {
     Default(Error),
 }
+///Typed error responses for `list-ebay-shop-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListEbayShopProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-etsy-shop-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListEtsyShopReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-facebook-group-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListFacebookGroupPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-facebook-page-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListFacebookPagePostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-facebook-post-comment-replies`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListFacebookPostCommentRepliesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-facebook-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListFacebookPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-github-user-repos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListGithubUserReposApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-google-advertiser-ads`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListGoogleAdvertiserAdsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-google-play-app-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListGooglePlayAppReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-imdb-chart-titles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListImdbChartTitlesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-imdb-news`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListImdbNewsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-imdb-streaming-titles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListImdbStreamingTitlesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-imdb-title-similar`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListImdbTitleSimilarApiError {
+    Default(Error),
+}
+///Typed error responses for `list-indeed-company-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListIndeedCompanyReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-indeed-company-salaries`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListIndeedCompanySalariesApiError {
     Default(Error),
 }
 ///Typed error responses for `list-instagram-comment-replies`. One variant per declared non-2xx response.
@@ -3158,6 +5335,11 @@ pub enum ListInstagramPostCommentsApiError {
 ///Typed error responses for `list-instagram-user-posts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListInstagramUserPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-jd-shop-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListJdShopProductsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-kuaishou-comment-replies`. One variant per declared non-2xx response.
@@ -3190,9 +5372,74 @@ pub enum ListKuaishouUserVideosApiError {
 pub enum ListKuaishouVideoCommentsApiError {
     Default(Error),
 }
+///Typed error responses for `list-lemon8-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLemon8PostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-lemon8-trends`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLemon8TrendsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-linkedin-company-jobs`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLinkedinCompanyJobsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-linkedin-company-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLinkedinCompanyPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-linkedin-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLinkedinPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-linkedin-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLinkedinUserPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-medium-publication-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListMediumPublicationPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-medium-tag-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListMediumTagPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-medium-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListMediumUserPostsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-meta-advertiser-ads`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMetaAdvertiserAdsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-netease-music-charts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListNeteaseMusicChartsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-news-articles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListNewsArticlesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-news-local-articles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListNewsLocalArticlesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-pipixia-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListPipixiaPostCommentsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-reddit-popular-posts`. One variant per declared non-2xx response.
@@ -3230,6 +5477,21 @@ pub enum ListRedditUserSubredditsApiError {
 pub enum ListRequestsApiError {
     Default(Error),
 }
+///Typed error responses for `list-shopee-shop-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListShopeeShopProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-shopee-trends`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListShopeeTrendsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-similarweb-site-competitors`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSimilarwebSiteCompetitorsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-taobao-product-reviews`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListTaobaoProductReviewsApiError {
@@ -3243,6 +5505,26 @@ pub enum ListTaobaoShopProductsApiError {
 ///Typed error responses for `list-telegram-channel-messages`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListTelegramChannelMessagesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-threads-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListThreadsPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-threads-topic-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListThreadsTopicPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-threads-trends`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListThreadsTrendsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-threads-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListThreadsUserPostsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-tiktok-comment-replies`. One variant per declared non-2xx response.
@@ -3298,6 +5580,36 @@ pub enum ListToutiaoPostCommentsApiError {
 ///Typed error responses for `list-toutiao-trends`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListToutiaoTrendsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trending-douban-movies`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrendingDoubanMoviesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trending-douban-tv`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrendingDoubanTvApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trending-github-repos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrendingGithubReposApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trending-pipixia-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrendingPipixiaPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trending-producthunt-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrendingProducthuntProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-trustpilot-company-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListTrustpilotCompanyReviewsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-wechat-channels-backup-user-videos`. One variant per declared non-2xx response.
@@ -3520,6 +5832,11 @@ pub enum ListXiguaUserVideosApiError {
 pub enum ListXiguaVideoCommentsApiError {
     Default(Error),
 }
+///Typed error responses for `list-yiche-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListYicheUserPostsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-youtube-channel-posts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListYoutubeChannelPostsApiError {
@@ -3580,6 +5897,16 @@ pub enum ListZhihuUserFollowersApiError {
 pub enum ListZhihuUserPinsApiError {
     Default(Error),
 }
+///Typed error responses for `lookup-airbnb-listing`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupAirbnbListingApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-airbnb-listing-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupAirbnbListingReviewsApiError {
+    Default(Error),
+}
 ///Typed error responses for `lookup-app-store-app`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupAppStoreAppApiError {
@@ -3618,6 +5945,36 @@ pub enum LookupBlueskyUserApiError {
 ///Typed error responses for `lookup-bluesky-user-posts`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupBlueskyUserPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-booking-hotel`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupBookingHotelApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-booking-hotel-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupBookingHotelReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-dailymotion-channel`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupDailymotionChannelApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-dailymotion-channel-videos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupDailymotionChannelVideosApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-dailymotion-video`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupDailymotionVideoApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-dailymotion-video-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupDailymotionVideoCommentsApiError {
     Default(Error),
 }
 ///Typed error responses for `lookup-douyin-backup-user-videos`. One variant per declared non-2xx response.
@@ -3660,6 +6017,86 @@ pub enum LookupDouyinVideoMetricsApiError {
 pub enum LookupDouyinXingtuVideoApiError {
     Default(Error),
 }
+///Typed error responses for `lookup-ebay-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupEbayProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-etsy-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupEtsyProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-facebook-group-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupFacebookGroupPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-facebook-page`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupFacebookPageApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-facebook-page-reels`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupFacebookPageReelsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-facebook-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupFacebookPostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-facebook-video-transcript`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupFacebookVideoTranscriptApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-g2-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupG2ProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-g2-product-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupG2ProductReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-github-issue-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGithubIssueCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-github-repo`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGithubRepoApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-github-repo-issues`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGithubRepoIssuesApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-glassdoor-company`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGlassdoorCompanyApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-glassdoor-company-jobs`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGlassdoorCompanyJobsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-glassdoor-company-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGlassdoorCompanyReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-glassdoor-company-salaries`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupGlassdoorCompanySalariesApiError {
+    Default(Error),
+}
 ///Typed error responses for `lookup-google-advertiser-ads`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupGoogleAdvertiserAdsApiError {
@@ -3690,6 +6127,31 @@ pub enum LookupKuaishouVideoApiError {
 pub enum LookupKuaishouVideoCommentsApiError {
     Default(Error),
 }
+///Typed error responses for `lookup-lemon8-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupLemon8PostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-linkedin-ad`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupLinkedinAdApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-linkedin-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupLinkedinPostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-linkedin-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupLinkedinPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-linkedin-post-transcript`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupLinkedinPostTranscriptApiError {
+    Default(Error),
+}
 ///Typed error responses for `lookup-meta-ad`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupMetaAdApiError {
@@ -3698,6 +6160,36 @@ pub enum LookupMetaAdApiError {
 ///Typed error responses for `lookup-meta-advertiser-ads`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupMetaAdvertiserAdsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-naver-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupNaverPostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-naver-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupNaverPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-pinterest-board-pins`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupPinterestBoardPinsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-pinterest-pin`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupPinterestPinApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-producthunt-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupProducthuntProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-producthunt-product-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupProducthuntProductReviewsApiError {
     Default(Error),
 }
 ///Typed error responses for `lookup-reddit-post`. One variant per declared non-2xx response.
@@ -3715,9 +6207,84 @@ pub enum LookupRedditPostCommentsApiError {
 pub enum LookupRedditPostTranscriptApiError {
     Default(Error),
 }
+///Typed error responses for `lookup-shopee-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupShopeeProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-shopee-product-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupShopeeProductReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-soundcloud-track`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSoundcloudTrackApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-soundcloud-user`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSoundcloudUserApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-spotify-artist`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSpotifyArtistApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-spotify-track`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSpotifyTrackApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-substack-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSubstackPostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-substack-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSubstackPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-substack-publication`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSubstackPublicationApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-substack-publication-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupSubstackPublicationPostsApiError {
+    Default(Error),
+}
 ///Typed error responses for `lookup-telegram-message`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupTelegramMessageApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-temu-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupTemuProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-threads-post`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupThreadsPostApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-threads-post-comments`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupThreadsPostCommentsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-threads-user`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupThreadsUserApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-threads-user-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupThreadsUserPostsApiError {
     Default(Error),
 }
 ///Typed error responses for `lookup-tiktok-shop-product`. One variant per declared non-2xx response.
@@ -3758,6 +6325,26 @@ pub enum LookupToutiaoUserApiError {
 ///Typed error responses for `lookup-toutiao-video`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupToutiaoVideoApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-tripadvisor-place`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupTripadvisorPlaceApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-tripadvisor-place-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupTripadvisorPlaceReviewsApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-walmart-product`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupWalmartProductApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-walmart-product-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupWalmartProductReviewsApiError {
     Default(Error),
 }
 ///Typed error responses for `lookup-wechat-channels-video`. One variant per declared non-2xx response.
@@ -3840,6 +6427,16 @@ pub enum LookupXiguaVideoApiError {
 pub enum LookupXiguaVideoCommentsApiError {
     Default(Error),
 }
+///Typed error responses for `lookup-yelp-place`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupYelpPlaceApiError {
+    Default(Error),
+}
+///Typed error responses for `lookup-yelp-place-reviews`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum LookupYelpPlaceReviewsApiError {
+    Default(Error),
+}
 ///Typed error responses for `lookup-youtube-channel`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum LookupYoutubeChannelApiError {
@@ -3895,9 +6492,54 @@ pub enum LookupZhihuQuestionApiError {
 pub enum LookupZhihuQuestionAnswersApiError {
     Default(Error),
 }
+///Typed error responses for `query-ai-search-baidu-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchBaiduAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-deepseek-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchDeepseekAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-doubao-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchDoubaoAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-kimi-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchKimiAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-qwen-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchQwenAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-qwen-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchQwenProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ai-search-yuanbao-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryAiSearchYuanbaoAnswersApiError {
+    Default(Error),
+}
 ///Typed error responses for `query-douyin-index-keywords-history`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum QueryDouyinIndexKeywordsHistoryApiError {
+    Default(Error),
+}
+///Typed error responses for `query-ebay-product-sold`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryEbayProductSoldApiError {
+    Default(Error),
+}
+///Typed error responses for `search-airbnb-listings`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchAirbnbListingsApiError {
     Default(Error),
 }
 ///Typed error responses for `search-alibaba-1688-products`. One variant per declared non-2xx response.
@@ -3915,6 +6557,21 @@ pub enum SearchAliexpressProductsApiError {
 pub enum SearchAmazonProductsApiError {
     Default(Error),
 }
+///Typed error responses for `search-autohome-articles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchAutohomeArticlesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-baijiahao-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchBaijiahaoPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-baijiahao-users`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchBaijiahaoUsersApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-bilibili-videos`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchBilibiliVideosApiError {
@@ -3923,6 +6580,26 @@ pub enum SearchBilibiliVideosApiError {
 ///Typed error responses for `search-bluesky-users`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchBlueskyUsersApiError {
+    Default(Error),
+}
+///Typed error responses for `search-booking-hotels`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchBookingHotelsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-dailymotion-videos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchDailymotionVideosApiError {
+    Default(Error),
+}
+///Typed error responses for `search-dongchedi-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchDongchediPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-dongchedi-users`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchDongchediUsersApiError {
     Default(Error),
 }
 ///Typed error responses for `search-douyin-backup-videos`. One variant per declared non-2xx response.
@@ -3955,14 +6632,64 @@ pub enum SearchDouyinVideosApiError {
 pub enum SearchDouyinXingtuCreatorsApiError {
     Default(Error),
 }
+///Typed error responses for `search-ebay-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchEbayProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-etsy-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchEtsyProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-facebook-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchFacebookPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-g2-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchG2ProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-github-issues`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchGithubIssuesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-glassdoor-companies`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchGlassdoorCompaniesApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-google-advertisers`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchGoogleAdvertisersApiError {
     Default(Error),
 }
+///Typed error responses for `search-google-play-apps`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchGooglePlayAppsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-indeed-jobs`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchIndeedJobsApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-instagram-users`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchInstagramUsersApiError {
+    Default(Error),
+}
+///Typed error responses for `search-iqiyi-videos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchIqiyiVideosApiError {
+    Default(Error),
+}
+///Typed error responses for `search-jd-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchJdProductsApiError {
     Default(Error),
 }
 ///Typed error responses for `search-kuaishou-users`. One variant per declared non-2xx response.
@@ -3975,9 +6702,59 @@ pub enum SearchKuaishouUsersApiError {
 pub enum SearchKuaishouVideosApiError {
     Default(Error),
 }
+///Typed error responses for `search-lemon8-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchLemon8PostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-linkedin-ads`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchLinkedinAdsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-linkedin-jobs`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchLinkedinJobsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-linkedin-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchLinkedinPostsApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-meta-ads`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchMetaAdsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-naver-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchNaverPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-news-articles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchNewsArticlesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-pinterest-pins`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchPinterestPinsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-pipixia-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchPipixiaPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-quora-answers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchQuoraAnswersApiError {
+    Default(Error),
+}
+///Typed error responses for `search-quora-questions`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchQuoraQuestionsApiError {
     Default(Error),
 }
 ///Typed error responses for `search-reddit-posts`. One variant per declared non-2xx response.
@@ -3985,9 +6762,44 @@ pub enum SearchMetaAdsApiError {
 pub enum SearchRedditPostsApiError {
     Default(Error),
 }
+///Typed error responses for `search-shopee-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchShopeeProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-soundcloud-tracks`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchSoundcloudTracksApiError {
+    Default(Error),
+}
+///Typed error responses for `search-spotify-tracks`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchSpotifyTracksApiError {
+    Default(Error),
+}
+///Typed error responses for `search-substack-publications`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchSubstackPublicationsApiError {
+    Default(Error),
+}
 ///Typed error responses for `search-taobao-products`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchTaobaoProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-temu-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTemuProductsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-threads-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchThreadsPostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-threads-users`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchThreadsUsersApiError {
     Default(Error),
 }
 ///Typed error responses for `search-tiktok-ads`. One variant per declared non-2xx response.
@@ -4013,6 +6825,16 @@ pub enum SearchTiktokUsersApiError {
 ///Typed error responses for `search-tiktok-videos`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchTiktokVideosApiError {
+    Default(Error),
+}
+///Typed error responses for `search-tripadvisor-places`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchTripadvisorPlacesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-walmart-products`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchWalmartProductsApiError {
     Default(Error),
 }
 ///Typed error responses for `search-wechat-accounts`. One variant per declared non-2xx response.
@@ -4108,6 +6930,26 @@ pub enum SearchXiaohongshuUsersApiError {
 ///Typed error responses for `search-xigua-videos`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SearchXiguaVideosApiError {
+    Default(Error),
+}
+///Typed error responses for `search-yelp-places`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchYelpPlacesApiError {
+    Default(Error),
+}
+///Typed error responses for `search-yiche-posts`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchYichePostsApiError {
+    Default(Error),
+}
+///Typed error responses for `search-yiche-users`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchYicheUsersApiError {
+    Default(Error),
+}
+///Typed error responses for `search-youku-videos`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SearchYoukuVideosApiError {
     Default(Error),
 }
 ///Typed error responses for `search-youtube-channels`. One variant per declared non-2xx response.
@@ -5114,6 +7956,450 @@ impl HttpClient {
             }))
         }
     }
+    /// Autohome article
+    ///
+    /// One Autohome (Chejiahao) article by ID: title, summary, author, publish time, views, likes and comments.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/autohome/articles/{article_id}`
+    pub async fn get_autohome_article(
+        &self,
+        article_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetAutohomeArticleApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/autohome/articles/{}",
+                __pct_encode_path_segment(article_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetAutohomeArticleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetAutohomeArticleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Autohome video details
+    ///
+    /// One Autohome video by ID: title, description, author, topic, publish time, views, likes, comments and the video file.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/autohome/videos/{video_id}`
+    pub async fn get_autohome_video(
+        &self,
+        video_id: impl AsRef<str>,
+        source: Option<GetAutohomeVideoSource>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetAutohomeVideoApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/autohome/videos/{}",
+                __pct_encode_path_segment(video_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = source {
+                query_params.push(("source".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetAutohomeVideoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetAutohomeVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Baijiahao account profile
+    ///
+    /// A Baijiahao account by ID (uk): name, avatar, bio, verification, followers, posts and likes.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/baijiahao/users/{user_id}`
+    pub async fn get_baijiahao_user(
+        &self,
+        user_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<GetBaijiahaoUserApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/baijiahao/users/{}",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetBaijiahaoUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetBaijiahaoUserApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Baijiahao video details
+    ///
+    /// One Baijiahao video by ID: title, author and followers, publish time, duration, plays, likes, comments and the video file.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/baijiahao/videos/{video_id}`
+    pub async fn get_baijiahao_video(
+        &self,
+        video_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetBaijiahaoVideoApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/baijiahao/videos/{}",
+                __pct_encode_path_segment(video_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetBaijiahaoVideoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetBaijiahaoVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Bilibili live room
     ///
     /// A Bilibili live room by its number or live.bilibili.com link: whether it is live, title, the host's user ID and followers, start time, the room's popularity score, area, tags and cover. A room playing recordings between sessions counts as offline. Give id or url.
@@ -5840,6 +9126,560 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetCapabilityApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Chinese website ICP filing
+    ///
+    /// A website's ICP filing in China: filing number, site name, the company or person who filed it, owner type and when it was approved.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/company/icp/{domain}`
+    pub async fn get_company_icp(
+        &self,
+        domain: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<IcpRecordResponse, ApiOpError<GetCompanyIcpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/company/icp/{}",
+                __pct_encode_path_segment(domain.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetCompanyIcpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetCompanyIcpApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Chinese company registration
+    ///
+    /// A Chinese company's business registration by name or unified social credit code: credit code, status, type, legal representative, registered capital, founding and approval dates, registering authority, industry, address and business scope.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/company/registration/{company}`
+    pub async fn get_company_registration(
+        &self,
+        company: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CompanyResponse, ApiOpError<GetCompanyRegistrationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/company/registration/{}",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetCompanyRegistrationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetCompanyRegistrationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dongchedi post details
+    ///
+    /// One Dongchedi article or video by ID: title, description, author, publish time, reads, likes, comments and shares.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/dongchedi/posts/{post_id}`
+    pub async fn get_dongchedi_post(
+        &self,
+        post_id: impl AsRef<str>,
+        r#type: Option<GetDongchediPostType>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetDongchediPostApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dongchedi/posts/{}",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = r#type {
+                query_params.push(("type".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetDongchediPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetDongchediPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban review details
+    ///
+    /// One Douban long-form review in full by review ID, with stars, time and likes. The reviewer is not named.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/douban/reviews/{review_id}`
+    pub async fn get_douban_review(
+        &self,
+        review_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewResponse, ApiOpError<GetDoubanReviewApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/douban/reviews/{}",
+                __pct_encode_path_segment(review_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetDoubanReviewApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetDoubanReviewApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban title details
+    ///
+    /// A film or series on Douban by subject ID: rating and its count, year, genres, countries, runtime, directors, cast and plot.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/douban/titles/{title_id}`
+    pub async fn get_douban_title(
+        &self,
+        title_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetDoubanTitleApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/douban/titles/{}",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetDoubanTitleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetDoubanTitleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8272,6 +12112,1936 @@ impl HttpClient {
             }))
         }
     }
+    /// Etsy shop profile
+    ///
+    /// An Etsy shop by name: where it is, active listings, the year it opened on Etsy and whether it is a Star Seller.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/etsy/shops/{shop}`
+    pub async fn get_etsy_shop(
+        &self,
+        shop: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ShopResponse, ApiOpError<GetEtsyShopApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/etsy/shops/{}",
+                __pct_encode_path_segment(shop.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetEtsyShopApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetEtsyShopApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook video transcript
+    ///
+    /// What is said in a public Facebook video or reel, by link or video number, with timestamps. Taken from the video's captions when it has them, otherwise transcribed from its sound for videos up to two minutes.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/facebook/videos/{video_id}/transcript`
+    pub async fn get_facebook_video_transcript(
+        &self,
+        video_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TranscriptResponse, ApiOpError<GetFacebookVideoTranscriptApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/facebook/videos/{}/transcript",
+                __pct_encode_path_segment(video_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetFacebookVideoTranscriptApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetFacebookVideoTranscriptApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Google Play app details
+    ///
+    /// One Android app by package name: name, developer, price, stars and the count of each star rating, reviews, installs, category, content rating, ads and in-app purchases, version, release and update dates, screenshots and the full description.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/google-play/apps/{app_id}`
+    pub async fn get_google_play_app(
+        &self,
+        app_id: impl AsRef<str>,
+        country: Option<GetGooglePlayAppCountry>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<GetGooglePlayAppApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/google-play/apps/{}",
+                __pct_encode_path_segment(app_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = country {
+                query_params.push(("country".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetGooglePlayAppApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetGooglePlayAppApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb title details
+    ///
+    /// A film or series on IMDb by title ID: rating and votes, year, type, genres, countries, runtime, poster, directors, leading cast and plot.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}`
+    pub async fn get_imdb_title(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb awards summary
+    ///
+    /// An IMDb title's awards record: wins, nominations and the headline award (ext.awards).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/awards`
+    pub async fn get_imdb_title_awards(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleAwardsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleAwardsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/awards",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleAwardsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleAwardsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb title basics
+    ///
+    /// The basics of an IMDb title, light and quick: title, type, year, rating and poster.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/base`
+    pub async fn get_imdb_title_base(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleBaseLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleBaseApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/base",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleBaseApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleBaseApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb box office
+    ///
+    /// An IMDb title's reported box office: budget, opening weekend and gross, domestic and worldwide (ext.box_office).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/box-office`
+    pub async fn get_imdb_title_box_office(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleBoxOfficeLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleBoxOfficeApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/box-office",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleBoxOfficeApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleBoxOfficeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb contribution questions
+    ///
+    /// The data IMDb asks contributors to add for a title: which facts are missing (ext.questions).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/contribution-questions`
+    pub async fn get_imdb_title_contribution_questions(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleContributionQuestionsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleContributionQuestionsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/contribution-questions",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleContributionQuestionsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleContributionQuestionsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb countries of origin
+    ///
+    /// Countries of origin of an IMDb title (countries).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/countries`
+    pub async fn get_imdb_title_countries(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleCountriesLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleCountriesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/countries",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleCountriesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleCountriesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb top cast and crew
+    ///
+    /// The principal cast and crew of an IMDb title: directors, writers and leading cast with their characters (ext.credits).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/credits`
+    pub async fn get_imdb_title_credits(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleCreditsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleCreditsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/credits",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleCreditsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleCreditsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb critic reviews summary
+    ///
+    /// How critics received an IMDb title: Metascore and critic review counts (ext.critics).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/critics`
+    pub async fn get_imdb_title_critics(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleCriticsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleCriticsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/critics",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleCriticsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleCriticsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb extended details
+    ///
+    /// More about an IMDb title than the details: the core fields plus extended metadata (production, certificates, keywords and more) in ext.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/extended`
+    pub async fn get_imdb_title_extended(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleExtendedLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleExtendedApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/extended",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleExtendedApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleExtendedApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb title overview
+    ///
+    /// IMDb's consolidated overview of a title: the core fields with the overview page's extra blocks in ext.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/overview`
+    pub async fn get_imdb_title_overview(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleOverviewLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleOverviewApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/overview",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleOverviewApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleOverviewApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb plot
+    ///
+    /// The plot of an IMDb title (summary), with the outlines IMDb has in ext.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/plot`
+    pub async fn get_imdb_title_plot(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitlePlotLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitlePlotApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/plot",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitlePlotApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitlePlotApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb release expectation
+    ///
+    /// Release information for an IMDb title: release date and where, and how anticipated it is (ext.release).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/release`
+    pub async fn get_imdb_title_release(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleReleaseLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleReleaseApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/release",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleReleaseApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleReleaseApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb title trivia
+    ///
+    /// Trivia, goofs and quotes IMDb shows under "Did you know" for a title (ext.did_you_know).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/trivia`
+    pub async fn get_imdb_title_trivia(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleTriviaLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleTriviaApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/trivia",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleTriviaApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleTriviaApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb user reviews summary
+    ///
+    /// How audiences received an IMDb title: rating, votes, user review count and IMDb's review summary, without reviewers (ext.user_reviews).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/user-reviews`
+    pub async fn get_imdb_title_user_reviews(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<GetImdbTitleUserReviewsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleResponse, ApiOpError<GetImdbTitleUserReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/user-reviews",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetImdbTitleUserReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetImdbTitleUserReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Instagram post detail
     ///
     /// One post or reel by shortcode or link: caption, author, likes, comments and plays, images, and the other authors of a collab post. Give id or url.
@@ -8584,6 +14354,336 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetInstagramUserApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// JD.com product details
+    ///
+    /// One JD.com product by ID: title, price and list price, main images, brand, category, item properties, the variants (SKUs) with price and stock, the description images, and the shop. When the full page cannot be read, a shorter one comes back with title, price, images, brand and shop, and empty properties, variants and description images.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/jd/products/{product_id}`
+    pub async fn get_jd_product(
+        &self,
+        product_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<GetJdProductApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/jd/products/{}",
+                __pct_encode_path_segment(product_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetJdProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetJdProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// JD.com product description
+    ///
+    /// The long description of a JD.com product by ID: every description image (the picture story under the main images) and the item's attribute table, in ext. No title or price: jd.products.get has those.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/jd/products/{product_id}/description`
+    pub async fn get_jd_product_description(
+        &self,
+        product_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductMediaResponse, ApiOpError<GetJdProductDescriptionApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/jd/products/{}/description",
+                __pct_encode_path_segment(product_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetJdProductDescriptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetJdProductDescriptionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// JD.com product price
+    ///
+    /// The current JD.com price of one product: its ID, link and price in yuan, nothing else. For price tracking.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/jd/products/{product_id}/price`
+    pub async fn get_jd_product_price(
+        &self,
+        product_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductListResponse, ApiOpError<GetJdProductPriceApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/jd/products/{}/price",
+                __pct_encode_path_segment(product_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetJdProductPriceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetJdProductPriceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8932,6 +15032,776 @@ impl HttpClient {
             }))
         }
     }
+    /// Lemon8 post details
+    ///
+    /// One Lemon8 post by ID or link: title, text, all images, publish time, views, likes, saves, comments, shares and region, and the creator with their followers.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/lemon8/posts/{post_id}`
+    pub async fn get_lemon8_post(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetLemon8PostApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/lemon8/posts/{}",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLemon8PostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLemon8PostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Lemon8 topic details
+    ///
+    /// One Lemon8 topic by its ID: name, description, link, total views and followers (in ext).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/lemon8/topics/{topic_id}`
+    pub async fn get_lemon8_topic(
+        &self,
+        topic_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TopicResponse, ApiOpError<GetLemon8TopicApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/lemon8/topics/{}",
+                __pct_encode_path_segment(topic_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLemon8TopicApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLemon8TopicApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn ad details
+    ///
+    /// One ad in LinkedIn's Ad Library: advertiser, headline, copy, image or video file, call to action, who paid for it and the targeting LinkedIn publishes (language, location, audience).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/ads/{ad_id}`
+    pub async fn get_linkedin_ad(
+        &self,
+        ad_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AdResponse, ApiOpError<GetLinkedinAdApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/ads/{}",
+                __pct_encode_path_segment(ad_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLinkedinAdApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLinkedinAdApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn company page
+    ///
+    /// A company's public LinkedIn page: name, description, industry, size, employees on LinkedIn, followers, headquarters, website and specialties. id is what linkedin.companies.jobs.list takes.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/companies/{company}`
+    pub async fn get_linkedin_company(
+        &self,
+        company: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<GetLinkedinCompanyApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/companies/{}",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLinkedinCompanyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLinkedinCompanyApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn job details
+    ///
+    /// One LinkedIn job posting by ID, with the full description.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/jobs/{job_id}`
+    pub async fn get_linkedin_job(
+        &self,
+        job_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<JobResponse, ApiOpError<GetLinkedinJobApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/jobs/{}",
+                __pct_encode_path_segment(job_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLinkedinJobApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLinkedinJobApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn post details
+    ///
+    /// One public LinkedIn post or article by link or activity number: text, title, hashtags, links, images or video, publish time, likes and comments, and the author with their followers.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts/{post_id}`
+    pub async fn get_linkedin_post(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetLinkedinPostApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/posts/{}",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLinkedinPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLinkedinPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn video transcript
+    ///
+    /// What is said in the video of a public LinkedIn post, as plain text (no timestamps). Returns 404 NOT_FOUND with no charge when the post has no video or speech.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts/{post_id}/transcript`
+    pub async fn get_linkedin_post_transcript(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TranscriptResponse, ApiOpError<GetLinkedinPostTranscriptApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/posts/{}/transcript",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLinkedinPostTranscriptApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLinkedinPostTranscriptApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Meta Ad Library ad detail
     ///
     /// One ad of the Meta Ad Library by its library ID or link: advertiser, copy, images and videos, landing page, platforms, first and last day shown, and whether it is still running. Give id or url.
@@ -9024,6 +15894,226 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetMetaAdApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pinterest pin details
+    ///
+    /// One pin by ID or link: title, description, full-size image or video, publish time, saves, shares and reactions, the link it points to, its board, and the account that saved it.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/pinterest/pins/{pin_id}`
+    pub async fn get_pinterest_pin(
+        &self,
+        pin_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetPinterestPinApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/pinterest/pins/{}",
+                __pct_encode_path_segment(pin_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPinterestPinApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPinterestPinApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pipixia post details
+    ///
+    /// One Pipixia post by ID: text, link, time, author, views, likes, comments and shares.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/pipixia/posts/{post_id}`
+    pub async fn get_pipixia_post(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetPipixiaPostApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/pipixia/posts/{}",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPipixiaPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPipixiaPostApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9650,6 +16740,340 @@ impl HttpClient {
             }))
         }
     }
+    /// Shopee shop profile
+    ///
+    /// A Shopee shop: name, logo, location, followers, rating, response rate, number of products and whether it is an official or preferred shop.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/shopee/shops/{shop}`
+    pub async fn get_shopee_shop(
+        &self,
+        shop: impl AsRef<str>,
+        country: Option<GetShopeeShopCountry>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ShopResponse, ApiOpError<GetShopeeShopApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/shopee/shops/{}",
+                __pct_encode_path_segment(shop.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = country {
+                query_params.push(("country".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetShopeeShopApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetShopeeShopApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Similarweb website traffic
+    ///
+    /// A website's traffic estimate by domain: monthly visits, global, country and category rank, bounce rate, pages per visit, visit length, top countries, traffic sources, top search keywords and similar sites.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/similarweb/sites/{domain}`
+    pub async fn get_similarweb_site(
+        &self,
+        domain: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<SiteTrafficResponse, ApiOpError<GetSimilarwebSiteApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/similarweb/sites/{}",
+                __pct_encode_path_segment(domain.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetSimilarwebSiteApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetSimilarwebSiteApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Similarweb website audience
+    ///
+    /// Who visits a website: the split by gender and age, the other sites, topics and categories they visit, the technologies the site runs, and its organic versus paid search share.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/similarweb/sites/{domain}/audience`
+    pub async fn get_similarweb_site_audience(
+        &self,
+        domain: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<SiteTrafficResponse, ApiOpError<GetSimilarwebSiteAudienceApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/similarweb/sites/{}/audience",
+                __pct_encode_path_segment(domain.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetSimilarwebSiteAudienceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetSimilarwebSiteAudienceApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Taobao product details
     ///
     /// One Taobao or Tmall product by ID: title, price, all main images and the video, item properties, the variants (SKUs) with their prices and stock, where it ships from, and the shop. Stock reads at most 200, so 200 means 200 or more.
@@ -9964,6 +17388,116 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetTelegramMessageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads post details
+    ///
+    /// One Threads post by ID, short code or link: text, all images, publish time, likes, replies, reposts, quotes and shares, and the author.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/posts/{post_id}`
+    pub async fn get_threads_post(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetThreadsPostApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/threads/posts/{}",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetThreadsPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetThreadsPostApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -10962,6 +18496,116 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetToutiaoVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Trustpilot company profile
+    ///
+    /// A business on Trustpilot by its website: TrustScore, number of reviews, the share of each star rating, categories, country, and whether it is claimed and replies to bad reviews.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/trustpilot/companies/{company}`
+    pub async fn get_trustpilot_company(
+        &self,
+        company: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ShopResponse, ApiOpError<GetTrustpilotCompanyApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/trustpilot/companies/{}",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetTrustpilotCompanyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetTrustpilotCompanyApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -14647,6 +22291,446 @@ impl HttpClient {
             }))
         }
     }
+    /// Yiche article details
+    ///
+    /// One Yiche article by ID: title, full text, author, publish time and comments.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/yiche/articles/{article_id}`
+    pub async fn get_yiche_article(
+        &self,
+        article_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetYicheArticleApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/yiche/articles/{}",
+                __pct_encode_path_segment(article_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetYicheArticleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetYicheArticleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yiche video details
+    ///
+    /// One Yiche video by ID: title, description, author, publish time, duration, plays and comments.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/yiche/videos/{video_id}`
+    pub async fn get_yiche_video(
+        &self,
+        video_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetYicheVideoApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/yiche/videos/{}",
+                __pct_encode_path_segment(video_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetYicheVideoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetYicheVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Youku creator account
+    ///
+    /// A Youku creator's public account by UID: name, avatar, bio, followers and video count.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/youku/users/{user_id}`
+    pub async fn get_youku_user(
+        &self,
+        user_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<GetYoukuUserApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/youku/users/{}",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetYoukuUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetYoukuUserApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Youku video details
+    ///
+    /// One Youku video by ID: title, description, cover, duration, views, likes and comments where shown, uploader and publish time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/youku/videos/{video_id}`
+    pub async fn get_youku_video(
+        &self,
+        video_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<GetYoukuVideoApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/youku/videos/{}",
+                __pct_encode_path_segment(video_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetYoukuVideoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetYoukuVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// YouTube channel profile
     ///
     /// A channel by ID or handle: name, handle, description, avatar, verification, subscribers and video count, and under ext its total views, the day it joined, the links in its About section, country and banner. Subscribers are rounded as YouTube shows them (15.1M comes back as 15100000), and so is the video count now and then (6.2K); ext.followers_text and ext.posts_text keep the text as shown. Give id or username.
@@ -16471,6 +24555,120 @@ impl HttpClient {
             }))
         }
     }
+    /// Autohome author posts
+    ///
+    /// An Autohome original author's posts by author ID, 10 a page, newest first: title, summary, publish time, views, likes and comments.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/autohome/users/{user_id}/posts`
+    pub async fn list_autohome_user_posts(
+        &self,
+        user_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListAutohomeUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/autohome/users/{}/posts",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListAutohomeUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListAutohomeUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Baidu hot search
     ///
     /// Baidu hot search: the 50 searches rising most across China right now, with rank and heat.
@@ -17575,6 +25773,466 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListCapabilitiesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Capterra software reviews
+    ///
+    /// User reviews of a software product on Capterra: stars, title, pros and cons, and the date. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/capterra/products/{company}/reviews`
+    pub async fn list_capterra_product_reviews(
+        &self,
+        company: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListCapterraProductReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/capterra/products/{}/reviews",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListCapterraProductReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListCapterraProductReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dongchedi account posts
+    ///
+    /// A Dongchedi account's latest posts by account ID, up to 100 in one page: title, type, publish time, reads, likes, comments, saves and shares; the account's name and avatar ride on each post.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/dongchedi/users/{user_id}/posts`
+    pub async fn list_dongchedi_user_posts(
+        &self,
+        user_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListDongchediUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/dongchedi/users/{}/posts",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListDongchediUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListDongchediUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban short comments
+    ///
+    /// Short comments on a Douban film or series: text, stars, time and likes, newest first or by the latest ratings. Commenters are not named.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/douban/titles/{title_id}/comments`
+    pub async fn list_douban_title_comments(
+        &self,
+        title_id: impl AsRef<str>,
+        sort: Option<ListDoubanTitleCommentsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListDoubanTitleCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/douban/titles/{}/comments",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListDoubanTitleCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListDoubanTitleCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban long reviews
+    ///
+    /// Long-form reviews of a Douban film or series: title and excerpt, stars, time and likes, newest or most popular first. Reviewers are not named.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/douban/titles/{title_id}/reviews`
+    pub async fn list_douban_title_reviews(
+        &self,
+        title_id: impl AsRef<str>,
+        sort: Option<ListDoubanTitleReviewsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListDoubanTitleReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/douban/titles/{}/reviews",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListDoubanTitleReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListDoubanTitleReviewsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -19505,6 +28163,819 @@ impl HttpClient {
             }))
         }
     }
+    /// eBay seller listings
+    ///
+    /// What an eBay seller has listed: title, price, shipping and photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/ebay/shops/{seller}/products`
+    pub async fn list_ebay_shop_products(
+        &self,
+        seller: impl AsRef<str>,
+        domain: Option<ListEbayShopProductsDomain>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductPageResponse, ApiOpError<ListEbayShopProductsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/ebay/shops/{}/products",
+                __pct_encode_path_segment(seller.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = domain {
+                query_params.push(("domain".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListEbayShopProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListEbayShopProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Etsy shop reviews
+    ///
+    /// Buyers' reviews of an Etsy shop, newest first: stars, text, date and the listing each is about (its title in variant, its ID in product_id). No buyer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/etsy/shops/{shop}/reviews`
+    pub async fn list_etsy_shop_reviews(
+        &self,
+        shop: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListEtsyShopReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/etsy/shops/{}/reviews",
+                __pct_encode_path_segment(shop.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListEtsyShopReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListEtsyShopReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook group posts
+    ///
+    /// Posts in a public Facebook group, a few a page, newest or top first: text, picture or video, reactions by kind, comments, views and time. Who posted is left out: group members are private people.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/facebook/groups/{group_id}/posts`
+    pub async fn list_facebook_group_posts(
+        &self,
+        group_id: impl AsRef<str>,
+        sort: Option<ListFacebookGroupPostsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListFacebookGroupPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/facebook/groups/{}/posts",
+                __pct_encode_path_segment(group_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListFacebookGroupPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListFacebookGroupPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook page posts
+    ///
+    /// A public Facebook page's posts, newest first: text, link, time, reactions, comments and shares.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/facebook/pages/{page_id}/posts`
+    pub async fn list_facebook_page_posts(
+        &self,
+        page_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListFacebookPagePostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/facebook/pages/{}/posts",
+                __pct_encode_path_segment(page_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListFacebookPagePostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListFacebookPagePostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook comment replies
+    ///
+    /// Replies under one comment of a public Facebook post: text, time and reactions. Repliers are not named.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/facebook/posts/{post_id}/comments/{comment_id}/replies`
+    pub async fn list_facebook_post_comment_replies(
+        &self,
+        post_id: impl AsRef<str>,
+        comment_id: impl AsRef<str>,
+        expansion_token: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentListResponse, ApiOpError<ListFacebookPostCommentRepliesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/facebook/posts/{}/comments/{}/replies",
+                __pct_encode_path_segment(post_id.as_ref()),
+                __pct_encode_path_segment(comment_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push((
+                "expansion_token".to_string(),
+                expansion_token.as_ref().to_string(),
+            ));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListFacebookPostCommentRepliesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListFacebookPostCommentRepliesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook post comments
+    ///
+    /// Comments under a public Facebook post: text, time, reactions and reply count. Commenters are not named. ext.expansion_token is what facebook.comments.replies.list takes.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/facebook/posts/{post_id}/comments`
+    pub async fn list_facebook_post_comments(
+        &self,
+        post_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<ListFacebookPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/facebook/posts/{}/comments",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListFacebookPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListFacebookPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub account repositories
+    ///
+    /// The public repositories of a GitHub account or organization: name, description, stars, forks, language, and when each was created and last pushed.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/github/users/{username}/repos`
+    pub async fn list_github_user_repos(
+        &self,
+        username: impl AsRef<str>,
+        sort: Option<ListGithubUserReposSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListGithubUserReposApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/github/users/{}/repos",
+                __pct_encode_path_segment(username.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListGithubUserReposApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListGithubUserReposApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Google advertiser ads
     ///
     /// An advertiser's ads in the Google Ads Transparency Center (Search, YouTube, Display, Shopping, Maps, Play), by advertiser ID or by the brand's website domain: format, preview image, first and last time shown. 40 ads a page.
@@ -19609,6 +29080,796 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListGoogleAdvertiserAdsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Google Play app reviews
+    ///
+    /// Users' reviews of an Android app on Google Play, newest or highest rated first, in one language: stars, text, date and thumbs-up votes. No reviewer names or pictures.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/google-play/apps/{app_id}/reviews`
+    pub async fn list_google_play_app_reviews(
+        &self,
+        app_id: impl AsRef<str>,
+        language: Option<ListGooglePlayAppReviewsLanguage>,
+        sort: Option<ListGooglePlayAppReviewsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListGooglePlayAppReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/google-play/apps/{}/reviews",
+                __pct_encode_path_segment(app_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = language {
+                query_params.push(("language".to_string(), v.to_string()));
+            }
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListGooglePlayAppReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListGooglePlayAppReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb Top 250
+    ///
+    /// IMDb's Top 250 films or TV series, ranked: title, year, rating, votes, runtime, genres and poster.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/charts/titles`
+    pub async fn list_imdb_chart_titles(
+        &self,
+        chart: Option<ListImdbChartTitlesChart>,
+        lang: Option<ListImdbChartTitlesLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleListResponse, ApiOpError<ListImdbChartTitlesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/imdb/charts/titles");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = chart {
+                query_params.push(("chart".to_string(), v.to_string()));
+            }
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListImdbChartTitlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListImdbChartTitlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb news
+    ///
+    /// Entertainment news on IMDb by section (top, movies, TV, celebrities): headline, text, image, source and time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/news`
+    pub async fn list_imdb_news(
+        &self,
+        category: Option<ListImdbNewsCategory>,
+        lang: Option<ListImdbNewsLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListImdbNewsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/imdb/news");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = category {
+                query_params.push(("category".to_string(), v.to_string()));
+            }
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListImdbNewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListImdbNewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb streaming picks
+    ///
+    /// Titles IMDb picks on Prime Video right now: title, type, year, rating and poster.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/streaming/titles`
+    pub async fn list_imdb_streaming_titles(
+        &self,
+        lang: Option<ListImdbStreamingTitlesLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleListResponse, ApiOpError<ListImdbStreamingTitlesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/imdb/streaming/titles");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListImdbStreamingTitlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListImdbStreamingTitlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// IMDb similar titles
+    ///
+    /// Titles IMDb recommends alongside a title: title, type, year, rating and poster.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/imdb/titles/{title_id}/similar`
+    pub async fn list_imdb_title_similar(
+        &self,
+        title_id: impl AsRef<str>,
+        lang: Option<ListImdbTitleSimilarLang>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitleListResponse, ApiOpError<ListImdbTitleSimilarApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/imdb/titles/{}/similar",
+                __pct_encode_path_segment(title_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lang {
+                query_params.push(("lang".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListImdbTitleSimilarApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListImdbTitleSimilarApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Indeed company reviews
+    ///
+    /// Employees' ratings of a company on Indeed: stars, the review's headline, helpful votes and date. No reviewer names, job titles or locations.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/indeed/companies/{company}/reviews`
+    pub async fn list_indeed_company_reviews(
+        &self,
+        company: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListIndeedCompanyReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/indeed/companies/{}/reviews",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListIndeedCompanyReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListIndeedCompanyReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Indeed salaries by job title
+    ///
+    /// Pay at a company by job title, as Indeed aggregates it: average pay, currency and pay period. Aggregates only, no individual reports.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/indeed/companies/{company}/salaries`
+    pub async fn list_indeed_company_salaries(
+        &self,
+        company: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<JobPageResponse, ApiOpError<ListIndeedCompanySalariesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/indeed/companies/{}/salaries",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListIndeedCompanySalariesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListIndeedCompanySalariesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -20071,6 +30332,120 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListInstagramUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// JD.com shop products
+    ///
+    /// The products a JD.com shop sells, 24 a page: each product's ID, title and link, plus the shop's name. Prices are omitted; look up individual product IDs with jd.products.prices.get or jd.products.get.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/jd/shops/{shop_id}/products`
+    pub async fn list_jd_shop_products(
+        &self,
+        shop_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductPageResponse, ApiOpError<ListJdShopProductsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/jd/shops/{}/products",
+                __pct_encode_path_segment(shop_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListJdShopProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListJdShopProductsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -20751,6 +31126,1040 @@ impl HttpClient {
             }))
         }
     }
+    /// Lemon8 post comments
+    ///
+    /// The comments on a Lemon8 post, 20 a page: text, time posted, likes and replies. No commenter. Optionally pass author_id (ext.author_id from the post) to skip the extra post lookup; metering is unchanged.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/lemon8/posts/{post_id}/comments`
+    pub async fn list_lemon8_post_comments(
+        &self,
+        post_id: impl AsRef<str>,
+        author_id: Option<impl AsRef<str>>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<ListLemon8PostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/lemon8/posts/{}/comments",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = author_id {
+                query_params.push(("author_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLemon8PostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLemon8PostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Lemon8 hot searches
+    ///
+    /// Lemon8's hot search terms right now, about 10, in rank order. No heat number is shown.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/lemon8/trends`
+    pub async fn list_lemon8_trends(
+        &self,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TrendListResponse, ApiOpError<ListLemon8TrendsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/lemon8/trends");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLemon8TrendsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLemon8TrendsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn company jobs
+    ///
+    /// The jobs a company has open on LinkedIn, optionally by keyword and place: the same fields as job search.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/companies/{company}/jobs`
+    pub async fn list_linkedin_company_jobs(
+        &self,
+        company: impl AsRef<str>,
+        query: Option<impl AsRef<str>>,
+        location: Option<impl AsRef<str>>,
+        posted_within: Option<ListLinkedinCompanyJobsPostedWithin>,
+        sort: Option<ListLinkedinCompanyJobsSort>,
+        remote_only: Option<bool>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<JobPageResponse, ApiOpError<ListLinkedinCompanyJobsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/companies/{}/jobs",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = query {
+                query_params.push(("query".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = location {
+                query_params.push(("location".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = posted_within {
+                query_params.push(("posted_within".to_string(), v.to_string()));
+            }
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = remote_only {
+                query_params.push(("remote_only".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLinkedinCompanyJobsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLinkedinCompanyJobsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn company posts
+    ///
+    /// A company page's posts, 10 a page, newest first or top: text, images or video cover, publish time, likes, comments and shares, and the company with its followers.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/companies/{company}/posts`
+    pub async fn list_linkedin_company_posts(
+        &self,
+        company: impl AsRef<str>,
+        sort: Option<ListLinkedinCompanyPostsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListLinkedinCompanyPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/companies/{}/posts",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLinkedinCompanyPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLinkedinCompanyPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn post comments
+    ///
+    /// Comments under a public LinkedIn post, 10 a page, most relevant or newest first: text, time, reactions (total and by kind) and reply count. Commenters are not named.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts/{post_id}/comments`
+    pub async fn list_linkedin_post_comments(
+        &self,
+        post_id: impl AsRef<str>,
+        sort: Option<ListLinkedinPostCommentsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<ListLinkedinPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/posts/{}/comments",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLinkedinPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLinkedinPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn member posts
+    ///
+    /// A LinkedIn member's public posts, newest first, 20 a page: text, images, video or document, reactions, comments and reposts, and time posted. Posts only: no profile, work history or contacts.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/users/{username}/posts`
+    pub async fn list_linkedin_user_posts(
+        &self,
+        username: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListLinkedinUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/linkedin/users/{}/posts",
+                __pct_encode_path_segment(username.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLinkedinUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLinkedinUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Medium publication articles
+    ///
+    /// The latest articles of a Medium publication: title, subtitle, author, date, cover image, tags and whether it is for members only.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/medium/publications/{publication}/posts`
+    pub async fn list_medium_publication_posts(
+        &self,
+        publication: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListMediumPublicationPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/medium/publications/{}/posts",
+                __pct_encode_path_segment(publication.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListMediumPublicationPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListMediumPublicationPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Medium articles by tag
+    ///
+    /// The latest Medium articles under a tag: title, subtitle, author, date, cover image, tags and whether it is for members only.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/medium/tags/{tag}/posts`
+    pub async fn list_medium_tag_posts(
+        &self,
+        tag: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListMediumTagPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/medium/tags/{}/posts",
+                __pct_encode_path_segment(tag.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListMediumTagPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListMediumTagPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Medium author articles
+    ///
+    /// The latest articles of a Medium author: title, subtitle, date, cover image, tags and whether it is for members only.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/medium/users/{username}/posts`
+    pub async fn list_medium_user_posts(
+        &self,
+        username: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListMediumUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/medium/users/{}/posts",
+                __pct_encode_path_segment(username.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListMediumUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListMediumUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Meta advertiser ads
     ///
     /// The ads one advertiser (a Facebook page) runs in the Meta Ad Library, by the page ID or the brand's name: copy, creative, landing page, platforms and dates. The way to see what a competitor is running now.
@@ -20863,6 +32272,454 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListMetaAdvertiserAdsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// NetEase Cloud Music charts
+    ///
+    /// The top 20 of the NetEase Cloud Music rising chart: song, artists, album, length, cover and link, with the chart's plays and followers in ext.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/netease-music/charts`
+    pub async fn list_netease_music_charts(
+        &self,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MusicListResponse, ApiOpError<ListNeteaseMusicChartsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/netease-music/charts");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListNeteaseMusicChartsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListNeteaseMusicChartsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Chinese news by category
+    ///
+    /// The latest Chinese news in a category — top stories, domestic, world, society, entertainment, sports, military, tech, finance, games, auto, health, AI, internet or travel: headline, source, publish time, link and picture, newest first.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/news/articles`
+    pub async fn list_news_articles(
+        &self,
+        category: Option<ListNewsArticlesCategory>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<NewsArticlePageResponse, ApiOpError<ListNewsArticlesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/news/articles");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = category {
+                query_params.push(("category".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListNewsArticlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListNewsArticlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Chinese local news by region
+    ///
+    /// A province's or city's latest local news from regional outlets, optionally matching a keyword: headline, source, publish time and link.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/news/local-articles/{region}`
+    pub async fn list_news_local_articles(
+        &self,
+        region: impl AsRef<str>,
+        query: Option<impl AsRef<str>>,
+        page: Option<impl AsRef<str>>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<NewsArticlePageResponse, ApiOpError<ListNewsLocalArticlesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/news/local-articles/{}",
+                __pct_encode_path_segment(region.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = query {
+                query_params.push(("query".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListNewsLocalArticlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListNewsLocalArticlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pipixia post comments
+    ///
+    /// The comments under a Pipixia post (its famous "god comments" first), with likes, reply counts and time.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/pipixia/posts/{post_id}/comments`
+    pub async fn list_pipixia_post_comments(
+        &self,
+        post_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<ListPipixiaPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/pipixia/posts/{}/comments",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListPipixiaPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListPipixiaPostCommentsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -21675,6 +33532,336 @@ impl HttpClient {
             }))
         }
     }
+    /// Shopee shop products
+    ///
+    /// The products a Shopee shop sells: title, price, units sold, rating and photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/shopee/shops/{shop}/products`
+    pub async fn list_shopee_shop_products(
+        &self,
+        shop: impl AsRef<str>,
+        country: Option<ListShopeeShopProductsCountry>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductPageResponse, ApiOpError<ListShopeeShopProductsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/shopee/shops/{}/products",
+                __pct_encode_path_segment(shop.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = country {
+                query_params.push(("country".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListShopeeShopProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListShopeeShopProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Shopee trending searches
+    ///
+    /// What shoppers search for on Shopee Singapore right now, in Shopee's own order.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/shopee/trends`
+    pub async fn list_shopee_trends(
+        &self,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TrendListResponse, ApiOpError<ListShopeeTrendsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/shopee/trends");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListShopeeTrendsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListShopeeTrendsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Similarweb similar websites
+    ///
+    /// Websites similar to a domain, as competitors: each with its category, category rank and how close it is.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/similarweb/sites/{domain}/competitors`
+    pub async fn list_similarweb_site_competitors(
+        &self,
+        domain: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<SiteTrafficListResponse, ApiOpError<ListSimilarwebSiteCompetitorsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/similarweb/sites/{}/competitors",
+                __pct_encode_path_segment(domain.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSimilarwebSiteCompetitorsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSimilarwebSiteCompetitorsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Taobao product reviews
     ///
     /// Buyers' reviews of a Taobao or Tmall product: text, date, the variant bought, photos and likes, newest first or in Taobao's order.
@@ -22009,6 +34196,446 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListTelegramChannelMessagesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads post replies
+    ///
+    /// The replies under a Threads post, in one answer: text, time posted, likes and their own reply counts. No replier.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/posts/{post_id}/comments`
+    pub async fn list_threads_post_comments(
+        &self,
+        post_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentListResponse, ApiOpError<ListThreadsPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/threads/posts/{}/comments",
+                __pct_encode_path_segment(post_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListThreadsPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListThreadsPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads topic posts
+    ///
+    /// The posts in a Threads topic (tag or community), 10 a page, top or newest: text, likes, replies, reposts, quotes, publish time and the author with their badge; ext has the topic and its member count.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/threads/topics/{name}/posts`
+    pub async fn list_threads_topic_posts(
+        &self,
+        name: impl AsRef<str>,
+        sort: Option<ListThreadsTopicPostsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListThreadsTopicPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/threads/topics/{}/posts",
+                __pct_encode_path_segment(name.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListThreadsTopicPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListThreadsTopicPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads trending now
+    ///
+    /// What is trending on Threads now, about 15 in rank order: the headline, and as heat the post count; ext has the keyword, a one-line summary and a picture.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/trends`
+    pub async fn list_threads_trends(
+        &self,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TrendListResponse, ApiOpError<ListThreadsTrendsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/trends");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListThreadsTrendsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListThreadsTrendsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads account posts
+    ///
+    /// An account's latest posts, about 25, in one answer, by account ID or handle: text, images, publish time, likes, replies, reposts and shares. A handle is looked up once and remembered.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/users/{user_id}/posts`
+    pub async fn list_threads_user_posts(
+        &self,
+        user_id: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListThreadsUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/threads/users/{}/posts",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListThreadsUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListThreadsUserPostsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -23251,6 +35878,654 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListToutiaoTrendsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban hot movies
+    ///
+    /// Films on Douban's recent-hot list: title, rating, rating count, year, country, genres, director and leading cast.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/douban/movies`
+    pub async fn list_trending_douban_movies(
+        &self,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitlePageResponse, ApiOpError<ListTrendingDoubanMoviesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/douban/movies");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrendingDoubanMoviesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrendingDoubanMoviesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Douban hot TV series
+    ///
+    /// Series on Douban's recent-hot list: title, rating, rating count, year, country, genres and cast.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/douban/tv`
+    pub async fn list_trending_douban_tv(
+        &self,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MediaTitlePageResponse, ApiOpError<ListTrendingDoubanTvApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/douban/tv");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrendingDoubanTvApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrendingDoubanTvApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub trending repositories
+    ///
+    /// Today's trending repositories on GitHub, in order: name, description, language, total stars and stars gained today.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/github/repos`
+    pub async fn list_trending_github_repos(
+        &self,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListTrendingGithubReposApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/github/repos");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrendingGithubReposApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrendingGithubReposApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pipixia hot boards
+    ///
+    /// Pipixia's hot boards: the 20 posts on the god-comment board or the video board right now, with their figures.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/pipixia/posts`
+    pub async fn list_trending_pipixia_posts(
+        &self,
+        board: Option<ListTrendingPipixiaPostsBoard>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListTrendingPipixiaPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/pipixia/posts");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = board {
+                query_params.push(("board".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrendingPipixiaPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrendingPipixiaPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Product Hunt top launches
+    ///
+    /// The top launches on Product Hunt, in order: product name, tagline, link and launch time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/producthunt/products`
+    pub async fn list_trending_producthunt_products(
+        &self,
+        days: Option<ListTrendingProducthuntProductsDays>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<ListTrendingProducthuntProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/producthunt/products");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = days {
+                query_params.push(("days".to_string(), v.to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrendingProducthuntProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrendingProducthuntProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Trustpilot company reviews
+    ///
+    /// Customers' reviews of a business on Trustpilot: stars, title and text, date, language, likes and whether the review is verified. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/trustpilot/companies/{company}/reviews`
+    pub async fn list_trustpilot_company_reviews(
+        &self,
+        company: impl AsRef<str>,
+        sort: Option<ListTrustpilotCompanyReviewsSort>,
+        stars: Option<ListTrustpilotCompanyReviewsStars>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<ListTrustpilotCompanyReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/trustpilot/companies/{}/reviews",
+                __pct_encode_path_segment(company.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = stars {
+                query_params.push(("stars".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListTrustpilotCompanyReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListTrustpilotCompanyReviewsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -28279,6 +41554,120 @@ impl HttpClient {
             }))
         }
     }
+    /// Yiche account posts
+    ///
+    /// A Yiche account's posts by account ID, 10 a page, newest first: title, description, publish time, reads, likes, comments and location.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/yiche/users/{user_id}/posts`
+    pub async fn list_yiche_user_posts(
+        &self,
+        user_id: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<ListYicheUserPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/yiche/users/{}/posts",
+                __pct_encode_path_segment(user_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListYicheUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListYicheUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// YouTube channel posts
     ///
     /// The posts on a channel's Posts tab (once Community), newest first, about 10 a page, by channel ID or handle: text, pictures, likes, the video a post shares (ext.video_id, its cover in images), and roughly when it was posted (YouTube says "4 days ago"). A channel ID nobody has reads like a channel without posts: an empty page. Give id or username.
@@ -29647,6 +43036,221 @@ impl HttpClient {
             }))
         }
     }
+    /// Airbnb listing details
+    ///
+    /// One Airbnb listing by its link: title, description, property and room type, guests, bedrooms, beds, bathrooms, rating, number of reviews, amenities, location and coordinates. No host details.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/airbnb/listings:lookup`
+    pub async fn lookup_airbnb_listing(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PlaceResponse, ApiOpError<LookupAirbnbListingApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/airbnb/listings:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupAirbnbListingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupAirbnbListingApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Airbnb guest reviews
+    ///
+    /// Guests' reviews of an Airbnb listing: stars, text, language and date. No guest names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/airbnb/listings/reviews:lookup`
+    pub async fn lookup_airbnb_listing_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupAirbnbListingReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/airbnb/listings/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupAirbnbListingReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupAirbnbListingReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// App Store app details by alternate identifier
     ///
     /// One iPhone, iPad or Mac app by App Store ID or link, in any country's store: name, price and currency, average stars and number of ratings (in reviews), developer and screenshots. ext adds the bundle ID, current version and its release notes, release dates, category, age rating, size, languages and the current version's rating. Give id or url.
@@ -30491,6 +44095,651 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(LookupBlueskyUserPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Booking.com hotel details
+    ///
+    /// One property on Booking.com by its link: description, star class, guest score (out of 10), number of reviews, scores by category, facilities, photos, address and coordinates.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/booking/hotels:lookup`
+    pub async fn lookup_booking_hotel(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PlaceResponse, ApiOpError<LookupBookingHotelApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/booking/hotels:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupBookingHotelApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupBookingHotelApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Booking.com guest reviews
+    ///
+    /// Guests' reviews of a property on Booking.com: score (out of 5), title, what they liked and disliked, the room booked, when they stayed and the date. No guest names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/booking/hotels/reviews:lookup`
+    pub async fn lookup_booking_hotel_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupBookingHotelReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/booking/hotels/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupBookingHotelReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupBookingHotelReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dailymotion channel profile
+    ///
+    /// A Dailymotion channel: name, description, avatar, followers and number of videos.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/dailymotion/channels:lookup`
+    pub async fn lookup_dailymotion_channel(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupDailymotionChannelApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dailymotion/channels:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupDailymotionChannelApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupDailymotionChannelApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dailymotion channel videos
+    ///
+    /// A Dailymotion channel's latest videos, newest first: title, views, likes, comments, length, category, tags and upload time.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/dailymotion/channels/videos:lookup`
+    pub async fn lookup_dailymotion_channel_videos(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupDailymotionChannelVideosApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/dailymotion/channels/videos:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupDailymotionChannelVideosApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupDailymotionChannelVideosApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dailymotion video details
+    ///
+    /// One Dailymotion video by its link: title, description, views, likes, comments, length, category, tags, channel and upload time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/dailymotion/videos:lookup`
+    pub async fn lookup_dailymotion_video(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupDailymotionVideoApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dailymotion/videos:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupDailymotionVideoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupDailymotionVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dailymotion video comments
+    ///
+    /// The comments under a Dailymotion video: text, likes and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/dailymotion/videos/comments:lookup`
+    pub async fn lookup_dailymotion_video_comments(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<LookupDailymotionVideoCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/dailymotion/videos/comments:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupDailymotionVideoCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupDailymotionVideoCommentsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -31355,6 +45604,1728 @@ impl HttpClient {
             }))
         }
     }
+    /// eBay listing details
+    ///
+    /// One eBay listing by its link or item number: title, price, shipping, brand and model, category path, photos, where it ships from, returns, and the seller with feedback score.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/ebay/products:lookup`
+    pub async fn lookup_ebay_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupEbayProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ebay/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupEbayProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupEbayProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Etsy listing details
+    ///
+    /// One Etsy listing by its link: title, number of reviews, quantity in stock, the shop, photo and the full description.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/etsy/products:lookup`
+    pub async fn lookup_etsy_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupEtsyProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/etsy/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupEtsyProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupEtsyProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook group posts by alternate identifier
+    ///
+    /// Posts in a public Facebook group, a few a page, newest or top first: text, picture or video, reactions by kind, comments, views and time. Who posted is left out: group members are private people.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/facebook/groups/posts:lookup`
+    pub async fn lookup_facebook_group_posts(
+        &self,
+        url: impl AsRef<str>,
+        sort: Option<LookupFacebookGroupPostsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupFacebookGroupPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/facebook/groups/posts:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupFacebookGroupPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupFacebookGroupPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook page ID lookup
+    ///
+    /// The numeric ID of a public Facebook page or profile from its path (the NASA in facebook.com/NASA), which facebook.list.page_posts takes.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/facebook/pages:lookup`
+    pub async fn lookup_facebook_page(
+        &self,
+        username: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupFacebookPageApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/facebook/pages:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("username".to_string(), username.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupFacebookPageApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupFacebookPageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook page reels
+    ///
+    /// A public Facebook page's reels, newest first, 10 a page: caption, views, length, cover and video file link, and time posted.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/facebook/pages/reels:lookup`
+    pub async fn lookup_facebook_page_reels(
+        &self,
+        username: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupFacebookPageReelsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/facebook/pages/reels:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("username".to_string(), username.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupFacebookPageReelsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupFacebookPageReelsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook post details
+    ///
+    /// One public Facebook post or reel by its link: text, picture or video file, length, reactions by kind, comments, shares, views, music and time posted.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/facebook/posts:lookup`
+    pub async fn lookup_facebook_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupFacebookPostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/facebook/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupFacebookPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupFacebookPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook video transcript by alternate identifier
+    ///
+    /// What is said in a public Facebook video or reel, by link or video number, with timestamps. Taken from the video's captions when it has them, otherwise transcribed from its sound for videos up to two minutes.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/facebook/videos/transcript:lookup`
+    pub async fn lookup_facebook_video_transcript(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TranscriptResponse, ApiOpError<LookupFacebookVideoTranscriptApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/facebook/videos/transcript:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupFacebookVideoTranscriptApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupFacebookVideoTranscriptApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// G2 software profile
+    ///
+    /// One software product on G2: star rating (and out of ten), vendor, pricing plans, features and images.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/g2/products:lookup`
+    pub async fn lookup_g2_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupG2ProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/g2/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupG2ProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupG2ProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// G2 software reviews
+    ///
+    /// User reviews of a software product on G2: stars, title, what they like and dislike, and the date. No reviewer names or job titles.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/g2/products/reviews:lookup`
+    pub async fn lookup_g2_product_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupG2ProductReviewsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/g2/products/reviews:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupG2ProductReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupG2ProductReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub issue comments
+    ///
+    /// The comments under one issue or pull request, oldest first: text, reactions, author and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/github/issues/comments:lookup`
+    pub async fn lookup_github_issue_comments(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<LookupGithubIssueCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/github/issues/comments:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGithubIssueCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGithubIssueCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub repository details
+    ///
+    /// One public GitHub repository: description, stars, forks, open issues, main language, license, topics, homepage, and when it was created and last pushed.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/github/repos:lookup`
+    pub async fn lookup_github_repo(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupGithubRepoApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/github/repos:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGithubRepoApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGithubRepoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub repository issues and pull requests
+    ///
+    /// Issues and pull requests of a public repository, newest first: title, text, state, labels, comments, reactions, author and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/github/repos/issues:lookup`
+    pub async fn lookup_github_repo_issues(
+        &self,
+        url: impl AsRef<str>,
+        state: Option<LookupGithubRepoIssuesState>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupGithubRepoIssuesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/github/repos/issues:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = state {
+                query_params.push(("state".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGithubRepoIssuesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGithubRepoIssuesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Glassdoor company profile
+    ///
+    /// One employer on Glassdoor by its link: industry, size, revenue band, type, year founded, headquarters, website, stock symbol and competitors.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/glassdoor/companies:lookup`
+    pub async fn lookup_glassdoor_company(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ShopResponse, ApiOpError<LookupGlassdoorCompanyApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/glassdoor/companies:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGlassdoorCompanyApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGlassdoorCompanyApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Glassdoor company job openings
+    ///
+    /// A company's open jobs on Glassdoor: title, location, salary range and median, description, days since posted and the apply link.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/glassdoor/companies/jobs:lookup`
+    pub async fn lookup_glassdoor_company_jobs(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<JobPageResponse, ApiOpError<LookupGlassdoorCompanyJobsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/glassdoor/companies/jobs:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGlassdoorCompanyJobsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGlassdoorCompanyJobsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Glassdoor employee reviews
+    ///
+    /// Employees' reviews of a company on Glassdoor: stars, title, pros, cons, language, helpful votes and date. No reviewer names, job titles or locations.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/glassdoor/companies/reviews:lookup`
+    pub async fn lookup_glassdoor_company_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupGlassdoorCompanyReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/glassdoor/companies/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGlassdoorCompanyReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGlassdoorCompanyReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Glassdoor salaries by job title
+    ///
+    /// Pay at a company by job title, as Glassdoor aggregates it: base pay range (10th to 90th percentile), median, total pay, cash bonus, currency, pay period and the number of salary reports. Aggregates only, no individual reports.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/glassdoor/companies/salaries:lookup`
+    pub async fn lookup_glassdoor_company_salaries(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<JobPageResponse, ApiOpError<LookupGlassdoorCompanySalariesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/glassdoor/companies/salaries:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupGlassdoorCompanySalariesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupGlassdoorCompanySalariesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Google advertiser ads by alternate identifier
     ///
     /// An advertiser's ads in the Google Ads Transparency Center (Search, YouTube, Display, Shopping, Maps, Play), by advertiser ID or by the brand's website domain: format, preview image, first and last time shown. 40 ads a page.
@@ -32011,6 +47982,540 @@ impl HttpClient {
             }))
         }
     }
+    /// Lemon8 post details by alternate identifier
+    ///
+    /// One Lemon8 post by ID or link: title, text, all images, publish time, views, likes, saves, comments, shares and region, and the creator with their followers.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/lemon8/posts:lookup`
+    pub async fn lookup_lemon8_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupLemon8PostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/lemon8/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupLemon8PostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupLemon8PostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn ad details by alternate identifier
+    ///
+    /// One ad in LinkedIn's Ad Library: advertiser, headline, copy, image or video file, call to action, who paid for it and the targeting LinkedIn publishes (language, location, audience).
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/ads:lookup`
+    pub async fn lookup_linkedin_ad(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AdResponse, ApiOpError<LookupLinkedinAdApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/linkedin/ads:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupLinkedinAdApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupLinkedinAdApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn post details by alternate identifier
+    ///
+    /// One public LinkedIn post or article by link or activity number: text, title, hashtags, links, images or video, publish time, likes and comments, and the author with their followers.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts:lookup`
+    pub async fn lookup_linkedin_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupLinkedinPostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/linkedin/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupLinkedinPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupLinkedinPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn post comments by alternate identifier
+    ///
+    /// Comments under a public LinkedIn post, 10 a page, most relevant or newest first: text, time, reactions (total and by kind) and reply count. Commenters are not named.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts/comments:lookup`
+    pub async fn lookup_linkedin_post_comments(
+        &self,
+        url: impl AsRef<str>,
+        sort: Option<LookupLinkedinPostCommentsSort>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<LookupLinkedinPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/linkedin/posts/comments:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = sort {
+                query_params.push(("sort".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupLinkedinPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupLinkedinPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn video transcript by alternate identifier
+    ///
+    /// What is said in the video of a public LinkedIn post, as plain text (no timestamps). Returns 404 NOT_FOUND with no charge when the post has no video or speech.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/linkedin/posts/transcript:lookup`
+    pub async fn lookup_linkedin_post_transcript(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<TranscriptResponse, ApiOpError<LookupLinkedinPostTranscriptApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/linkedin/posts/transcript:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupLinkedinPostTranscriptApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupLinkedinPostTranscriptApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Meta Ad Library ad detail by alternate identifier
     ///
     /// One ad of the Meta Ad Library by its library ID or link: advertiser, copy, images and videos, landing page, platforms, first and last day shown, and whether it is still running. Give id or url.
@@ -32221,6 +48726,644 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(LookupMetaAdvertiserAdsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Naver blog post details
+    ///
+    /// One Naver blog post by its link, in full: title, text, author, category, tags, photos, likes, comments, date and the places mentioned.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/naver/posts:lookup`
+    pub async fn lookup_naver_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupNaverPostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/naver/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupNaverPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupNaverPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Naver blog post comments
+    ///
+    /// Up to 20 comments under a Naver blog post, newest first: text, date and whether it is a reply.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/naver/posts/comments:lookup`
+    pub async fn lookup_naver_post_comments(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentListResponse, ApiOpError<LookupNaverPostCommentsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/naver/posts/comments:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupNaverPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupNaverPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pinterest board pins
+    ///
+    /// The pins on a public board, about 16 a page: title, description, images, saves, the link and site each points to, and its keyword labels.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/pinterest/boards/pins:lookup`
+    pub async fn lookup_pinterest_board_pins(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupPinterestBoardPinsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/pinterest/boards/pins:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupPinterestBoardPinsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupPinterestBoardPinsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pinterest pin details by alternate identifier
+    ///
+    /// One pin by ID or link: title, description, full-size image or video, publish time, saves, shares and reactions, the link it points to, its board, and the account that saved it.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/pinterest/pins:lookup`
+    pub async fn lookup_pinterest_pin(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupPinterestPinApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/pinterest/pins:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupPinterestPinApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupPinterestPinApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Product Hunt product details
+    ///
+    /// One product on Product Hunt by its link: name, tagline, description, upvotes, comments, rating, topics and launch time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/producthunt/products:lookup`
+    pub async fn lookup_producthunt_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupProducthuntProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/producthunt/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupProducthuntProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupProducthuntProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Product Hunt product reviews
+    ///
+    /// Users' reviews of a product on Product Hunt: stars, text, helpful votes and date. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/producthunt/products/reviews:lookup`
+    pub async fn lookup_producthunt_product_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupProducthuntProductReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/producthunt/products/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupProducthuntProductReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupProducthuntProductReviewsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -32565,6 +49708,1074 @@ impl HttpClient {
             }))
         }
     }
+    /// Shopee product details
+    ///
+    /// One Shopee product by its link: title, price range, units sold, rating and number of ratings, all photos, the shop, and the variants on offer.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/shopee/products:lookup`
+    pub async fn lookup_shopee_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupShopeeProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/shopee/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupShopeeProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupShopeeProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Shopee product reviews
+    ///
+    /// Buyers' ratings of a Shopee product: stars, text, date, the variant bought and photos, all stars or one star rating at a time.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/shopee/products/reviews:lookup`
+    pub async fn lookup_shopee_product_reviews(
+        &self,
+        url: impl AsRef<str>,
+        rating: Option<LookupShopeeProductReviewsRating>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupShopeeProductReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/shopee/products/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = rating {
+                query_params.push(("rating".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupShopeeProductReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupShopeeProductReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// SoundCloud track details
+    ///
+    /// One SoundCloud track by its link: title, description, artist, length, artwork, plays, likes, comments, reposts, downloads, genre, license and upload time.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/soundcloud/tracks:lookup`
+    pub async fn lookup_soundcloud_track(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MusicResponse, ApiOpError<LookupSoundcloudTrackApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/soundcloud/tracks:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSoundcloudTrackApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSoundcloudTrackApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// SoundCloud artist profile
+    ///
+    /// A SoundCloud artist or label by its link: name, bio, avatar, followers, tracks, playlists, likes and whether it is verified.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/soundcloud/users:lookup`
+    pub async fn lookup_soundcloud_user(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupSoundcloudUserApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/soundcloud/users:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSoundcloudUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSoundcloudUserApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Spotify artist profile
+    ///
+    /// A Spotify artist by link: followers, monthly listeners, world rank, the cities that listen most, top songs with plays, release counts and related artists.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/spotify/artists:lookup`
+    pub async fn lookup_spotify_artist(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupSpotifyArtistApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/spotify/artists:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSpotifyArtistApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSpotifyArtistApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Spotify track details
+    ///
+    /// One Spotify song by its link: title, artists, album, total plays, length, release date, track number and cover.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/spotify/tracks:lookup`
+    pub async fn lookup_spotify_track(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<MusicResponse, ApiOpError<LookupSpotifyTrackApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/spotify/tracks:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSpotifyTrackApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSpotifyTrackApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Substack post details
+    ///
+    /// One Substack post by its link: title, subtitle, opening text, author, newsletter, likes, comments, restacks, word count, audience and date.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/substack/posts:lookup`
+    pub async fn lookup_substack_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupSubstackPostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/substack/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSubstackPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSubstackPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Substack post comments
+    ///
+    /// The comments under a Substack post: text, likes and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/substack/posts/comments:lookup`
+    pub async fn lookup_substack_post_comments(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentPageResponse, ApiOpError<LookupSubstackPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/substack/posts/comments:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSubstackPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSubstackPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Substack newsletter profile
+    ///
+    /// One Substack newsletter by its link: name, description, subscribers, language, custom domain, logo and whether it takes paid subscriptions.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/substack/publications:lookup`
+    pub async fn lookup_substack_publication(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupSubstackPublicationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/substack/publications:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSubstackPublicationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSubstackPublicationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Substack newsletter posts
+    ///
+    /// The latest posts of a Substack newsletter: title, subtitle, opening text, author, likes, comments, restacks, word count, whether it is paid, and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/substack/publications/posts:lookup`
+    pub async fn lookup_substack_publication_posts(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostPageResponse, ApiOpError<LookupSubstackPublicationPostsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/substack/publications/posts:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupSubstackPublicationPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupSubstackPublicationPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Telegram message detail by alternate identifier
     ///
     /// One message of a public channel, by handle/number or its t.me link: text, time posted, views and images, video covers included. Give id or url.
@@ -32651,6 +50862,529 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(LookupTelegramMessageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Temu product details
+    ///
+    /// One Temu product by its link: title, price, rating, number of reviews, category, all photos and the video, specifications, the options on offer and the description.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/temu/products:lookup`
+    pub async fn lookup_temu_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupTemuProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/temu/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupTemuProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupTemuProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads post details by alternate identifier
+    ///
+    /// One Threads post by ID, short code or link: text, all images, publish time, likes, replies, reposts, quotes and shares, and the author.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/posts:lookup`
+    pub async fn lookup_threads_post(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostResponse, ApiOpError<LookupThreadsPostApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupThreadsPostApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupThreadsPostApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads post replies by alternate identifier
+    ///
+    /// The replies under a Threads post, in one answer: text, time posted, likes and their own reply counts. No replier.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/posts/comments:lookup`
+    pub async fn lookup_threads_post_comments(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<CommentListResponse, ApiOpError<LookupThreadsPostCommentsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/threads/posts/comments:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupThreadsPostCommentsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupThreadsPostCommentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads account profile
+    ///
+    /// A public Threads profile by handle: name, bio, avatar, badge and followers. Private profiles are not returned.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/users:lookup`
+    pub async fn lookup_threads_user(
+        &self,
+        username: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<AccountResponse, ApiOpError<LookupThreadsUserApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/users:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("username".to_string(), username.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupThreadsUserApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupThreadsUserApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads account posts by alternate identifier
+    ///
+    /// An account's latest posts, about 25, in one answer, by account ID or handle: text, images, publish time, likes, replies, reposts and shares. A handle is looked up once and remembered.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/threads/users/posts:lookup`
+    pub async fn lookup_threads_user_posts(
+        &self,
+        username: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PostListResponse, ApiOpError<LookupThreadsUserPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/users/posts:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("username".to_string(), username.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupThreadsUserPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupThreadsUserPostsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -33508,6 +52242,436 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(LookupToutiaoVideoApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Tripadvisor place details
+    ///
+    /// One hotel, restaurant or attraction on Tripadvisor: rating, number of reviews, ranking in the city, description, address, phone, website and coordinates.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/tripadvisor/places:lookup`
+    pub async fn lookup_tripadvisor_place(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PlaceResponse, ApiOpError<LookupTripadvisorPlaceApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/tripadvisor/places:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupTripadvisorPlaceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupTripadvisorPlaceApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Tripadvisor reviews
+    ///
+    /// Travelers' reviews on Tripadvisor: stars, title and text, the date and kind of trip, language and likes. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/tripadvisor/places/reviews:lookup`
+    pub async fn lookup_tripadvisor_place_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupTripadvisorPlaceReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/tripadvisor/places/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupTripadvisorPlaceReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupTripadvisorPlaceReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Walmart product details
+    ///
+    /// One Walmart.com product by its link: title, brand, star rating, number of reviews, photo and the full description.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/walmart/products:lookup`
+    pub async fn lookup_walmart_product(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ProductResponse, ApiOpError<LookupWalmartProductApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/walmart/products:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupWalmartProductApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupWalmartProductApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Walmart product reviews
+    ///
+    /// Customers' reviews of a Walmart.com product: stars, title and text, date, photos and helpful votes. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/walmart/products/reviews:lookup`
+    pub async fn lookup_walmart_product_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupWalmartProductReviewsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/walmart/products/reviews:lookup"
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupWalmartProductReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupWalmartProductReviewsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -35218,6 +54382,218 @@ impl HttpClient {
             }))
         }
     }
+    /// Yelp business details
+    ///
+    /// One business on Yelp: rating, number of reviews, price level, categories, address, phone, website and opening hours.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `GET /api/v1/yelp/places:lookup`
+    pub async fn lookup_yelp_place(
+        &self,
+        url: impl AsRef<str>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<PlaceResponse, ApiOpError<LookupYelpPlaceApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/yelp/places:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupYelpPlaceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupYelpPlaceApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yelp business reviews
+    ///
+    /// Customers' reviews of a business on Yelp: stars, text, date, "useful" votes and the number of photos. No reviewer names.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `GET /api/v1/yelp/places/reviews:lookup`
+    pub async fn lookup_yelp_place_reviews(
+        &self,
+        url: impl AsRef<str>,
+        cursor: Option<impl AsRef<str>>,
+        view: Option<View>,
+        fields: Option<Vec<String>>,
+        idempotency_key: Option<impl AsRef<str>>,
+    ) -> Result<ReviewPageResponse, ApiOpError<LookupYelpPlaceReviewsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/yelp/places/reviews:lookup");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            query_params.push(("url".to_string(), url.as_ref().to_string()));
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = view {
+                query_params.push(("view".to_string(), v.to_string()));
+            }
+            if let Some(v) = fields {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "fields"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("fields".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<LookupYelpPlaceReviewsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(LookupYelpPlaceReviewsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// YouTube channel profile by alternate identifier
     ///
     /// A channel by ID or handle: name, handle, description, avatar, verification, subscribers and video count, and under ext its total views, the day it joined, the links in its About section, country and banner. Subscribers are rounded as YouTube shows them (15.1M comes back as 15100000), and so is the video count now and then (6.2K); ext.followers_text and ext.posts_text keep the text as shown. Give id or username.
@@ -36401,6 +55777,629 @@ impl HttpClient {
             }))
         }
     }
+    /// Baidu AI answer
+    ///
+    /// Fresh web-grounded answer from Baidu AI: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/baidu/answers`
+    pub async fn query_ai_search_baidu_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchBaiduAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchBaiduAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/baidu/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchBaiduAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchBaiduAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// DeepSeek answer
+    ///
+    /// Fresh web-grounded answer from DeepSeek: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/deepseek/answers`
+    pub async fn query_ai_search_deepseek_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchDeepseekAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchDeepseekAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/deepseek/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchDeepseekAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchDeepseekAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Doubao answer
+    ///
+    /// Fresh web-grounded answer from Doubao: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/doubao/answers`
+    pub async fn query_ai_search_doubao_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchDoubaoAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchDoubaoAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/doubao/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchDoubaoAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchDoubaoAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Kimi answer
+    ///
+    /// Fresh web-grounded answer from Kimi: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/kimi/answers`
+    pub async fn query_ai_search_kimi_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchKimiAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchKimiAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/kimi/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchKimiAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchKimiAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Qwen answer
+    ///
+    /// Fresh web-grounded answer from Qwen: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/qwen/answers`
+    pub async fn query_ai_search_qwen_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchQwenAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchQwenAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/qwen/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchQwenAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchQwenAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Qwen product recommendations
+    ///
+    /// Fresh Taobao and Tmall product recommendations from Qwen for a shopping query, ordered as shown (ext.rank with view=full): title, price, original price, reported sales, shop, and image. For the answer text itself, use ai_search.qwen.answers.get. Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/qwen/products`
+    pub async fn query_ai_search_qwen_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchQwenProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<QueryAiSearchQwenProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/qwen/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchQwenProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchQwenProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yuanbao answer
+    ///
+    /// Fresh web-grounded answer from Yuanbao: Markdown answer in ai_overview, cited web pages in organic (title, URL, snippet, and optional source/date), suggested follow-ups in related_questions, and executed searches in related_searches. Useful for brand and product visibility monitoring (GEO). Typical latency is 20-90 seconds.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/ai-search/yuanbao/answers`
+    pub async fn query_ai_search_yuanbao_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryAiSearchYuanbaoAnswersRequest,
+    ) -> Result<SerpResponse, ApiOpError<QueryAiSearchYuanbaoAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ai-search/yuanbao/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryAiSearchYuanbaoAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryAiSearchYuanbaoAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Douyin index: keyword trends
     ///
     /// The search index and composite index of one keyword, or of up to five at once, day by day on Douyin over a date range, from 巨量算数 (the Douyin index), with the daily averages of the period, the one before and a year earlier in ext (view=full; null where the index has no figures for that period). Days the index has not published yet (usually the last one or two) are null. An index is the platform’s score, not a count. One item per keyword the index covers; others are left out. Give keywords or keyword.
@@ -36476,6 +56475,184 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(QueryDouyinIndexKeywordsHistoryApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// eBay sold listings
+    ///
+    /// What actually sold on eBay for a keyword: the sold price, shipping, total, the date it sold, and whether it went by auction, Buy It Now or an accepted offer. Real sale prices, not asking prices.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/ebay/products/sold`
+    pub async fn query_ebay_product_sold(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: QueryEbayProductSoldRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<QueryEbayProductSoldApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ebay/products/sold");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryEbayProductSoldApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryEbayProductSoldApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Airbnb listing search
+    ///
+    /// Airbnb stays by city or keyword: title, type, guests, bedrooms, rating, number of reviews, location and coordinates.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/airbnb/listings`
+    pub async fn search_airbnb_listings(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchAirbnbListingsRequest,
+    ) -> Result<PlacePageResponse, ApiOpError<SearchAirbnbListingsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/airbnb/listings");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchAirbnbListingsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchAirbnbListingsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -36761,6 +56938,273 @@ impl HttpClient {
             }))
         }
     }
+    /// Autohome article search
+    ///
+    /// Autohome articles for a keyword, 10 a page: title, summary, author, publish time, views, likes and comments.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/autohome/articles`
+    pub async fn search_autohome_articles(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchAutohomeArticlesRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchAutohomeArticlesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/autohome/articles");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchAutohomeArticlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchAutohomeArticlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Baijiahao post search
+    ///
+    /// Baijiahao posts for a keyword, 10 a page: title, link, author and publish time (as Baidu prints it, e.g. 3小时前).
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/baijiahao/posts`
+    pub async fn search_baijiahao_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchBaijiahaoPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchBaijiahaoPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/baijiahao/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchBaijiahaoPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchBaijiahaoPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Baijiahao account search
+    ///
+    /// Baijiahao accounts for a keyword, 10 a page: name, avatar and followers.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/baijiahao/users`
+    pub async fn search_baijiahao_users(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchBaijiahaoUsersRequest,
+    ) -> Result<AccountPageResponse, ApiOpError<SearchBaijiahaoUsersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/baijiahao/users");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchBaijiahaoUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchBaijiahaoUsersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Bilibili video search
     ///
     /// Videos matching keywords, with views, danmaku, likes and coins.
@@ -36921,6 +57365,362 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchBlueskyUsersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Booking.com hotel search
+    ///
+    /// Hotels and stays on Booking.com by city or keyword: name, star class, guest score (out of 10) and its label, number of reviews, address, coordinates, photos, facilities and the scores by category.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/booking/hotels`
+    pub async fn search_booking_hotels(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchBookingHotelsRequest,
+    ) -> Result<PlacePageResponse, ApiOpError<SearchBookingHotelsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/booking/hotels");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchBookingHotelsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchBookingHotelsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dailymotion video search
+    ///
+    /// Search Dailymotion videos by keyword: title, length, thumbnail, channel and upload time.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/dailymotion/videos`
+    pub async fn search_dailymotion_videos(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchDailymotionVideosRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchDailymotionVideosApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dailymotion/videos");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchDailymotionVideosApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchDailymotionVideosApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dongchedi post search
+    ///
+    /// Dongchedi articles and videos for a keyword (a car model, brand or topic), about 10 a page: title, author, publish time, plays, likes and comments.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/dongchedi/posts`
+    pub async fn search_dongchedi_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchDongchediPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchDongchediPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dongchedi/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchDongchediPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchDongchediPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Dongchedi account search
+    ///
+    /// Dongchedi accounts for a keyword, about 10 a page: name, avatar, bio and followers.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/dongchedi/users`
+    pub async fn search_dongchedi_users(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchDongchediUsersRequest,
+    ) -> Result<AccountPageResponse, ApiOpError<SearchDongchediUsersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/dongchedi/users");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchDongchediUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchDongchediUsersApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -37473,6 +58273,540 @@ impl HttpClient {
             }))
         }
     }
+    /// eBay listing search
+    ///
+    /// Live eBay listings by keyword, optionally filtered by site and condition: title, price, shipping, seller, and photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/ebay/products`
+    pub async fn search_ebay_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchEbayProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchEbayProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/ebay/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchEbayProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchEbayProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Etsy listing search
+    ///
+    /// Etsy listings by keyword: title, price and original price, rating, the shop with its rating and number of reviews, sale and free-shipping flags, and the photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/etsy/products`
+    pub async fn search_etsy_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchEtsyProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchEtsyProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/etsy/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchEtsyProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchEtsyProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Facebook post search
+    ///
+    /// Search public Facebook posts by keyword, optionally within dates: text, link, time, reactions, comments and shares, and the page that posted. Date-filtered pages can still include posts outside the range.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/facebook/posts`
+    pub async fn search_facebook_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchFacebookPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchFacebookPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/facebook/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchFacebookPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchFacebookPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// G2 software search
+    ///
+    /// Software products on G2 by keyword: name, vendor, star rating, number of reviews, category and description.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/g2/products`
+    pub async fn search_g2_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchG2ProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchG2ProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/g2/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchG2ProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchG2ProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// GitHub issue search
+    ///
+    /// Search issues and pull requests across public GitHub repositories by keyword: title, text, state, repository, comments, reactions, author and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/github/issues`
+    pub async fn search_github_issues(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchGithubIssuesRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchGithubIssuesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/github/issues");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchGithubIssuesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchGithubIssuesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Glassdoor company search
+    ///
+    /// Employers on Glassdoor by name: overall rating from employees, number of reviews, salary reports and open jobs, headquarters, size and logo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/glassdoor/companies`
+    pub async fn search_glassdoor_companies(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchGlassdoorCompaniesRequest,
+    ) -> Result<ShopPageResponse, ApiOpError<SearchGlassdoorCompaniesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/glassdoor/companies");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchGlassdoorCompaniesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchGlassdoorCompaniesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Google Ads Transparency advertiser search
     ///
     /// Find advertisers in the Google Ads Transparency Center by name: advertiser ID, the name Google verified, the country it is registered in and the center's estimate of how many ads it has. The verified name is often the legal entity, not the brand.
@@ -37562,6 +58896,184 @@ impl HttpClient {
             }))
         }
     }
+    /// Google Play app search
+    ///
+    /// Android apps on Google Play by keyword, in any country's store: name, developer, price, stars, number of ratings and reviews, installs, category, whether it has ads or in-app purchases, version and last update.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/google-play/apps`
+    pub async fn search_google_play_apps(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchGooglePlayAppsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchGooglePlayAppsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/google-play/apps");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchGooglePlayAppsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchGooglePlayAppsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Indeed job search
+    ///
+    /// Job postings on Indeed by keyword and place: title, employer, location, pay, job type, description, the employer's rating and the date posted.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/indeed/jobs`
+    pub async fn search_indeed_jobs(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchIndeedJobsRequest,
+    ) -> Result<JobPageResponse, ApiOpError<SearchIndeedJobsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/indeed/jobs");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchIndeedJobsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchIndeedJobsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Instagram account search
     ///
     /// Find Instagram accounts by keyword, about 20 in one answer and no further pages: handle, name, avatar, verification and whether it is private.
@@ -37633,6 +59145,184 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchInstagramUsersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// iQiyi video search
+    ///
+    /// iQiyi videos by keyword: title, link, category, length, heat, likes, comments, saves, time and uploader. One page.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/iqiyi/videos`
+    pub async fn search_iqiyi_videos(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchIqiyiVideosRequest,
+    ) -> Result<PostListResponse, ApiOpError<SearchIqiyiVideosApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/iqiyi/videos");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchIqiyiVideosApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchIqiyiVideosApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// JD.com product search
+    ///
+    /// Search JD.com by keyword, 48 a page: title, price, review count, positive-review rate, category IDs, the shop, and whether the slot is sponsored. The review count is JD's rounded figure (50,000+ reads 50000).
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/jd/products`
+    pub async fn search_jd_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchJdProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchJdProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/jd/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchJdProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchJdProductsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -37829,6 +59519,362 @@ impl HttpClient {
             }))
         }
     }
+    /// Lemon8 post search
+    ///
+    /// Search Lemon8 posts by keyword: title, text, images, publish time, views, likes, saves, comments and shares, and the creator with their handle.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/lemon8/posts`
+    pub async fn search_lemon8_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchLemon8PostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchLemon8PostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/lemon8/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchLemon8PostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchLemon8PostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn Ad Library search
+    ///
+    /// Search LinkedIn's Ad Library by advertiser name or keyword, 24 a page, optionally by country and run dates: advertiser, headline, copy, image or video, call to action and ad type. Provide either advertiser or query (mutually exclusive).
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/linkedin/ads`
+    pub async fn search_linkedin_ads(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchLinkedinAdsRequest,
+    ) -> Result<AdPageResponse, ApiOpError<SearchLinkedinAdsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/linkedin/ads");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchLinkedinAdsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchLinkedinAdsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn job search
+    ///
+    /// Search LinkedIn job postings by keyword and place: title, employer, location, employment type, seniority, posted date, applicants, pay where given and the description.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/linkedin/jobs`
+    pub async fn search_linkedin_jobs(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchLinkedinJobsRequest,
+    ) -> Result<JobPageResponse, ApiOpError<SearchLinkedinJobsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/linkedin/jobs");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchLinkedinJobsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchLinkedinJobsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// LinkedIn post search
+    ///
+    /// Public LinkedIn posts and articles by keyword, 10 a page and up to 11 pages, optionally only recent ones: text, images or video, publish time, likes and comments, and who posted with their followers. Found through a web search index, so best effort rather than everything on LinkedIn.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/linkedin/posts`
+    pub async fn search_linkedin_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchLinkedinPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchLinkedinPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/linkedin/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchLinkedinPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchLinkedinPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Meta Ad Library search
     ///
     /// Search the Meta Ad Library (Facebook, Instagram, Messenger) by keyword: advertiser, copy, headline, images and videos, landing page, where it runs and since when. Can be limited to one country, to image or video ads, and to ads running now or stopped.
@@ -37900,6 +59946,540 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchMetaAdsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Naver blog search
+    ///
+    /// Search Naver blogs by keyword and return full post details: title, text, author, category, tags, photos, likes, comments, date and the places mentioned.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/naver/posts`
+    pub async fn search_naver_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchNaverPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchNaverPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/naver/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchNaverPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchNaverPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Chinese news search
+    ///
+    /// Recent Chinese news whose headline matches a keyword, optionally within one category: headline, source, publish time, link and picture.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/news/articles`
+    pub async fn search_news_articles(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchNewsArticlesRequest,
+    ) -> Result<NewsArticlePageResponse, ApiOpError<SearchNewsArticlesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/news/articles");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchNewsArticlesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchNewsArticlesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pinterest pin search
+    ///
+    /// Pins for a keyword, about 20 a page: title, description, images, the link and site a pin points to, and the account that saved it.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/pinterest/pins`
+    pub async fn search_pinterest_pins(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchPinterestPinsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchPinterestPinsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/pinterest/pins");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchPinterestPinsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchPinterestPinsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Pipixia post search
+    ///
+    /// Pipixia videos and image posts by keyword: text, link, time, author, views, likes, comments and shares.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/pipixia/posts`
+    pub async fn search_pipixia_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchPipixiaPostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchPipixiaPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/pipixia/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchPipixiaPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchPipixiaPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Quora answer search
+    ///
+    /// Answers on Quora by keyword: the answer text, the question it answers, author, upvotes, views and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/quora/answers`
+    pub async fn search_quora_answers(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchQuoraAnswersRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchQuoraAnswersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/quora/answers");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchQuoraAnswersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchQuoraAnswersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Quora question search
+    ///
+    /// Search Quora questions by keyword: the question, its link, number of answers and followers, and date.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/quora/questions`
+    pub async fn search_quora_questions(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchQuoraQuestionsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchQuoraQuestionsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/quora/questions");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchQuoraQuestionsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchQuoraQuestionsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -38007,6 +60587,362 @@ impl HttpClient {
             }))
         }
     }
+    /// Shopee product search
+    ///
+    /// Search a Shopee market by keyword, as shoppers see it in Southeast Asia, Taiwan or Latin America: title, price and original price, units sold, rating, photo and shop. By relevance, sales, newest or price.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/shopee/products`
+    pub async fn search_shopee_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchShopeeProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchShopeeProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/shopee/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchShopeeProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchShopeeProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// SoundCloud track search
+    ///
+    /// Tracks on SoundCloud by keyword: title, artist, length, artwork, plays, likes, comments, reposts, genre and upload time.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/soundcloud/tracks`
+    pub async fn search_soundcloud_tracks(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchSoundcloudTracksRequest,
+    ) -> Result<MusicPageResponse, ApiOpError<SearchSoundcloudTracksApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/soundcloud/tracks");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchSoundcloudTracksApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchSoundcloudTracksApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Spotify track search
+    ///
+    /// Songs on Spotify by keyword: title, artists, album, length, cover and whether it is explicit.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/spotify/tracks`
+    pub async fn search_spotify_tracks(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchSpotifyTracksRequest,
+    ) -> Result<MusicPageResponse, ApiOpError<SearchSpotifyTracksApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/spotify/tracks");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchSpotifyTracksApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchSpotifyTracksApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Substack newsletter search
+    ///
+    /// Newsletters on Substack by keyword: name, link, description, language, logo and whether it takes paid subscriptions.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/substack/publications`
+    pub async fn search_substack_publications(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchSubstackPublicationsRequest,
+    ) -> Result<AccountPageResponse, ApiOpError<SearchSubstackPublicationsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/substack/publications");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchSubstackPublicationsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchSubstackPublicationsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Taobao product search
     ///
     /// Search Taobao and Tmall by keyword: title, price and list price, buyers in the last month, the shop and where it ships from, by sales, price or Taobao's own order, with a price range and a Tmall-only switch. The price is the one the result list shows (often after a coupon, or for the default variant), so it can differ from products.get.
@@ -38078,6 +61014,273 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchTaobaoProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Temu product search
+    ///
+    /// Temu products by keyword: title, price and original price, discount, units sold, rating, number of reviews and the photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/temu/products`
+    pub async fn search_temu_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchTemuProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchTemuProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/temu/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchTemuProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchTemuProductsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads post search
+    ///
+    /// Threads' top posts for a keyword, about 20, in one answer: text, images, publish time, likes, replies, reposts and shares, and the author with their badge.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/threads/posts`
+    pub async fn search_threads_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchThreadsPostsRequest,
+    ) -> Result<PostListResponse, ApiOpError<SearchThreadsPostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchThreadsPostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchThreadsPostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Threads account search
+    ///
+    /// Threads accounts matching a keyword, about 20: handle, name, avatar and badge.
+    ///
+    /// Requires an active OKData enablement. Metered per request.
+    ///
+    /// `QUERY /api/v1/threads/users`
+    pub async fn search_threads_users(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchThreadsUsersRequest,
+    ) -> Result<AccountListResponse, ApiOpError<SearchThreadsUsersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/threads/users");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchThreadsUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchThreadsUsersApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -38523,6 +61726,184 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchTiktokVideosApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Tripadvisor place search
+    ///
+    /// Hotels, restaurants and attractions on Tripadvisor by keyword: rating, number of reviews, ranking in the city, address, coordinates, website and photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/tripadvisor/places`
+    pub async fn search_tripadvisor_places(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchTripadvisorPlacesRequest,
+    ) -> Result<PlacePageResponse, ApiOpError<SearchTripadvisorPlacesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/tripadvisor/places");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchTripadvisorPlacesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchTripadvisorPlacesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Walmart product search
+    ///
+    /// Walmart.com products by keyword: title, price, star rating, number of reviews, whether it is in stock, the seller and the photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/walmart/products`
+    pub async fn search_walmart_products(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchWalmartProductsRequest,
+    ) -> Result<ProductPageResponse, ApiOpError<SearchWalmartProductsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/walmart/products");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchWalmartProductsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchWalmartProductsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -40217,6 +63598,362 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SearchXiguaVideosApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yelp business search
+    ///
+    /// Local businesses on Yelp by keyword and city: name, star rating, number of reviews, price level, categories and photo.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/yelp/places`
+    pub async fn search_yelp_places(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchYelpPlacesRequest,
+    ) -> Result<PlacePageResponse, ApiOpError<SearchYelpPlacesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/yelp/places");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchYelpPlacesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchYelpPlacesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yiche post search
+    ///
+    /// Yiche articles or videos for a keyword (a car model, brand or topic), 5 a page, each with its full detail: title, text, author, publish time and comment count.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/yiche/posts`
+    pub async fn search_yiche_posts(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchYichePostsRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchYichePostsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/yiche/posts");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchYichePostsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchYichePostsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Yiche account search
+    ///
+    /// Yiche accounts for a keyword, up to 20 a page: name, avatar, bio and followers.
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/yiche/users`
+    pub async fn search_yiche_users(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchYicheUsersRequest,
+    ) -> Result<AccountPageResponse, ApiOpError<SearchYicheUsersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/yiche/users");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchYicheUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchYicheUsersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Youku video search
+    ///
+    /// Search Youku videos by keyword: title, cover, duration, uploader and when it was posted (as Youku shows it, e.g. 3天前, kept in ext).
+    ///
+    /// Requires an active OKData enablement. Returns one page per request; only a returned next_cursor permits continuation. Each page is a separate metered query (cursor TTL: 24 hours). Metered per request.
+    ///
+    /// `QUERY /api/v1/youku/videos`
+    pub async fn search_youku_videos(
+        &self,
+        idempotency_key: Option<impl AsRef<str>>,
+        request: SearchYoukuVideosRequest,
+    ) -> Result<PostPageResponse, ApiOpError<SearchYoukuVideosApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/youku/videos");
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(v) = idempotency_key {
+            req = req.header("Idempotency-Key", v.as_ref());
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SearchYoukuVideosApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SearchYoukuVideosApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
