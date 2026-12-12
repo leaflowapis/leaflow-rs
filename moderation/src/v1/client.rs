@@ -474,6 +474,11 @@ pub enum PutCheckFeedbackApiError {
 pub enum ReplacePolicyApiError {
     Default(Error),
 }
+///Typed error responses for `update-enablement`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateEnablementApiError {
+    Default(Error),
+}
 impl HttpClient {
     /// Read up to 100 caller-owned jobs with optional long polling
     ///
@@ -645,14 +650,16 @@ impl HttpClient {
     }
     /// Enable Content Moderation for the project
     ///
-    /// Requires `moderation:enablement.create`. Activates Content Moderation for the authenticated project
-    /// so synchronous assessments and asynchronous jobs can be submitted.
-    /// Returns `409` (`ENABLEMENT_ALREADY_EXISTS`) when already active or suspended.
+    /// Requires `moderation:enablement.create`. Initiates Content Moderation enablement for the authenticated project
+    /// by creating a zero-upfront Billing Checkout Session under the project's billing account. Returns `202` with
+    /// `status: pending` and `checkout_session_id`; the enablement becomes `active` once checkout completes and
+    /// Billing accepts the order. Returns `409` (`ENABLEMENT_ALREADY_EXISTS`) when already pending, active, or
+    /// suspended.
     ///
     /// `POST /api/v1/enablement`
     pub async fn create_enablement(
         &self,
-    ) -> Result<EnablementResource, ApiOpError<CreateEnablementApiError>> {
+    ) -> Result<CreateEnablementResponseBody, ApiOpError<CreateEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.post(request_url);
         req = req.header(reqwest::header::CONTENT_LENGTH, "0");
@@ -673,7 +680,7 @@ impl HttpClient {
             __read_bounded_response_body(response, self.max_response_body_bytes).await?;
         let raw_body = body_bytes;
         let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
+        if false || status_code == 202u16 {
             match serde_json::from_str(&body_text) {
                 Ok(body) => Ok(body),
                 Err(e) => Err(ApiOpError::Api(ApiError {
@@ -694,7 +701,7 @@ impl HttpClient {
                 typed: None,
                 parse_error: Some(format!(
                     "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
+                    status_code, "202",
                 )),
             }))
         } else {
@@ -972,17 +979,16 @@ impl HttpClient {
     }
     /// Disable Content Moderation for the project
     ///
-    /// Requires `moderation:enablement.create`. Immediately disables an active Content Moderation enablement
-    /// for the authenticated project. New synchronous assessments and asynchronous job submissions return
-    /// `403` (`ENABLEMENT_REQUIRED`), and queued asynchronous jobs fail with `AUTHORIZATION_REVOKED`, while
-    /// existing history, analytics, policy, feedback, and job cancellation endpoints remain accessible.
-    /// Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform operations and `409`
-    /// (`ENABLEMENT_NOT_ENABLED`) when not currently active.
+    /// Requires `moderation:enablement.create`. Immediately disables an active Content Moderation enablement and
+    /// cancels its Billing subscription. New synchronous assessments and asynchronous job submissions return
+    /// `403` (`ENABLEMENT_REQUIRED`), while existing history, analytics, policy, feedback, and job cancellation
+    /// endpoints remain accessible. Returns `403` (`ENABLEMENT_SUSPENDED`) when suspended by platform operations
+    /// and `409` (`ENABLEMENT_NOT_ENABLED`) when not currently active.
     ///
     /// `DELETE /api/v1/enablement`
     pub async fn delete_enablement(
         &self,
-    ) -> Result<EnablementResource, ApiOpError<DeleteEnablementApiError>> {
+    ) -> Result<DeleteEnablementResponseBody, ApiOpError<DeleteEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.delete(request_url);
         if let Some(api_key) = &self.api_key {
@@ -1053,8 +1059,8 @@ impl HttpClient {
     }
     /// Get project Content Moderation enablement status
     ///
-    /// Returns the current activation state of Content Moderation for the authenticated project.
-    /// Read-only operation available to any member of the project.
+    /// Returns the current activation state, Billing subscription linkage, and data improvement setting of Content
+    /// Moderation for the authenticated project. Read-only operation available to any member of the project.
     ///
     /// `GET /api/v1/enablement`
     pub async fn get_enablement(
@@ -2589,6 +2595,91 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ReplacePolicyApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update project data improvement settings
+    ///
+    /// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content Moderation
+    /// is active. Defaults to `none` (zero raw-content retention). Switching to `project_private` permits storing
+    /// explicitly consented feedback samples solely for project-isolated calibration. Switching to `platform_opt_in`
+    /// additionally permits privacy-scrubbed, de-identified text edge cases to contribute to platform quality evaluation.
+    /// Switching back to `none` immediately removes any stored project calibration samples.
+    /// Returns `403` (`ENABLEMENT_REQUIRED`) when inactive and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
+    ///
+    /// `PATCH /api/v1/enablement`
+    pub async fn update_enablement(
+        &self,
+        request: UpdateEnablementRequest,
+    ) -> Result<EnablementResource, ApiOpError<UpdateEnablementApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateEnablementApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateEnablementApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

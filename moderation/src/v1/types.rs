@@ -8,6 +8,19 @@
 #![allow(clippy::let_unit_value)]
 #![allow(unreachable_patterns)]
 use serde::{Deserialize, Serialize};
+/// Serde normally maps both a missing `Option<T>` field and an
+/// explicit JSON null to `None`. Wrapping the decoded value in
+/// `Some` retains the field-presence bit for `Option<Option<T>>`.
+mod tri_state_serde {
+    use serde::{Deserialize, Deserializer};
+    pub fn deserialize<'de, D, T>(de: D) -> Result<Option<T>, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de>,
+    {
+        T::deserialize(de).map(Some)
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UsageTimeline {
     pub as_of: chrono::DateTime<chrono::Utc>,
@@ -56,6 +69,10 @@ pub struct Usage {
     pub rejected: Count,
     pub replayed: Count,
     pub uncertain: Count,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UpdateEnablementRequest {
+    pub data_improvement_mode: DataImprovementMode,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RequestPage {
@@ -686,29 +703,102 @@ pub struct FieldViolation {
     pub reason: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DeleteEnablementResponseBody {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub cancellation_id: Option<Option<uuid::Uuid>>,
+    pub enablement: EnablementResource,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateEnablementResponseBody {
+    pub checkout_session_id: uuid::Uuid,
+    pub enablement: EnablementResource,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub order_id: Option<Option<uuid::Uuid>>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct EnablementResource {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub activated_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub checkout_session_id: Option<Option<uuid::Uuid>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub data_improvement_mode: Option<DataImprovementMode>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub data_improvement_updated_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub ended_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub failure_reason: Option<Option<EnablementResourceFailureReason>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub order_id: Option<Option<uuid::Uuid>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub plan_id: Option<Option<uuid::Uuid>>,
     pub status: EnablementStatus,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub subscription_id: Option<Option<uuid::Uuid>>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum EnablementStatus {
     #[default]
     #[serde(rename = "inactive")]
     Inactive,
+    #[serde(rename = "pending")]
+    Pending,
     #[serde(rename = "active")]
     Active,
     #[serde(rename = "suspended")]
     Suspended,
+    #[serde(rename = "failed")]
+    Failed,
 }
 impl EnablementStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Inactive => "inactive",
+            Self::Pending => "pending",
             Self::Active => "active",
             Self::Suspended => "suspended",
+            Self::Failed => "failed",
         }
     }
 }
@@ -718,6 +808,71 @@ impl ::std::fmt::Display for EnablementStatus {
     }
 }
 impl AsRef<str> for EnablementStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum EnablementResourceFailureReason {
+    #[default]
+    #[serde(rename = "checkout_expired")]
+    CheckoutExpired,
+    #[serde(rename = "order_declined")]
+    OrderDeclined,
+    #[serde(rename = "order_canceled")]
+    OrderCanceled,
+    #[serde(rename = "order_expired")]
+    OrderExpired,
+    #[serde(rename = "null")]
+    NullValue,
+}
+impl EnablementResourceFailureReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::CheckoutExpired => "checkout_expired",
+            Self::OrderDeclined => "order_declined",
+            Self::OrderCanceled => "order_canceled",
+            Self::OrderExpired => "order_expired",
+            Self::NullValue => "null",
+        }
+    }
+}
+impl ::std::fmt::Display for EnablementResourceFailureReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for EnablementResourceFailureReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Project-level data retention and quality improvement preference.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum DataImprovementMode {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "project_private")]
+    ProjectPrivate,
+    #[serde(rename = "platform_opt_in")]
+    PlatformOptIn,
+}
+impl DataImprovementMode {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::ProjectPrivate => "project_private",
+            Self::PlatformOptIn => "platform_opt_in",
+        }
+    }
+}
+impl ::std::fmt::Display for DataImprovementMode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for DataImprovementMode {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

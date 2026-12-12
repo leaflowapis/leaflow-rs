@@ -8,6 +8,19 @@
 #![allow(clippy::let_unit_value)]
 #![allow(unreachable_patterns)]
 use serde::{Deserialize, Serialize};
+/// Serde normally maps both a missing `Option<T>` field and an
+/// explicit JSON null to `None`. Wrapping the decoded value in
+/// `Some` retains the field-presence bit for `Option<Option<T>>`.
+mod tri_state_serde {
+    use serde::{Deserialize, Deserializer};
+    pub fn deserialize<'de, D, T>(de: D) -> Result<Option<T>, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de>,
+    {
+        T::deserialize(de).map(Some)
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateDatasetRequest {
     ///Constraint: minLength=1, maxLength=160
@@ -348,40 +361,12 @@ pub struct FieldViolation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
+///The disabled enablement and its Billing cancellation ID.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Enablement {
-    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub status: EnablementStatus,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum EnablementStatus {
-    #[default]
-    #[serde(rename = "inactive")]
-    Inactive,
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "suspended")]
-    Suspended,
-}
-impl EnablementStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Inactive => "inactive",
-            Self::Active => "active",
-            Self::Suspended => "suspended",
-        }
-    }
-}
-impl ::std::fmt::Display for EnablementStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for EnablementStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
+pub struct DeleteEnablementResponse {
+    ///The Billing cancellation ID started for the subscription, or null if none was created.
+    pub cancellation_id: Option<uuid::Uuid>,
+    pub enablement: Enablement,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct DatasetQuery {
@@ -707,6 +692,127 @@ pub struct DashboardMetrics {
     ///Constraint: minimum=0
     pub unlikes: i64,
 }
+///The pending enablement and its Billing Checkout Session.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateEnablementResponse {
+    ///The open Billing Checkout Session to complete in Billing.
+    pub checkout_session_id: uuid::Uuid,
+    pub enablement: Enablement,
+    ///The Billing order created when checkout completes; null until then.
+    pub order_id: Option<uuid::Uuid>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Enablement {
+    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///The Billing Checkout Session of the latest enablement attempt; null before any enablement.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub checkout_session_id: Option<Option<uuid::Uuid>>,
+    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Why the enablement failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its session expired; `order_declined` means Billing did not accept the order; `order_canceled` means the order was withdrawn; `order_expired` means the order expired before completion.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub failure_reason: Option<Option<EnablementFailureReason>>,
+    ///The Billing order created when checkout completed; null until checkout completes.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub order_id: Option<Option<uuid::Uuid>>,
+    ///The Billing plan Recommendation is sold under; null when Billing is unavailable. Price enabling it with Billing's `query-quotes`, passing this plan with the `recurring` price type, `metered` usage type, and a quantity of 1.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub plan_id: Option<Option<uuid::Uuid>>,
+    pub status: EnablementStatus,
+    ///The Billing subscription backing this enablement; null until checkout completes.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub subscription_id: Option<Option<uuid::Uuid>>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum EnablementStatus {
+    #[default]
+    #[serde(rename = "inactive")]
+    Inactive,
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "suspended")]
+    Suspended,
+    #[serde(rename = "failed")]
+    Failed,
+}
+impl EnablementStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Inactive => "inactive",
+            Self::Pending => "pending",
+            Self::Active => "active",
+            Self::Suspended => "suspended",
+            Self::Failed => "failed",
+        }
+    }
+}
+impl ::std::fmt::Display for EnablementStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for EnablementStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Why the enablement failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its session expired; `order_declined` means Billing did not accept the order; `order_canceled` means the order was withdrawn; `order_expired` means the order expired before completion.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum EnablementFailureReason {
+    #[default]
+    #[serde(rename = "checkout_expired")]
+    CheckoutExpired,
+    #[serde(rename = "order_declined")]
+    OrderDeclined,
+    #[serde(rename = "order_canceled")]
+    OrderCanceled,
+    #[serde(rename = "order_expired")]
+    OrderExpired,
+    #[serde(rename = "null")]
+    NullValue,
+}
+impl EnablementFailureReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::CheckoutExpired => "checkout_expired",
+            Self::OrderDeclined => "order_declined",
+            Self::OrderCanceled => "order_canceled",
+            Self::OrderExpired => "order_expired",
+            Self::NullValue => "null",
+        }
+    }
+}
+impl ::std::fmt::Display for EnablementFailureReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for EnablementFailureReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateDatasetRequest {
     ///Constraint: minLength=1, maxLength=160
@@ -776,8 +882,8 @@ pub struct BatchSyncItemEntry {
     ///Constraint: maxItems=32, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
-    ///Optional short text summary used to improve content matching; never stored or returned on reads.
-    ///Constraint: maxLength=2000
+    ///Optional bounded text summary retained solely for semantic indexing, model training, and recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
+    ///Constraint: maxLength=4000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
     ///Optional display title.
@@ -803,6 +909,10 @@ pub struct FeedbackRequest {
     ///Constraint: minLength=1, maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attribution_token: Option<String>,
+    ///Optional viewer dwell duration in milliseconds; accepted for `impression` and `click`, omit for other event types.
+    ///Constraint: minimum=0, maximum=86400000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dwell_ms: Option<i32>,
     ///Caller-supplied unique event identifier within the dataset.
     ///Constraint: minLength=1, maxLength=200
     pub id: String,
@@ -825,6 +935,7 @@ impl FeedbackRequest {
             r#type,
             viewer_id,
             attribution_token: None,
+            dwell_ms: None,
             revision: None,
         }
     }
@@ -857,6 +968,12 @@ impl FeedbackRequestBuilder {
         self.value.attribution_token = Some(attribution_token);
         self
     }
+    #[doc = concat!("Set the optional `", "dwell_ms", "` request field.")]
+    #[must_use]
+    pub fn dwell_ms(mut self, dwell_ms: i32) -> Self {
+        self.value.dwell_ms = Some(dwell_ms);
+        self
+    }
     #[doc = concat!("Set the optional `", "revision", "` request field.")]
     #[must_use]
     pub fn revision(mut self, revision: i64) -> Self {
@@ -873,10 +990,16 @@ pub enum FeedbackType {
     #[default]
     #[serde(rename = "impression")]
     Impression,
+    #[serde(rename = "click")]
+    Click,
     #[serde(rename = "like")]
     Like,
     #[serde(rename = "unlike")]
     Unlike,
+    #[serde(rename = "bookmark")]
+    Bookmark,
+    #[serde(rename = "share")]
+    Share,
     #[serde(rename = "skip")]
     Skip,
     #[serde(rename = "hide")]
@@ -886,8 +1009,11 @@ impl FeedbackType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Impression => "impression",
+            Self::Click => "click",
             Self::Like => "like",
             Self::Unlike => "unlike",
+            Self::Bookmark => "bookmark",
+            Self::Share => "share",
             Self::Skip => "skip",
             Self::Hide => "hide",
         }
@@ -940,8 +1066,8 @@ pub struct SyncItemRequest {
     ///Constraint: maxItems=32, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
-    ///Optional short text summary used to improve content matching; never stored or returned on reads.
-    ///Constraint: maxLength=2000
+    ///Optional bounded text summary retained solely for semantic indexing, model training, and recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
+    ///Constraint: maxLength=4000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
     ///Optional display title.

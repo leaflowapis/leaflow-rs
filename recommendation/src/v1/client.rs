@@ -744,12 +744,17 @@ impl HttpClient {
     }
     /// Enable Recommendation
     ///
-    /// Enables Recommendation for the current project. Returns 409 `ENABLEMENT_ALREADY_EXISTS` if already active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+    /// Initiates Recommendation enablement for the authenticated project through Billing with no upfront charge.
+    /// Returns the enablement as `pending` together with an open Checkout Session to complete in Billing; the
+    /// enablement becomes `active` once checkout completes and Billing accepts the order.
+    ///
+    /// Refused with 409 `ENABLEMENT_ALREADY_EXISTS` while pending or active, or 403 `ENABLEMENT_SUSPENDED` while
+    /// suspended. Billing refusals (such as `BILLING_PRICE_UNAVAILABLE`) are returned with Billing's error code.
     ///
     /// `POST /api/v1/enablement`
     pub async fn create_enablement(
         &self,
-    ) -> Result<Enablement, ApiOpError<CreateEnablementApiError>> {
+    ) -> Result<CreateEnablementResponse, ApiOpError<CreateEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.post(request_url);
         req = req.header(reqwest::header::CONTENT_LENGTH, "0");
@@ -770,7 +775,7 @@ impl HttpClient {
             __read_bounded_response_body(response, self.max_response_body_bytes).await?;
         let raw_body = body_bytes;
         let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
+        if false || status_code == 202u16 {
             match serde_json::from_str(&body_text) {
                 Ok(body) => Ok(body),
                 Err(e) => Err(ApiOpError::Api(ApiError {
@@ -791,7 +796,7 @@ impl HttpClient {
                 typed: None,
                 parse_error: Some(format!(
                     "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
+                    status_code, "202",
                 )),
             }))
         } else {
@@ -990,12 +995,14 @@ impl HttpClient {
     }
     /// Disable Recommendation
     ///
-    /// Disables Recommendation for the current project. Existing datasets are preserved; API calls are refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED` if inactive, or 403 `ENABLEMENT_SUSPENDED` if suspended.
+    /// Immediately disables Recommendation for the authenticated project and cancels its Billing subscription.
+    /// Existing datasets are preserved; API calls are refused until re-enabled. Returns 409 `ENABLEMENT_NOT_ENABLED`
+    /// if not active, or 403 `ENABLEMENT_SUSPENDED` if suspended.
     ///
     /// `DELETE /api/v1/enablement`
     pub async fn delete_enablement(
         &self,
-    ) -> Result<Enablement, ApiOpError<DeleteEnablementApiError>> {
+    ) -> Result<DeleteEnablementResponse, ApiOpError<DeleteEnablementApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.delete(request_url);
         if let Some(api_key) = &self.api_key {
@@ -2147,11 +2154,12 @@ impl HttpClient {
     }
     /// Record an interaction event
     ///
-    /// Records a single viewer interaction (`impression`, `like`, `unlike`, `skip`, or `hide`).
+    /// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`, `skip`, or `hide`).
     /// `id` must be unique within the dataset; replaying an identical payload is idempotent while reusing `id`
     /// with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a
-    /// strictly increasing `revision` per viewer and item. Include `attribution_token` from `recommend` for
-    /// feed attribution; omit it for organic interactions outside a feed.
+    /// strictly increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`
+    /// and `click` events. Include `attribution_token` from `recommend` for feed attribution; omit it for
+    /// organic interactions outside a feed.
     ///
     /// `POST /api/v1/datasets/{datasetId}/feedback`
     pub async fn record_feedback(
