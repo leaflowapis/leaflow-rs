@@ -2347,7 +2347,7 @@ impl HttpClient {
     ///
     /// Requires `moderation:policy.read` and `moderation:analytics.read`. Simulates review workload over retained
     /// graded assessments completed in `[from, to)` (max 30 days), excluding per-request overrides and incompatible rubrics.
-    /// Requires `If-Match` strong ETag (returns 428 PRECONDITION_REQUIRED when omitted and 412 POLICY_CONFLICT when stale).
+    /// Requires `If-Match` strong ETag (returns 428 PRECONDITION_REQUIRED when omitted and 412 POLICY_VERSION_CONFLICT when stale).
     ///
     /// `POST /api/v1/policy:preview`
     pub async fn preview_policy(
@@ -2525,7 +2525,7 @@ impl HttpClient {
     /// Publish a new immutable project policy version
     ///
     /// Requires `moderation:policy.manage`. Must provide the current strong `ETag` in `If-Match`.
-    /// Returns 428 PRECONDITION_REQUIRED when missing and 412 POLICY_CONFLICT when stale.
+    /// Returns 428 PRECONDITION_REQUIRED when missing and 412 POLICY_VERSION_CONFLICT when stale.
     ///
     /// `PUT /api/v1/policy`
     pub async fn replace_policy(

@@ -45,7 +45,6 @@ pub struct UsageGroup {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Usage {
-    pub audio_ms: Count,
     pub calls: Count,
     pub completed: Count,
     pub failed: Count,
@@ -57,7 +56,6 @@ pub struct Usage {
     pub rejected: Count,
     pub replayed: Count,
     pub uncertain: Count,
-    pub video_ms: Count,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RequestPage {
@@ -306,9 +304,7 @@ pub struct ModerationCategories {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MediaUsage {
-    pub audio_ms: Count,
     pub images: Count,
-    pub video_ms: Count,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct JobSummary {
@@ -802,8 +798,6 @@ pub type Parts = Vec<Part>;
 pub enum Part {
     TextPart(TextPart),
     ImagePart(ImagePart),
-    AudioPart(AudioPart),
-    VideoPart(VideoPart),
 }
 impl serde::Serialize for Part {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -879,74 +873,6 @@ impl serde::Serialize for Part {
                 }
                 value.serialize(serializer)
             }
-            Self::AudioPart(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(AudioPart),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "audio") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(AudioPart),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("audio".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::VideoPart(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(VideoPart),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "video") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(VideoPart),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("video".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
         }
     }
 }
@@ -987,30 +913,6 @@ impl<'de> serde::Deserialize<'de> for Part {
                         }
                         structural_match = Some((Self::ImagePart(payload), stringify!(ImagePart)));
                     }
-                    if let Ok(payload) = serde_json::from_value::<AudioPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "text",
-                                first_name,
-                                stringify!(AudioPart),
-                            )));
-                        }
-                        structural_match = Some((Self::AudioPart(payload), stringify!(AudioPart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<VideoPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "text",
-                                first_name,
-                                stringify!(VideoPart),
-                            )));
-                        }
-                        structural_match = Some((Self::VideoPart(payload), stringify!(VideoPart)));
-                    }
                     match structural_match {
                         Some((payload, _)) => Ok(payload),
                         None => Err(serde::de::Error::custom(primary_error)),
@@ -1034,124 +936,6 @@ impl<'de> serde::Deserialize<'de> for Part {
                         }
                         structural_match = Some((Self::TextPart(payload), stringify!(TextPart)));
                     }
-                    if let Ok(payload) = serde_json::from_value::<AudioPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "image",
-                                first_name,
-                                stringify!(AudioPart),
-                            )));
-                        }
-                        structural_match = Some((Self::AudioPart(payload), stringify!(AudioPart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<VideoPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "image",
-                                first_name,
-                                stringify!(VideoPart),
-                            )));
-                        }
-                        structural_match = Some((Self::VideoPart(payload), stringify!(VideoPart)));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "audio" => {
-                    let primary_error = match serde_json::from_value::<AudioPart>(value.clone()) {
-                        Ok(payload) => return Ok(Self::AudioPart(payload)),
-                        Err(error) => error,
-                    };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) = serde_json::from_value::<TextPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "audio",
-                                first_name,
-                                stringify!(TextPart),
-                            )));
-                        }
-                        structural_match = Some((Self::TextPart(payload), stringify!(TextPart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<ImagePart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "audio",
-                                first_name,
-                                stringify!(ImagePart),
-                            )));
-                        }
-                        structural_match = Some((Self::ImagePart(payload), stringify!(ImagePart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<VideoPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "audio",
-                                first_name,
-                                stringify!(VideoPart),
-                            )));
-                        }
-                        structural_match = Some((Self::VideoPart(payload), stringify!(VideoPart)));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "video" => {
-                    let primary_error = match serde_json::from_value::<VideoPart>(value.clone()) {
-                        Ok(payload) => return Ok(Self::VideoPart(payload)),
-                        Err(error) => error,
-                    };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) = serde_json::from_value::<TextPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "video",
-                                first_name,
-                                stringify!(TextPart),
-                            )));
-                        }
-                        structural_match = Some((Self::TextPart(payload), stringify!(TextPart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<ImagePart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "video",
-                                first_name,
-                                stringify!(ImagePart),
-                            )));
-                        }
-                        structural_match = Some((Self::ImagePart(payload), stringify!(ImagePart)));
-                    }
-                    if let Ok(payload) = serde_json::from_value::<AudioPart>(value.clone()) {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "video",
-                                first_name,
-                                stringify!(AudioPart),
-                            )));
-                        }
-                        structural_match = Some((Self::AudioPart(payload), stringify!(AudioPart)));
-                    }
                     match structural_match {
                         Some((payload, _)) => Ok(payload),
                         None => Err(serde::de::Error::custom(primary_error)),
@@ -1168,59 +952,6 @@ impl<'de> serde::Deserialize<'de> for Part {
                 "`",
             ))),
         }
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VideoPart {
-    ///Constraint: minLength=4, maxLength=11184812
-    pub data: String,
-    pub media_type: VideoPartMediaType,
-    pub r#type: VideoPartType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VideoPartType {
-    #[default]
-    #[serde(rename = "video")]
-    Video,
-}
-impl VideoPartType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Video => "video",
-        }
-    }
-}
-impl ::std::fmt::Display for VideoPartType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VideoPartType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VideoPartMediaType {
-    #[default]
-    #[serde(rename = "video/mp4")]
-    VideoMp4,
-}
-impl VideoPartMediaType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::VideoMp4 => "video/mp4",
-        }
-    }
-}
-impl ::std::fmt::Display for VideoPartMediaType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VideoPartMediaType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -1726,62 +1457,6 @@ impl BatchGetJobsRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AudioPart {
-    ///Constraint: minLength=4, maxLength=11184812
-    pub data: String,
-    pub media_type: AudioPartMediaType,
-    pub r#type: AudioPartType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AudioPartType {
-    #[default]
-    #[serde(rename = "audio")]
-    Audio,
-}
-impl AudioPartType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Audio => "audio",
-        }
-    }
-}
-impl ::std::fmt::Display for AudioPartType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AudioPartType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AudioPartMediaType {
-    #[default]
-    #[serde(rename = "audio/wav")]
-    AudioWav,
-    #[serde(rename = "audio/mpeg")]
-    AudioMpeg,
-}
-impl AudioPartMediaType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::AudioWav => "audio/wav",
-            Self::AudioMpeg => "audio/mpeg",
-        }
-    }
-}
-impl ::std::fmt::Display for AudioPartMediaType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AudioPartMediaType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Attempt {
     pub caller_id: UUID,
     ///Constraint: minLength=1, maxLength=80
@@ -1871,18 +1546,12 @@ pub enum Modality {
     Text,
     #[serde(rename = "image")]
     Image,
-    #[serde(rename = "audio")]
-    Audio,
-    #[serde(rename = "video")]
-    Video,
 }
 impl Modality {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Text => "text",
             Self::Image => "image",
-            Self::Audio => "audio",
-            Self::Video => "video",
         }
     }
 }
@@ -1900,13 +1569,11 @@ pub type Identifier = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AssessmentTotals {
     pub r#async: Count,
-    pub audio_ms: Count,
     pub completed: Count,
     pub images: Count,
     pub matched: Count,
     pub no_match: Count,
     pub sync: Count,
     pub uncertain: Count,
-    pub video_ms: Count,
 }
 pub type Count = i64;
