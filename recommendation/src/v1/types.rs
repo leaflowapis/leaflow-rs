@@ -22,6 +22,160 @@ mod tri_state_serde {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerProfileList {
+    pub items: Vec<ViewerProfile>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerProfile {
+    pub activity: ViewerActivity,
+    pub authors: Vec<AuthorAffinity>,
+    pub disliked_authors: Vec<AuthorAffinity>,
+    pub disliked_topics: Vec<TopicAffinity>,
+    pub generated_at: chrono::DateTime<chrono::Utc>,
+    pub maturity: ViewerMaturity,
+    pub preferences: ViewerPreferences,
+    pub tags: Vec<TagAffinity>,
+    pub topics: Vec<TopicAffinity>,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+    pub window: ProfileWindow,
+    pub window_end: chrono::DateTime<chrono::Utc>,
+    pub window_start: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerPreferences {
+    pub blocked_tags: Vec<String>,
+    pub blocked_topics: Vec<String>,
+    pub preferred_tags: Vec<String>,
+    pub preferred_topics: Vec<String>,
+    pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ViewerMaturity {
+    #[default]
+    #[serde(rename = "cold")]
+    Cold,
+    #[serde(rename = "warming")]
+    Warming,
+    #[serde(rename = "established")]
+    Established,
+}
+impl ViewerMaturity {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Cold => "cold",
+            Self::Warming => "warming",
+            Self::Established => "established",
+        }
+    }
+}
+impl ::std::fmt::Display for ViewerMaturity {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ViewerMaturity {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerActivity {
+    ///Constraint: minimum=0
+    pub active_days: i64,
+    ///Constraint: minimum=0
+    pub avg_dwell_ms: f64,
+    ///Constraint: minimum=0
+    pub bookmarks: i64,
+    ///Constraint: minimum=0
+    pub clicks: i64,
+    ///Constraint: minimum=0
+    pub comments: i64,
+    ///Constraint: minimum=0
+    pub completes: i64,
+    pub first_seen_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Constraint: minimum=0
+    pub hides: i64,
+    ///Constraint: minimum=0
+    pub impressions: i64,
+    pub last_active_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Constraint: minimum=0
+    pub likes: i64,
+    ///Constraint: minimum=0
+    pub shares: i64,
+    ///Constraint: minimum=0
+    pub skips: i64,
+    ///Constraint: minimum=0
+    pub total_dwell_ms: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TopicAffinity {
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=128
+    pub topic: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TagAffinity {
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=64
+    pub tag: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AuthorAffinity {
+    ///Constraint: minLength=1, maxLength=200
+    pub author_id: String,
+    ///Constraint: minimum=1
+    pub interactions: i64,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerInteractionList {
+    pub items: Vec<ViewerInteraction>,
+    pub pagination: CursorPagination,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+    pub window: ProfileWindow,
+}
+///Pagination metadata for keyset traversal. Pass next_cursor as cursor to read the following page; null means there is no following page.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CursorPagination {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub next_cursor: Option<Option<String>>,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ViewerInteraction {
+    ///Constraint: maxLength=200
+    pub author_id: String,
+    ///Constraint: minimum=0
+    pub dwell_ms: i64,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    pub last_interacted_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=200
+    pub title: String,
+    ///Constraint: maxLength=128
+    pub topic: String,
+    pub types: Vec<FeedbackType>,
+    ///Constraint: maxLength=1024
+    pub url: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateDatasetRequest {
     ///Constraint: minLength=1, maxLength=160
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -144,6 +298,72 @@ pub struct Statistic {
     pub viewers: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SimilarViewerList {
+    pub generated_at: chrono::DateTime<chrono::Utc>,
+    pub items: Vec<SimilarViewer>,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SimilarViewer {
+    ///Normalized taste similarity score in `[0, 1]`.
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SimilarItemList {
+    pub generated_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    pub items: Vec<SimilarItem>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SimilarItem {
+    ///Constraint: minLength=1, maxLength=200
+    pub author_id: String,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    pub published_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=1
+    pub rank: i64,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    ///Normalized similarity score in `[0, 1]`.
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: maxLength=200
+    pub title: String,
+    ///Constraint: maxLength=128
+    pub topic: String,
+    ///Constraint: maxLength=1024
+    pub url: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RankResponse {
+    pub items: Vec<RankedItem>,
+    pub policy: String,
+    ///Constraint: minLength=1, maxLength=200
+    pub request_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RankedItem {
+    ///Signed opaque token linking downstream feedback back to this ranking.
+    ///Constraint: minLength=1
+    pub attribution_token: String,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    ///Constraint: minimum=1
+    pub position: i64,
+    ///Catalog item revision (`0` for unindexed items).
+    ///Constraint: minimum=0
+    pub revision: i64,
+    ///Monotonic personalized relevance score (`0` for unindexed items preserved at the tail).
+    ///Constraint: minimum=0
+    pub score: f64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ModelList {
     pub items: Vec<Model>,
 }
@@ -164,6 +384,182 @@ pub struct ModelMetrics {
     pub additional_properties: std::collections::BTreeMap<String, f64>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ItemStats {
+    ///Average reported dwell duration in milliseconds across events carrying `dwell_ms > 0`.
+    ///Constraint: minimum=0
+    pub avg_dwell_ms: f64,
+    ///Constraint: minimum=0
+    pub bookmarks: i64,
+    ///Constraint: minimum=0
+    pub clicks: i64,
+    ///Constraint: minimum=0
+    pub comments: i64,
+    ///Constraint: minimum=0
+    pub completes: i64,
+    ///Ratio of clicks to impressions (0 when impressions is 0).
+    ///Constraint: minimum=0
+    pub ctr: f64,
+    ///Ratio of positive engagements (`clicks + likes + bookmarks + shares + comments + completes`) to impressions (0 when impressions is 0).
+    ///Constraint: minimum=0
+    pub engagement_rate: f64,
+    pub generated_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=0
+    pub hides: i64,
+    ///Constraint: minimum=0
+    pub impressions: i64,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    ///Constraint: minimum=0
+    pub likes: i64,
+    ///Deduplicated readers in the preceding 24-hour window.
+    ///Constraint: minimum=0
+    pub previous_readers_24h: i64,
+    ///Deduplicated readers in the rolling 24-hour window.
+    ///Constraint: minimum=0
+    pub readers_24h: i64,
+    ///Constraint: minimum=0
+    pub shares: i64,
+    ///Constraint: minimum=0
+    pub skips: i64,
+    ///Constraint: minimum=0
+    pub unique_viewers: i64,
+    ///Constraint: minimum=0
+    pub unlikes: i64,
+    ///Growth score comparing rolling 24-hour readers against the preceding 24-hour window.
+    ///Constraint: minimum=0
+    pub velocity: f64,
+    pub window: StatsWindow,
+    pub window_end: chrono::DateTime<chrono::Utc>,
+    pub window_start: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum StatsWindow {
+    #[default]
+    #[serde(rename = "24h")]
+    Variant24h,
+    #[serde(rename = "7d")]
+    Variant7d,
+    #[serde(rename = "30d")]
+    Variant30d,
+    #[serde(rename = "90d")]
+    Variant90d,
+}
+impl StatsWindow {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Variant24h => "24h",
+            Self::Variant7d => "7d",
+            Self::Variant30d => "30d",
+            Self::Variant90d => "90d",
+        }
+    }
+}
+impl ::std::fmt::Display for StatsWindow {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for StatsWindow {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ItemQuery {
+    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<TimestampRange>,
+    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub item_ids: Option<Vec<String>>,
+    ///Constraint: minItems=1, maxItems=3
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order_by: Option<Vec<ItemSort>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub public: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<TimestampRange>,
+    ///Matches items carrying any of the listed tags.
+    ///Constraint: minItems=1, maxItems=32, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Case-insensitive literal substring.
+    ///Constraint: minLength=1, maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_contains: Option<String>,
+    ///Constraint: minItems=1, maxItems=100, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topics: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<TimestampRange>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ItemSort {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direction: Option<SortDirection>,
+    pub field: ItemSortField,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ItemSortField {
+    #[default]
+    #[serde(rename = "item_id")]
+    ItemId,
+    #[serde(rename = "published_at")]
+    PublishedAt,
+    #[serde(rename = "created_at")]
+    CreatedAt,
+    #[serde(rename = "updated_at")]
+    UpdatedAt,
+}
+impl ItemSortField {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::ItemId => "item_id",
+            Self::PublishedAt => "published_at",
+            Self::CreatedAt => "created_at",
+            Self::UpdatedAt => "updated_at",
+        }
+    }
+}
+impl ::std::fmt::Display for ItemSortField {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ItemSortField {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ItemList {
+    pub items: Vec<Item>,
+    pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Item {
+    ///Constraint: minLength=1, maxLength=200
+    pub author_id: String,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    pub public: bool,
+    pub published_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    ///Constraint: maxItems=32
+    pub tags: Vec<String>,
+    ///Constraint: maxLength=200
+    pub title: String,
+    ///Constraint: maxLength=128
+    pub topic: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=1024
+    pub url: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FeedRequest {
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -172,18 +568,41 @@ pub struct FeedRequest {
     ///Constraint: minLength=1, maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_item_id: Option<String>,
+    ///Optional item IDs to exclude from this response without recording impressions.
+    ///Constraint: maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_item_ids: Option<Vec<String>>,
+    ///Optional tags to exclude from this response.
+    ///Constraint: maxItems=32, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_tags: Option<Vec<String>>,
+    ///Optional topics to exclude from this response.
+    ///Constraint: maxItems=50, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_topics: Option<Vec<String>>,
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub following_author_ids: Option<Vec<String>>,
     ///Constraint: minimum=1, maximum=50
     pub limit: i64,
+    ///Optional UTC freshness floor; only items published at or after this timestamp are returned.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_after: Option<chrono::DateTime<chrono::Utc>>,
     pub scene: FeedScene,
     ///Constraint: minLength=1, maxLength=200
     pub session_id: String,
-    ///Optional topic filter restricting returned candidates to a single topic.
+    ///Optional tag include filter (matches items carrying any listed tag).
+    ///Constraint: minItems=1, maxItems=32, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Optional single-topic include filter. Mutually exclusive with `topics`.
     ///Constraint: minLength=1, maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub topic: Option<String>,
+    ///Optional multi-topic include filter (matches any listed topic). Mutually exclusive with `topic`.
+    ///Constraint: minItems=1, maxItems=32, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topics: Option<Vec<String>>,
     ///Constraint: minLength=1, maxLength=200
     pub viewer_id: String,
 }
@@ -197,8 +616,14 @@ impl FeedRequest {
             viewer_id,
             blocked_author_ids: None,
             current_item_id: None,
+            exclude_item_ids: None,
+            exclude_tags: None,
+            exclude_topics: None,
             following_author_ids: None,
+            published_after: None,
+            tags: None,
             topic: None,
+            topics: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -236,16 +661,52 @@ impl FeedRequestBuilder {
         self.value.current_item_id = Some(current_item_id);
         self
     }
+    #[doc = concat!("Set the optional `", "exclude_item_ids", "` request field.")]
+    #[must_use]
+    pub fn exclude_item_ids(mut self, exclude_item_ids: Vec<String>) -> Self {
+        self.value.exclude_item_ids = Some(exclude_item_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "exclude_tags", "` request field.")]
+    #[must_use]
+    pub fn exclude_tags(mut self, exclude_tags: Vec<String>) -> Self {
+        self.value.exclude_tags = Some(exclude_tags);
+        self
+    }
+    #[doc = concat!("Set the optional `", "exclude_topics", "` request field.")]
+    #[must_use]
+    pub fn exclude_topics(mut self, exclude_topics: Vec<String>) -> Self {
+        self.value.exclude_topics = Some(exclude_topics);
+        self
+    }
     #[doc = concat!("Set the optional `", "following_author_ids", "` request field.")]
     #[must_use]
     pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
         self.value.following_author_ids = Some(following_author_ids);
         self
     }
+    #[doc = concat!("Set the optional `", "published_after", "` request field.")]
+    #[must_use]
+    pub fn published_after(mut self, published_after: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.published_after = Some(published_after);
+        self
+    }
+    #[doc = concat!("Set the optional `", "tags", "` request field.")]
+    #[must_use]
+    pub fn tags(mut self, tags: Vec<String>) -> Self {
+        self.value.tags = Some(tags);
+        self
+    }
     #[doc = concat!("Set the optional `", "topic", "` request field.")]
     #[must_use]
     pub fn topic(mut self, topic: String) -> Self {
         self.value.topic = Some(topic);
+        self
+    }
+    #[doc = concat!("Set the optional `", "topics", "` request field.")]
+    #[must_use]
+    pub fn topics(mut self, topics: Vec<String>) -> Self {
+        self.value.topics = Some(topics);
         self
     }
     /// Finish building the request model.
@@ -672,6 +1133,16 @@ pub struct DashboardSummary {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DashboardMetrics {
     ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bookmarks: Option<i64>,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clicks: Option<i64>,
+    ///Ratio of clicks to impressions (0 when impressions is 0).
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ctr: Option<f64>,
+    ///Constraint: minimum=0
     pub hides: i64,
     ///Constraint: minimum=0
     pub impressions: i64,
@@ -682,6 +1153,9 @@ pub struct DashboardMetrics {
     pub likes: i64,
     ///Constraint: minimum=0
     pub served: i64,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares: Option<i64>,
     ///Ratio of skips to impressions (0 when impressions is 0).
     ///Constraint: minimum=0
     pub skip_rate: f64,
@@ -905,11 +1379,11 @@ pub struct BatchRecordFeedbackRequest {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FeedbackRequest {
-    ///Opaque token returned by `recommend`. Omit for organic interactions outside a feed.
+    ///Opaque token returned by `recommend` or `rank-items`. Omit for organic interactions outside a feed.
     ///Constraint: minLength=1, maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attribution_token: Option<String>,
-    ///Optional viewer dwell duration in milliseconds; accepted for `impression` and `click`, omit for other event types.
+    ///Optional viewer dwell duration in milliseconds; accepted for `impression`, `click`, and `complete`.
     ///Constraint: minimum=0, maximum=86400000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dwell_ms: Option<i32>,
@@ -918,7 +1392,10 @@ pub struct FeedbackRequest {
     pub id: String,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
-    ///Required and strictly increasing for `like` and `unlike`; omit for other event types.
+    ///Optional UTC timestamp when the interaction occurred (defaults to server receive time; up to 90 days in the past).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub occurred_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Required and strictly increasing for `like` and `unlike`; optional for other stateful types.
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<i64>,
@@ -936,6 +1413,7 @@ impl FeedbackRequest {
             viewer_id,
             attribution_token: None,
             dwell_ms: None,
+            occurred_at: None,
             revision: None,
         }
     }
@@ -974,6 +1452,12 @@ impl FeedbackRequestBuilder {
         self.value.dwell_ms = Some(dwell_ms);
         self
     }
+    #[doc = concat!("Set the optional `", "occurred_at", "` request field.")]
+    #[must_use]
+    pub fn occurred_at(mut self, occurred_at: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.occurred_at = Some(occurred_at);
+        self
+    }
     #[doc = concat!("Set the optional `", "revision", "` request field.")]
     #[must_use]
     pub fn revision(mut self, revision: i64) -> Self {
@@ -998,12 +1482,20 @@ pub enum FeedbackType {
     Unlike,
     #[serde(rename = "bookmark")]
     Bookmark,
+    #[serde(rename = "unbookmark")]
+    Unbookmark,
     #[serde(rename = "share")]
     Share,
+    #[serde(rename = "comment")]
+    Comment,
+    #[serde(rename = "complete")]
+    Complete,
     #[serde(rename = "skip")]
     Skip,
     #[serde(rename = "hide")]
     Hide,
+    #[serde(rename = "unhide")]
+    Unhide,
 }
 impl FeedbackType {
     pub fn as_str(&self) -> &'static str {
@@ -1013,9 +1505,13 @@ impl FeedbackType {
             Self::Like => "like",
             Self::Unlike => "unlike",
             Self::Bookmark => "bookmark",
+            Self::Unbookmark => "unbookmark",
             Self::Share => "share",
+            Self::Comment => "comment",
+            Self::Complete => "complete",
             Self::Skip => "skip",
             Self::Hide => "hide",
+            Self::Unhide => "unhide",
         }
     }
 }
@@ -1030,30 +1526,198 @@ impl AsRef<str> for FeedbackType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BatchGetViewerProfilesRequest {
+    ///Constraint: minimum=1, maximum=50
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    ///Constraint: minItems=1, maxItems=50, uniqueItems=true
+    pub viewer_ids: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<ProfileWindow>,
+}
+impl BatchGetViewerProfilesRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(viewer_ids: Vec<String>) -> Self {
+        Self {
+            viewer_ids,
+            limit: None,
+            window: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(viewer_ids: Vec<String>) -> BatchGetViewerProfilesRequestBuilder {
+        BatchGetViewerProfilesRequestBuilder::new(viewer_ids)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct BatchGetViewerProfilesRequestBuilder {
+    value: BatchGetViewerProfilesRequest,
+}
+impl BatchGetViewerProfilesRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(viewer_ids: Vec<String>) -> Self {
+        Self {
+            value: BatchGetViewerProfilesRequest::new(viewer_ids),
+        }
+    }
+    #[doc = concat!("Set the optional `", "limit", "` request field.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.value.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "window", "` request field.")]
+    #[must_use]
+    pub fn window(mut self, window: ProfileWindow) -> Self {
+        self.value.window = Some(window);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> BatchGetViewerProfilesRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ProfileWindow {
+    #[default]
+    #[serde(rename = "7d")]
+    Variant7d,
+    #[serde(rename = "30d")]
+    Variant30d,
+    #[serde(rename = "90d")]
+    Variant90d,
+}
+impl ProfileWindow {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Variant7d => "7d",
+            Self::Variant30d => "30d",
+            Self::Variant90d => "90d",
+        }
+    }
+}
+impl ::std::fmt::Display for ProfileWindow {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ProfileWindow {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ActivateModelRequest {
     ///Retained model version UUID to activate, or `null` to revert to baseline ranking.
     pub model_id: Option<uuid::Uuid>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Item {
+pub struct RankRequest {
+    ///Constraint: maxItems=5000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_author_ids: Option<Vec<String>>,
+    ///Optional seed item identifier when reranking detail-page candidates.
     ///Constraint: minLength=1, maxLength=200
-    pub author_id: String,
-    pub created_at: chrono::DateTime<chrono::Utc>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_item_id: Option<String>,
+    ///Constraint: maxItems=5000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub following_author_ids: Option<Vec<String>>,
+    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
+    pub item_ids: Vec<String>,
+    ///Optional cap on returned items after scoring. Defaults to all eligible candidates.
+    ///Constraint: minimum=1, maximum=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    ///Optional caller session identifier for attribution analytics.
     ///Constraint: minLength=1, maxLength=200
-    pub item_id: String,
-    pub public: bool,
-    pub published_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=1
-    pub revision: i64,
-    ///Constraint: maxItems=32
-    pub tags: Vec<String>,
-    ///Constraint: maxLength=200
-    pub title: String,
-    ///Constraint: maxLength=128
-    pub topic: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: maxLength=1024
-    pub url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
+    ///Constraint: minLength=1, maxLength=200
+    pub viewer_id: String,
+}
+impl RankRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(item_ids: Vec<String>, viewer_id: String) -> Self {
+        Self {
+            item_ids,
+            viewer_id,
+            blocked_author_ids: None,
+            context_item_id: None,
+            following_author_ids: None,
+            limit: None,
+            session_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(item_ids: Vec<String>, viewer_id: String) -> RankRequestBuilder {
+        RankRequestBuilder::new(item_ids, viewer_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct RankRequestBuilder {
+    value: RankRequest,
+}
+impl RankRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(item_ids: Vec<String>, viewer_id: String) -> Self {
+        Self {
+            value: RankRequest::new(item_ids, viewer_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
+    #[must_use]
+    pub fn blocked_author_ids(mut self, blocked_author_ids: Vec<String>) -> Self {
+        self.value.blocked_author_ids = Some(blocked_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "context_item_id", "` request field.")]
+    #[must_use]
+    pub fn context_item_id(mut self, context_item_id: String) -> Self {
+        self.value.context_item_id = Some(context_item_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "following_author_ids", "` request field.")]
+    #[must_use]
+    pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
+        self.value.following_author_ids = Some(following_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` request field.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.value.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "session_id", "` request field.")]
+    #[must_use]
+    pub fn session_id(mut self, session_id: String) -> Self {
+        self.value.session_id = Some(session_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> RankRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SetViewerPreferencesRequest {
+    ///Constraint: maxItems=100, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_tags: Option<Vec<String>>,
+    ///Constraint: maxItems=50, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_topics: Option<Vec<String>>,
+    ///Constraint: maxItems=100, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_tags: Option<Vec<String>>,
+    ///Constraint: maxItems=50, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_topics: Option<Vec<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SyncItemRequest {

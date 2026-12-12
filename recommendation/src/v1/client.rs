@@ -303,6 +303,11 @@ fn __pct_encode_path_segment(s: &str) -> String {
 pub enum ActivateModelApiError {
     Default(Error),
 }
+///Typed error responses for `batch-get-viewer-profiles`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum BatchGetViewerProfilesApiError {
+    Default(Error),
+}
 ///Typed error responses for `batch-record-feedback`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum BatchRecordFeedbackApiError {
@@ -338,6 +343,16 @@ pub enum DeleteDatasetApiError {
 pub enum DeleteEnablementApiError {
     Default(Error),
 }
+///Typed error responses for `delete-item`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteItemApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-viewer`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteViewerApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-dashboard`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetDashboardApiError {
@@ -363,6 +378,11 @@ pub enum GetEnablementApiError {
 pub enum GetItemApiError {
     Default(Error),
 }
+///Typed error responses for `get-item-stats`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetItemStatsApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-training-job`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetTrainingJobApiError {
@@ -373,9 +393,19 @@ pub enum GetTrainingJobApiError {
 pub enum GetTrendingApiError {
     Default(Error),
 }
+///Typed error responses for `get-viewer-profile`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetViewerProfileApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-datasets`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListDatasetsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-items`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListItemsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-models`. One variant per declared non-2xx response.
@@ -383,14 +413,39 @@ pub enum ListDatasetsApiError {
 pub enum ListModelsApiError {
     Default(Error),
 }
+///Typed error responses for `list-similar-items`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSimilarItemsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-similar-viewers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSimilarViewersApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-training-jobs`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListTrainingJobsApiError {
     Default(Error),
 }
+///Typed error responses for `list-viewer-interactions`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListViewerInteractionsApiError {
+    Default(Error),
+}
 ///Typed error responses for `query-datasets`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum QueryDatasetsApiError {
+    Default(Error),
+}
+///Typed error responses for `query-items`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum QueryItemsApiError {
+    Default(Error),
+}
+///Typed error responses for `rank-items`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RankItemsApiError {
     Default(Error),
 }
 ///Typed error responses for `recommend`. One variant per declared non-2xx response.
@@ -401,6 +456,11 @@ pub enum RecommendApiError {
 ///Typed error responses for `record-feedback`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RecordFeedbackApiError {
+    Default(Error),
+}
+///Typed error responses for `set-viewer-preferences`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SetViewerPreferencesApiError {
     Default(Error),
 }
 ///Typed error responses for `sync-item`. One variant per declared non-2xx response.
@@ -485,6 +545,99 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ActivateModelApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Batch get viewer interest profiles
+    ///
+    /// Returns interest profiles for up to 50 unique viewers in a single request. Viewers without
+    /// recorded interactions are returned as cold profiles (`maturity: "cold"`) rather than omitted.
+    /// Duplicate `viewer_ids` are rejected with `400 RECOMMENDATION_INVALID_REQUEST`.
+    ///
+    /// `QUERY /api/v1/datasets/{datasetId}/viewers:batchGetProfiles`
+    pub async fn batch_get_viewer_profiles(
+        &self,
+        dataset_id: impl AsRef<str>,
+        request: BatchGetViewerProfilesRequest,
+    ) -> Result<ViewerProfileList, ApiOpError<BatchGetViewerProfilesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers:batchGetProfiles",
+                __pct_encode_path_segment(dataset_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<BatchGetViewerProfilesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(BatchGetViewerProfilesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1071,6 +1224,163 @@ impl HttpClient {
             }))
         }
     }
+    /// Delete an item
+    ///
+    /// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
+    /// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
+    /// `public: false` instead when you want to keep draft or withdrawn revision history.
+    ///
+    /// `DELETE /api/v1/datasets/{datasetId}/items/{itemId}`
+    pub async fn delete_item(
+        &self,
+        dataset_id: impl AsRef<str>,
+        item_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteItemApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items/{}",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(item_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteItemApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteItemApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Reset and erase a viewer profile
+    ///
+    /// Idempotently clears a viewer's online personalization state, explicit preferences, hidden-item
+    /// state, and historical profile baseline. Takes effect immediately for serving, profile queries,
+    /// and subsequent training runs; archived event records are purged asynchronously. Reusing the same
+    /// `viewer_id` afterwards starts cleanly as a cold viewer.
+    ///
+    /// `DELETE /api/v1/datasets/{datasetId}/viewers/{viewerId}`
+    pub async fn delete_viewer(
+        &self,
+        dataset_id: impl AsRef<str>,
+        viewer_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteViewerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers/{}",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(viewer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteViewerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteViewerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get project dashboard
     ///
     /// Returns a project overview covering dataset totals, catalog counts, active models,
@@ -1501,6 +1811,104 @@ impl HttpClient {
             }))
         }
     }
+    /// Get item performance metrics
+    ///
+    /// Returns engagement metrics for a single item over the requested window together with its
+    /// rolling 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items
+    /// and returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/items/{itemId}/stats`
+    pub async fn get_item_stats(
+        &self,
+        dataset_id: impl AsRef<str>,
+        item_id: impl AsRef<str>,
+        window: Option<StatsWindow>,
+    ) -> Result<ItemStats, ApiOpError<GetItemStatsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items/{}/stats",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(item_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = window {
+                query_params.push(("window".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetItemStatsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetItemStatsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get a training job
     ///
     /// Returns the current status, timing, produced model version, or failure reason of a training job.
@@ -1589,10 +1997,10 @@ impl HttpClient {
     }
     /// Get site-wide trending items
     ///
-    /// Returns the public site-wide (or topic-scoped) leaderboard for the dataset without requiring a
+    /// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
     /// viewer session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
     /// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded.
-    /// When `topic` is supplied, results are filtered from the dataset's top 500 trending pool.
+    /// When `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
     ///
     /// `GET /api/v1/datasets/{datasetId}/trending`
     pub async fn get_trending(
@@ -1600,6 +2008,7 @@ impl HttpClient {
         dataset_id: impl AsRef<str>,
         r#type: Option<TrendingType>,
         topic: Option<impl AsRef<str>>,
+        tag: Option<impl AsRef<str>>,
         limit: Option<i64>,
     ) -> Result<TrendingList, ApiOpError<GetTrendingApiError>> {
         let request_url = format!(
@@ -1618,6 +2027,9 @@ impl HttpClient {
             }
             if let Some(v) = topic {
                 query_params.push(("topic".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = tag {
+                query_params.push(("tag".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = limit {
                 query_params.push(("limit".to_string(), v.to_string()));
@@ -1674,6 +2086,108 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetTrendingApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get viewer interest profile
+    ///
+    /// Returns a viewer's aggregated interest profile over the requested window blended with real-time
+    /// recent interactions, together with explicit preferences and engagement statistics. Always returns
+    /// `200 OK`; unseen viewers return `maturity: "cold"` with zeroed activity and empty affinity lists.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/profile`
+    pub async fn get_viewer_profile(
+        &self,
+        dataset_id: impl AsRef<str>,
+        viewer_id: impl AsRef<str>,
+        window: Option<ProfileWindow>,
+        limit: Option<i64>,
+    ) -> Result<ViewerProfile, ApiOpError<GetViewerProfileApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers/{}/profile",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(viewer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = window {
+                query_params.push(("window".to_string(), v.to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetViewerProfileApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetViewerProfileApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1782,6 +2296,104 @@ impl HttpClient {
             }))
         }
     }
+    /// List items
+    ///
+    /// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending, including non-public items.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/items`
+    pub async fn list_items(
+        &self,
+        dataset_id: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<ItemList, ApiOpError<ListItemsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items",
+                __pct_encode_path_segment(dataset_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListItemsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListItemsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List model versions
     ///
     /// Lists retained model versions for the dataset, newest first.
@@ -1848,6 +2460,218 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListModelsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List similar items
+    ///
+    /// Returns stateless, cacheable similar public items for a seed item without requiring a viewer
+    /// or session. Strictly excludes non-public and future-dated items. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND`
+    /// if the seed item does not exist or is not public. For viewer-personalized, session-deduplicated
+    /// next-item feeds, use `recommend` with `scene: "next"`.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/items/{itemId}/similar`
+    pub async fn list_similar_items(
+        &self,
+        dataset_id: impl AsRef<str>,
+        item_id: impl AsRef<str>,
+        limit: Option<i64>,
+        topic: Option<impl AsRef<str>>,
+        tag: Option<impl AsRef<str>>,
+        min_score: Option<f64>,
+    ) -> Result<SimilarItemList, ApiOpError<ListSimilarItemsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items/{}/similar",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(item_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = topic {
+                query_params.push(("topic".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = tag {
+                query_params.push(("tag".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = min_score {
+                query_params.push(("min_score".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSimilarItemsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSimilarItemsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List viewers with similar interests
+    ///
+    /// Returns viewers with closely aligned interaction tastes within the dataset. Always returns
+    /// `200 OK`, with an empty `items` array for cold viewers or datasets without a trained model.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/similar`
+    pub async fn list_similar_viewers(
+        &self,
+        dataset_id: impl AsRef<str>,
+        viewer_id: impl AsRef<str>,
+        limit: Option<i64>,
+        min_score: Option<f64>,
+    ) -> Result<SimilarViewerList, ApiOpError<ListSimilarViewersApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers/{}/similar",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(viewer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = min_score {
+                query_params.push(("min_score".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSimilarViewersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSimilarViewersApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1964,6 +2788,120 @@ impl HttpClient {
             }))
         }
     }
+    /// List viewer interaction history
+    ///
+    /// Lists a viewer's recent item interactions within the dataset, aggregated per item and ordered
+    /// newest first with cursor pagination. Filter by `type` (for example `like` or `bookmark`) to
+    /// inspect explicit signals without impression volume.
+    ///
+    /// `GET /api/v1/datasets/{datasetId}/viewers/{viewerId}/interactions`
+    pub async fn list_viewer_interactions(
+        &self,
+        dataset_id: impl AsRef<str>,
+        viewer_id: impl AsRef<str>,
+        window: Option<ProfileWindow>,
+        r#type: Option<FeedbackType>,
+        item_id: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+        cursor: Option<impl AsRef<str>>,
+    ) -> Result<ViewerInteractionList, ApiOpError<ListViewerInteractionsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers/{}/interactions",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(viewer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = window {
+                query_params.push(("window".to_string(), v.to_string()));
+            }
+            if let Some(v) = r#type {
+                query_params.push(("type".to_string(), v.to_string()));
+            }
+            if let Some(v) = item_id {
+                query_params.push(("item_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = cursor {
+                query_params.push(("cursor".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListViewerInteractionsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListViewerInteractionsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Query datasets
     ///
     /// Filters datasets owned by the authenticated project. Different fields combine with AND; values within
@@ -2062,11 +3000,212 @@ impl HttpClient {
             }))
         }
     }
+    /// Query items
+    ///
+    /// Filters items in the dataset. Different fields combine with AND; values within a list match any
+    /// member (including `tags`). Each sort field may appear at most once.
+    ///
+    /// `QUERY /api/v1/datasets/{datasetId}/items`
+    pub async fn query_items(
+        &self,
+        dataset_id: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+        request: ItemQuery,
+    ) -> Result<ItemList, ApiOpError<QueryItemsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items",
+                __pct_encode_path_segment(dataset_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<QueryItemsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(QueryItemsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Rerank candidate items for a viewer
+    ///
+    /// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a viewer (for example,
+    /// personalizing search results, following timelines, or curated collections). Does not require a
+    /// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
+    /// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
+    /// with `score: 0` and `revision: 0` rather than failing the request.
+    ///
+    /// `POST /api/v1/datasets/{datasetId}/rank`
+    pub async fn rank_items(
+        &self,
+        dataset_id: impl AsRef<str>,
+        request: RankRequest,
+    ) -> Result<RankResponse, ApiOpError<RankItemsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/rank",
+                __pct_encode_path_segment(dataset_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<RankItemsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(RankItemsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Request a recommendation page
     ///
     /// Returns a ranked page of item identifiers for `home`, `next`, or `hot`. Use a stable `session_id`
-    /// for pagination and rotate it on pull-to-refresh. Pass each item's `attribution_token` back when
-    /// reporting attributed feedback. Only report impressions once an item becomes visible.
+    /// for pagination and rotate it on pull-to-refresh. `home` and `next` share session deduplication so
+    /// inline "more like this" splicing avoids duplicating items already shown in the main feed; pass a
+    /// separate `session_id` when independent detail-page deduplication is desired. Pass each item's
+    /// `attribution_token` back when reporting attributed feedback. Only report impressions once an item
+    /// becomes visible.
     ///
     /// `POST /api/v1/datasets/{datasetId}/feed`
     pub async fn recommend(
@@ -2154,12 +3293,14 @@ impl HttpClient {
     }
     /// Record an interaction event
     ///
-    /// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `share`, `skip`, or `hide`).
-    /// `id` must be unique within the dataset; replaying an identical payload is idempotent while reusing `id`
-    /// with a different payload fails with `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a
-    /// strictly increasing `revision` per viewer and item. Optional `dwell_ms` is accepted on `impression`
-    /// and `click` events. Include `attribution_token` from `recommend` for feed attribution; omit it for
-    /// organic interactions outside a feed.
+    /// Records a single viewer interaction (`impression`, `click`, `like`, `unlike`, `bookmark`, `unbookmark`,
+    /// `share`, `comment`, `complete`, `skip`, `hide`, or `unhide`). `id` must be unique within the dataset;
+    /// replaying an identical payload is idempotent while reusing `id` with a different payload fails with
+    /// `RECOMMENDATION_EVENT_CONFLICT`. `like` and `unlike` require a strictly increasing `revision` per
+    /// viewer and item. Optional `dwell_ms` is accepted on `impression`, `click`, and `complete` events.
+    /// Optional `occurred_at` records historical event timestamps (up to 90 days in the past) for backfill
+    /// or offline batching. Include `attribution_token` from `recommend` or `rank-items` for attribution;
+    /// omit it for organic interactions outside a feed.
     ///
     /// `POST /api/v1/datasets/{datasetId}/feedback`
     pub async fn record_feedback(
@@ -2217,6 +3358,99 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(RecordFeedbackApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Set explicit viewer preferences
+    ///
+    /// Replaces a viewer's explicit onboarding interests (`preferred_topics`, `preferred_tags`) and
+    /// persistent mute filters (`blocked_topics`, `blocked_tags`). Optional: viewers never need to be
+    /// pre-registered before calling `recommend` or `record-feedback`. Passing empty lists clears the
+    /// corresponding preferences.
+    ///
+    /// `PUT /api/v1/datasets/{datasetId}/viewers/{viewerId}/preferences`
+    pub async fn set_viewer_preferences(
+        &self,
+        dataset_id: impl AsRef<str>,
+        viewer_id: impl AsRef<str>,
+        request: SetViewerPreferencesRequest,
+    ) -> Result<ViewerPreferences, ApiOpError<SetViewerPreferencesApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/viewers/{}/preferences",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(viewer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.put(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SetViewerPreferencesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SetViewerPreferencesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
