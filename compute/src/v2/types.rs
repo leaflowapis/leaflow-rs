@@ -463,6 +463,11 @@ pub struct RebuildInstanceRequestBody {
     pub join_fleet: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<PasswordChoice>,
+    /**Custom cloud-init configuration or shell script run on first boot after the rebuild, with the same formats and 16 KiB limit as `CreateInstanceRequestBody.user_data`.
+
+    Previous `user_data` from creation or an earlier rebuild is never retained: omit this field (or send an empty string) to reinstall with only the platform's initialization. Delivered once and never stored or readable afterwards. Invalid payloads are refused with 422 `INSTANCE_USER_DATA_INVALID`.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_data: Option<String>,
 }
 impl RebuildInstanceRequestBody {
     /// Construct this request with every required wire field.
@@ -471,6 +476,7 @@ impl RebuildInstanceRequestBody {
             image_id,
             join_fleet: None,
             password: None,
+            user_data: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -501,6 +507,12 @@ impl RebuildInstanceRequestBodyBuilder {
     #[must_use]
     pub fn password(mut self, password: PasswordChoice) -> Self {
         self.value.password = Some(password);
+        self
+    }
+    #[doc = concat!("Set the optional `", "user_data", "` request field.")]
+    #[must_use]
+    pub fn user_data(mut self, user_data: String) -> Self {
+        self.value.user_data = Some(user_data);
         self
     }
     /// Finish building the request model.
@@ -2990,6 +3002,13 @@ pub struct CreateInstanceRequestBody {
     pub network_interface: Option<PrimaryNetworkInterface>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<PasswordChoice>,
+    /**Custom cloud-init configuration or shell script run on first boot for every instance created by this request.
+
+    Accepts UTF-8 plain text up to 16 KiB (16,384 bytes): a `#cloud-config` YAML document, a shell script starting with `#!`, or a `multipart/mixed` archive containing parts of those two types (including `base64` or `quoted-printable` encoded parts within the 16 KiB limit). Content not recognized by cloud-init, invalid or multi-document `#cloud-config` YAML, YAML anchors or aliases, `merge_how`/`merge_type` overrides, unsupported MIME part types, or payloads over the limit are refused before an order is placed with 422 `INSTANCE_USER_DATA_INVALID`.
+
+    Runs after the platform's own initialization (which installs SSH keys and any requested login password); a `#cloud-config` part extends it rather than replacing its keys or lists. The payload is delivered once at launch and is neither stored nor readable through the API afterwards, and is not executed when booting into rescue mode. Do not embed long-lived secrets in `user_data`, as it remains readable by root inside the instance. When booting from an existing volume, cloud-init may re-run per-instance scripts because the new instance has a new identity.*/
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_data: Option<String>,
 }
 impl CreateInstanceRequestBody {
     /// Construct this request with every required wire field.
@@ -3007,6 +3026,7 @@ impl CreateInstanceRequestBody {
             launch_template: None,
             network_interface: None,
             password: None,
+            user_data: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -3085,6 +3105,12 @@ impl CreateInstanceRequestBodyBuilder {
     #[must_use]
     pub fn password(mut self, password: PasswordChoice) -> Self {
         self.value.password = Some(password);
+        self
+    }
+    #[doc = concat!("Set the optional `", "user_data", "` request field.")]
+    #[must_use]
+    pub fn user_data(mut self, user_data: String) -> Self {
+        self.value.user_data = Some(user_data);
         self
     }
     /// Finish building the request model.
@@ -6300,6 +6326,11 @@ pub struct ChangeElasticIpBandwidthRequestBody {
     ///The new ceiling on the traffic the address sends, in Mbit/s.
     ///Constraint: minimum=1
     pub bandwidth_mbps: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ConsoleOutputResponseBody {
+    ///The console output as raw text, in the order the instance wrote it.
+    pub output: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ConsoleResponseBody {

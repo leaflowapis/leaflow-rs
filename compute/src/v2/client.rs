@@ -595,6 +595,11 @@ pub enum GetElasticIpAssociationApiError {
 pub enum GetInstanceApiError {
     Default(Error),
 }
+///Typed error responses for `get-instance-console-output`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetInstanceConsoleOutputApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-instance-family`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetInstanceFamilyApiError {
@@ -5185,6 +5190,102 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetInstanceApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve the console output
+    ///
+    /// The raw text the instance wrote to its serial console during boot and from the kernel. Useful for diagnosing boot failures and `cloud-init` user-data output without logging in.
+    ///
+    /// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412 `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+    ///
+    /// `GET /api/v2/instances/{instanceId}/console-output`
+    pub async fn get_instance_console_output(
+        &self,
+        instance_id: impl AsRef<str>,
+        lines: Option<i64>,
+    ) -> Result<ConsoleOutputResponseBody, ApiOpError<GetInstanceConsoleOutputApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/instances/{}/console-output",
+                __pct_encode_path_segment(instance_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = lines {
+                query_params.push(("lines".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetInstanceConsoleOutputApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetInstanceConsoleOutputApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
