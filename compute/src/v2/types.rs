@@ -8,6 +8,19 @@
 #![allow(clippy::let_unit_value)]
 #![allow(unreachable_patterns)]
 use serde::{Deserialize, Serialize};
+/// Serde normally maps both a missing `Option<T>` field and an
+/// explicit JSON null to `None`. Wrapping the decoded value in
+/// `Some` retains the field-presence bit for `Option<Option<T>>`.
+mod tri_state_serde {
+    use serde::{Deserialize, Deserializer};
+    pub fn deserialize<'de, D, T>(de: D) -> Result<Option<T>, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de>,
+    {
+        T::deserialize(de).map(Some)
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeTypeListResponseBody {
     pub items: Vec<VolumeTypeResource>,
@@ -681,6 +694,13 @@ pub struct NetworkInterface {
     pub id: NetworkInterfaceId,
     ///The most recent operation started on the network interface; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
+    ///Platform service currently using this network interface; absent or null when not managed by another service.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub lease: Option<Option<ResourceLease>>,
     pub mac_address: Option<String>,
     pub name: String,
     ///The security groups the network interface holds.
@@ -688,6 +708,15 @@ pub struct NetworkInterface {
     ///`pending` until the interface is created, then `available`. `error` means its creation failed or it is broken; delete it and create another. A value naming an operation in progress (`attaching`, `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`, `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another operation until it ends.
     pub status: NetworkInterfaceStatus,
     pub virtual_private_cloud_id: VirtualPrivateCloudId,
+}
+///Read-only reference to the platform service currently using this Compute resource.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ResourceLease {
+    pub leased_at: chrono::DateTime<chrono::Utc>,
+    ///Identifier of the resource using this resource.
+    pub resource_id: String,
+    ///Name of the platform service using this resource.
+    pub service: String,
 }
 ///`pending` until the interface is created, then `available`. `error` means its creation failed or it is broken; delete it and create another. A value naming an operation in progress (`attaching`, `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`, `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another operation until it ends.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
