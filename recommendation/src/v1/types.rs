@@ -194,6 +194,10 @@ pub struct UserInteraction {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdateDatasetRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_improvement_mode: Option<DataImprovementMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<DatasetDomain>,
     ///Constraint: minLength=1, maxLength=160
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -208,6 +212,8 @@ impl UpdateDatasetRequest {
     pub fn new(revision: i64) -> Self {
         Self {
             revision,
+            data_improvement_mode: None,
+            domain: None,
             name: None,
             policy: None,
         }
@@ -229,6 +235,18 @@ impl UpdateDatasetRequestBuilder {
         Self {
             value: UpdateDatasetRequest::new(revision),
         }
+    }
+    #[doc = concat!("Set the optional `", "data_improvement_mode", "` request field.")]
+    #[must_use]
+    pub fn data_improvement_mode(mut self, data_improvement_mode: DataImprovementMode) -> Self {
+        self.value.data_improvement_mode = Some(data_improvement_mode);
+        self
+    }
+    #[doc = concat!("Set the optional `", "domain", "` request field.")]
+    #[must_use]
+    pub fn domain(mut self, domain: DatasetDomain) -> Self {
+        self.value.domain = Some(domain);
+        self
     }
     #[doc = concat!("Set the optional `", "name", "` request field.")]
     #[must_use]
@@ -1001,6 +1019,10 @@ pub struct DeleteEnablementResponse {
 pub struct DatasetQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<TimestampRange>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_improvement_mode: Option<DataImprovementMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<DatasetDomain>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<String>>,
@@ -1107,6 +1129,10 @@ pub struct OffsetPagination {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Dataset {
     pub created_at: chrono::DateTime<chrono::Utc>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_improvement_mode: Option<DataImprovementMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<DatasetDomain>,
     pub id: uuid::Uuid,
     ///Timestamp of the most recent automatic personalization refresh, or null before the first refresh.
     pub last_trained_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -1400,6 +1426,10 @@ impl AsRef<str> for EnablementFailureReason {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateDatasetRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_improvement_mode: Option<DataImprovementMode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<DatasetDomain>,
     ///Constraint: minLength=1, maxLength=160
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1408,7 +1438,12 @@ pub struct CreateDatasetRequest {
 impl CreateDatasetRequest {
     /// Construct this request with every required wire field.
     pub fn new(name: String) -> Self {
-        Self { name, policy: None }
+        Self {
+            name,
+            data_improvement_mode: None,
+            domain: None,
+            policy: None,
+        }
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(name: String) -> CreateDatasetRequestBuilder {
@@ -1427,6 +1462,18 @@ impl CreateDatasetRequestBuilder {
         Self {
             value: CreateDatasetRequest::new(name),
         }
+    }
+    #[doc = concat!("Set the optional `", "data_improvement_mode", "` request field.")]
+    #[must_use]
+    pub fn data_improvement_mode(mut self, data_improvement_mode: DataImprovementMode) -> Self {
+        self.value.data_improvement_mode = Some(data_improvement_mode);
+        self
+    }
+    #[doc = concat!("Set the optional `", "domain", "` request field.")]
+    #[must_use]
+    pub fn domain(mut self, domain: DatasetDomain) -> Self {
+        self.value.domain = Some(domain);
+        self
     }
     #[doc = concat!("Set the optional `", "policy", "` request field.")]
     #[must_use]
@@ -1448,6 +1495,73 @@ pub struct ServingPolicy {
     ///Constraint: minimum=0, maximum=50
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fresh_every: Option<i64>,
+}
+///Optional content vertical hint that tailors default ranking behavior for the dataset. Defaults to `general`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum DatasetDomain {
+    #[default]
+    #[serde(rename = "general")]
+    General,
+    #[serde(rename = "forum")]
+    Forum,
+    #[serde(rename = "media")]
+    Media,
+    #[serde(rename = "commerce")]
+    Commerce,
+    #[serde(rename = "news")]
+    News,
+    #[serde(rename = "social")]
+    Social,
+}
+impl DatasetDomain {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::General => "general",
+            Self::Forum => "forum",
+            Self::Media => "media",
+            Self::Commerce => "commerce",
+            Self::News => "news",
+            Self::Social => "social",
+        }
+    }
+}
+impl ::std::fmt::Display for DatasetDomain {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for DatasetDomain {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**Controls whether de-identified numerical signals from this dataset may contribute to improving Leaflow's
+shared recommendation quality. Defaults to `project_private`, keeping all signals strictly isolated to the project.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum DataImprovementMode {
+    #[default]
+    #[serde(rename = "project_private")]
+    ProjectPrivate,
+    #[serde(rename = "platform_opt_in")]
+    PlatformOptIn,
+}
+impl DataImprovementMode {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::ProjectPrivate => "project_private",
+            Self::PlatformOptIn => "platform_opt_in",
+        }
+    }
+}
+impl ::std::fmt::Display for DataImprovementMode {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for DataImprovementMode {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchSyncItemsRequest {
