@@ -22,28 +22,30 @@ mod tri_state_serde {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerProfileList {
-    pub items: Vec<ViewerProfile>,
+pub struct UserProfileList {
+    pub items: Vec<UserProfile>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerProfile {
-    pub activity: ViewerActivity,
+pub struct UserProfile {
+    pub activity: UserActivity,
     pub authors: Vec<AuthorAffinity>,
     pub disliked_authors: Vec<AuthorAffinity>,
     pub disliked_topics: Vec<TopicAffinity>,
     pub generated_at: chrono::DateTime<chrono::Utc>,
-    pub maturity: ViewerMaturity,
-    pub preferences: ViewerPreferences,
+    pub maturity: UserMaturity,
+    pub preferences: UserPreferences,
     pub tags: Vec<TagAffinity>,
     pub topics: Vec<TopicAffinity>,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
     pub window: ProfileWindow,
     pub window_end: chrono::DateTime<chrono::Utc>,
     pub window_start: chrono::DateTime<chrono::Utc>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerPreferences {
+pub struct UserPreferences {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_authors: Option<Vec<String>>,
     pub blocked_tags: Vec<String>,
     pub blocked_topics: Vec<String>,
     pub preferred_tags: Vec<String>,
@@ -81,22 +83,22 @@ pub struct AuthorAffinity {
     pub score: f64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerList {
-    pub items: Vec<ViewerSummary>,
+pub struct UserList {
+    pub items: Vec<UserSummary>,
     pub pagination: OffsetPagination,
     pub window: ProfileWindow,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerSummary {
-    pub activity: ViewerActivity,
-    ///Whether explicit interests or mute filters are saved for this viewer.
+pub struct UserSummary {
+    pub activity: UserActivity,
+    ///Whether explicit interests or mute filters are saved for this user.
     pub has_preferences: bool,
-    pub maturity: ViewerMaturity,
+    pub maturity: UserMaturity,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ViewerMaturity {
+pub enum UserMaturity {
     #[default]
     #[serde(rename = "cold")]
     Cold,
@@ -105,7 +107,7 @@ pub enum ViewerMaturity {
     #[serde(rename = "established")]
     Established,
 }
-impl ViewerMaturity {
+impl UserMaturity {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Cold => "cold",
@@ -114,18 +116,18 @@ impl ViewerMaturity {
         }
     }
 }
-impl ::std::fmt::Display for ViewerMaturity {
+impl ::std::fmt::Display for UserMaturity {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for ViewerMaturity {
+impl AsRef<str> for UserMaturity {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerActivity {
+pub struct UserActivity {
     ///Constraint: minimum=0
     pub active_days: i64,
     ///Constraint: minimum=0
@@ -154,11 +156,11 @@ pub struct ViewerActivity {
     pub total_dwell_ms: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerInteractionList {
-    pub items: Vec<ViewerInteraction>,
+pub struct UserInteractionList {
+    pub items: Vec<UserInteraction>,
     pub pagination: CursorPagination,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
     pub window: ProfileWindow,
 }
 ///Pagination metadata for keyset traversal. Pass next_cursor as cursor to read the following page; null means there is no following page.
@@ -174,7 +176,7 @@ pub struct CursorPagination {
     pub page_size: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ViewerInteraction {
+pub struct UserInteraction {
     ///Constraint: maxLength=200
     pub author_id: String,
     ///Constraint: minimum=0
@@ -291,22 +293,22 @@ pub struct Statistic {
     pub scene: String,
     pub r#type: String,
     ///Constraint: minimum=0
-    pub viewers: i64,
+    pub users: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SimilarViewerList {
+pub struct SimilarUserList {
     pub generated_at: chrono::DateTime<chrono::Utc>,
-    pub items: Vec<SimilarViewer>,
+    pub items: Vec<SimilarUser>,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SimilarViewer {
+pub struct SimilarUser {
     ///Normalized taste similarity score in `[0, 1]`.
     ///Constraint: minimum=0, maximum=1
     pub score: f64,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SimilarItemList {
@@ -317,7 +319,7 @@ pub struct SimilarItemList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SimilarItem {
-    ///Constraint: minLength=1, maxLength=200
+    ///Constraint: maxLength=200
     pub author_id: String,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
@@ -360,6 +362,115 @@ pub struct RankedItem {
     pub score: f64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RankRequest {
+    ///Constraint: maxItems=5000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_author_ids: Option<Vec<String>>,
+    ///Optional seed item identifier when reranking detail-page candidates.
+    ///Constraint: minLength=1, maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_item_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub following: Option<FollowingSet>,
+    ///Optional inline followed author IDs. Mutually exclusive with `following`.
+    ///Constraint: maxItems=5000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub following_author_ids: Option<Vec<String>>,
+    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
+    pub item_ids: Vec<String>,
+    ///Optional cap on returned items after scoring. Defaults to all eligible candidates.
+    ///Constraint: minimum=1, maximum=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    ///Optional caller session identifier for attribution analytics.
+    ///Constraint: minLength=1, maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
+    ///Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset.
+    ///Constraint: minLength=1, maxLength=200
+    pub user_id: String,
+}
+impl RankRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(item_ids: Vec<String>, user_id: String) -> Self {
+        Self {
+            item_ids,
+            user_id,
+            blocked_author_ids: None,
+            context_item_id: None,
+            following: None,
+            following_author_ids: None,
+            limit: None,
+            session_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(item_ids: Vec<String>, user_id: String) -> RankRequestBuilder {
+        RankRequestBuilder::new(item_ids, user_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct RankRequestBuilder {
+    value: RankRequest,
+}
+impl RankRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(item_ids: Vec<String>, user_id: String) -> Self {
+        Self {
+            value: RankRequest::new(item_ids, user_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
+    #[must_use]
+    pub fn blocked_author_ids(mut self, blocked_author_ids: Vec<String>) -> Self {
+        self.value.blocked_author_ids = Some(blocked_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "context_item_id", "` request field.")]
+    #[must_use]
+    pub fn context_item_id(mut self, context_item_id: String) -> Self {
+        self.value.context_item_id = Some(context_item_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "following", "` request field.")]
+    #[must_use]
+    pub fn following(mut self, following: FollowingSet) -> Self {
+        self.value.following = Some(following);
+        self
+    }
+    #[doc = concat!("Set the optional `", "following_author_ids", "` request field.")]
+    #[must_use]
+    pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
+        self.value.following_author_ids = Some(following_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "limit", "` request field.")]
+    #[must_use]
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.value.limit = Some(limit);
+        self
+    }
+    #[doc = concat!("Set the optional `", "session_id", "` request field.")]
+    #[must_use]
+    pub fn session_id(mut self, session_id: String) -> Self {
+        self.value.session_id = Some(session_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> RankRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PatchUserFollowingRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub add: Option<FollowingSet>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remove: Option<FollowingSet>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ItemStats {
     ///Average reported dwell duration in milliseconds across events carrying `dwell_ms > 0`.
     ///Constraint: minimum=0
@@ -398,7 +509,7 @@ pub struct ItemStats {
     ///Constraint: minimum=0
     pub skips: i64,
     ///Constraint: minimum=0
-    pub unique_viewers: i64,
+    pub unique_users: i64,
     ///Constraint: minimum=0
     pub unlikes: i64,
     ///Growth score comparing rolling 24-hour readers against the preceding 24-hour window.
@@ -516,7 +627,8 @@ pub struct ItemList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Item {
-    ///Constraint: minLength=1, maxLength=200
+    ///Optional content creator, publisher, or owner identifier (empty string when unattributed).
+    ///Constraint: maxLength=200
     pub author_id: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
     ///Constraint: minLength=1, maxLength=200
@@ -544,6 +656,10 @@ pub struct FeedRequest {
     ///Constraint: minLength=1, maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_item_id: Option<String>,
+    ///Opaque pagination cursor returned by the previous response. Only valid when `order` is `latest`.
+    ///Constraint: minLength=1, maxLength=512
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
     ///Optional item IDs to exclude from this response without recording impressions.
     ///Constraint: maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -556,15 +672,21 @@ pub struct FeedRequest {
     ///Constraint: maxItems=50, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exclude_topics: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub following: Option<FollowingSet>,
+    ///Optional inline followed author IDs. Mutually exclusive with `following`.
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub following_author_ids: Option<Vec<String>>,
     ///Constraint: minimum=1, maximum=50
     pub limit: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order: Option<FeedOrder>,
     ///Optional UTC freshness floor; only items published at or after this timestamp are returned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub published_after: Option<chrono::DateTime<chrono::Utc>>,
     pub scene: FeedScene,
+    ///Caller session identifier for pagination deduplication (`recommended`) and attribution analytics.
     ///Constraint: minLength=1, maxLength=200
     pub session_id: String,
     ///Optional tag include filter (matches items carrying any listed tag).
@@ -579,23 +701,27 @@ pub struct FeedRequest {
     ///Constraint: minItems=1, maxItems=32, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub topics: Option<Vec<String>>,
+    ///Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset. Pair with `POST /users:merge` to transfer anonymous state on sign-in.
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
 }
 impl FeedRequest {
     /// Construct this request with every required wire field.
-    pub fn new(limit: i64, scene: FeedScene, session_id: String, viewer_id: String) -> Self {
+    pub fn new(limit: i64, scene: FeedScene, session_id: String, user_id: String) -> Self {
         Self {
             limit,
             scene,
             session_id,
-            viewer_id,
+            user_id,
             blocked_author_ids: None,
             current_item_id: None,
+            cursor: None,
             exclude_item_ids: None,
             exclude_tags: None,
             exclude_topics: None,
+            following: None,
             following_author_ids: None,
+            order: None,
             published_after: None,
             tags: None,
             topic: None,
@@ -607,9 +733,9 @@ impl FeedRequest {
         limit: i64,
         scene: FeedScene,
         session_id: String,
-        viewer_id: String,
+        user_id: String,
     ) -> FeedRequestBuilder {
-        FeedRequestBuilder::new(limit, scene, session_id, viewer_id)
+        FeedRequestBuilder::new(limit, scene, session_id, user_id)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -620,9 +746,9 @@ pub struct FeedRequestBuilder {
 }
 impl FeedRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(limit: i64, scene: FeedScene, session_id: String, viewer_id: String) -> Self {
+    pub fn new(limit: i64, scene: FeedScene, session_id: String, user_id: String) -> Self {
         Self {
-            value: FeedRequest::new(limit, scene, session_id, viewer_id),
+            value: FeedRequest::new(limit, scene, session_id, user_id),
         }
     }
     #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
@@ -635,6 +761,12 @@ impl FeedRequestBuilder {
     #[must_use]
     pub fn current_item_id(mut self, current_item_id: String) -> Self {
         self.value.current_item_id = Some(current_item_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
         self
     }
     #[doc = concat!("Set the optional `", "exclude_item_ids", "` request field.")]
@@ -655,10 +787,22 @@ impl FeedRequestBuilder {
         self.value.exclude_topics = Some(exclude_topics);
         self
     }
+    #[doc = concat!("Set the optional `", "following", "` request field.")]
+    #[must_use]
+    pub fn following(mut self, following: FollowingSet) -> Self {
+        self.value.following = Some(following);
+        self
+    }
     #[doc = concat!("Set the optional `", "following_author_ids", "` request field.")]
     #[must_use]
     pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
         self.value.following_author_ids = Some(following_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "order", "` request field.")]
+    #[must_use]
+    pub fn order(mut self, order: FeedOrder) -> Self {
+        self.value.order = Some(order);
         self
     }
     #[doc = concat!("Set the optional `", "published_after", "` request field.")]
@@ -690,11 +834,25 @@ impl FeedRequestBuilder {
         self.value
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct FollowingSet {
+    ///Constraint: maxItems=5000, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_ids: Option<Vec<String>>,
+    ///Constraint: maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Constraint: maxItems=200, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topics: Option<Vec<String>>,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum FeedScene {
     #[default]
     #[serde(rename = "home")]
     Home,
+    #[serde(rename = "following")]
+    Following,
     #[serde(rename = "next")]
     Next,
     #[serde(rename = "hot")]
@@ -704,6 +862,7 @@ impl FeedScene {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Home => "home",
+            Self::Following => "following",
             Self::Next => "next",
             Self::Hot => "hot",
         }
@@ -719,9 +878,42 @@ impl AsRef<str> for FeedScene {
         self.as_str()
     }
 }
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum FeedOrder {
+    #[default]
+    #[serde(rename = "recommended")]
+    Recommended,
+    #[serde(rename = "latest")]
+    Latest,
+}
+impl FeedOrder {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Recommended => "recommended",
+            Self::Latest => "latest",
+        }
+    }
+}
+impl ::std::fmt::Display for FeedOrder {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for FeedOrder {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FeedPage {
     pub items: Vec<FeedItem>,
+    ///Opaque cursor for fetching the next chronological page. Present only when `order` is `latest` and more items may be available.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub next_cursor: Option<Option<String>>,
     pub policy: String,
     ///Constraint: minLength=1, maxLength=200
     pub request_id: String,
@@ -955,7 +1147,7 @@ pub struct DatasetStatus {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct TrendingItem {
-    ///Constraint: minLength=1, maxLength=200
+    ///Constraint: maxLength=200
     pub author_id: String,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
@@ -1081,7 +1273,7 @@ pub struct DashboardMetrics {
     ///Constraint: minimum=0
     pub skips: i64,
     ///Constraint: minimum=0
-    pub unique_viewers: i64,
+    pub unique_users: i64,
     ///Constraint: minimum=0
     pub unlikes: i64,
 }
@@ -1264,8 +1456,10 @@ pub struct BatchSyncItemsRequest {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchSyncItemEntry {
-    ///Constraint: minLength=1, maxLength=200
-    pub author_id: String,
+    ///Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
+    ///Constraint: maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_id: Option<String>,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
     pub public: bool,
@@ -1302,7 +1496,7 @@ pub struct FeedbackRequest {
     ///Constraint: minLength=1, maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attribution_token: Option<String>,
-    ///Optional viewer dwell duration in milliseconds; accepted for `impression`, `click`, and `complete`.
+    ///Optional user dwell duration in milliseconds; accepted for `impression`, `click`, and `complete`.
     ///Constraint: minimum=0, maximum=86400000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dwell_ms: Option<i32>,
@@ -1318,22 +1512,23 @@ pub struct FeedbackRequest {
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<i64>,
-    ///Optional viewer session identifier for organic interactions outside a feed. When `attribution_token` is supplied, the feed session is inherited automatically.
+    ///Optional user session identifier for organic interactions outside a feed. When `attribution_token` is supplied, the feed session is inherited automatically.
     ///Constraint: minLength=1, maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
     pub r#type: FeedbackType,
+    ///Authenticated user identifier or persistent anonymous visitor/device identifier within the dataset.
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
+    pub user_id: String,
 }
 impl FeedbackRequest {
     /// Construct this request with every required wire field.
-    pub fn new(id: String, item_id: String, r#type: FeedbackType, viewer_id: String) -> Self {
+    pub fn new(id: String, item_id: String, r#type: FeedbackType, user_id: String) -> Self {
         Self {
             id,
             item_id,
             r#type,
-            viewer_id,
+            user_id,
             attribution_token: None,
             dwell_ms: None,
             occurred_at: None,
@@ -1346,9 +1541,9 @@ impl FeedbackRequest {
         id: String,
         item_id: String,
         r#type: FeedbackType,
-        viewer_id: String,
+        user_id: String,
     ) -> FeedbackRequestBuilder {
-        FeedbackRequestBuilder::new(id, item_id, r#type, viewer_id)
+        FeedbackRequestBuilder::new(id, item_id, r#type, user_id)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1359,9 +1554,9 @@ pub struct FeedbackRequestBuilder {
 }
 impl FeedbackRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(id: String, item_id: String, r#type: FeedbackType, viewer_id: String) -> Self {
+    pub fn new(id: String, item_id: String, r#type: FeedbackType, user_id: String) -> Self {
         Self {
-            value: FeedbackRequest::new(id, item_id, r#type, viewer_id),
+            value: FeedbackRequest::new(id, item_id, r#type, user_id),
         }
     }
     #[doc = concat!("Set the optional `", "attribution_token", "` request field.")]
@@ -1456,40 +1651,40 @@ impl AsRef<str> for FeedbackType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct BatchGetViewerProfilesRequest {
+pub struct BatchGetUserProfilesRequest {
     ///Constraint: minimum=1, maximum=50
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
     ///Constraint: minItems=1, maxItems=50, uniqueItems=true
-    pub viewer_ids: Vec<String>,
+    pub user_ids: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<ProfileWindow>,
 }
-impl BatchGetViewerProfilesRequest {
+impl BatchGetUserProfilesRequest {
     /// Construct this request with every required wire field.
-    pub fn new(viewer_ids: Vec<String>) -> Self {
+    pub fn new(user_ids: Vec<String>) -> Self {
         Self {
-            viewer_ids,
+            user_ids,
             limit: None,
             window: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(viewer_ids: Vec<String>) -> BatchGetViewerProfilesRequestBuilder {
-        BatchGetViewerProfilesRequestBuilder::new(viewer_ids)
+    pub fn builder(user_ids: Vec<String>) -> BatchGetUserProfilesRequestBuilder {
+        BatchGetUserProfilesRequestBuilder::new(user_ids)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct BatchGetViewerProfilesRequestBuilder {
-    value: BatchGetViewerProfilesRequest,
+pub struct BatchGetUserProfilesRequestBuilder {
+    value: BatchGetUserProfilesRequest,
 }
-impl BatchGetViewerProfilesRequestBuilder {
+impl BatchGetUserProfilesRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(viewer_ids: Vec<String>) -> Self {
+    pub fn new(user_ids: Vec<String>) -> Self {
         Self {
-            value: BatchGetViewerProfilesRequest::new(viewer_ids),
+            value: BatchGetUserProfilesRequest::new(user_ids),
         }
     }
     #[doc = concat!("Set the optional `", "limit", "` request field.")]
@@ -1505,7 +1700,7 @@ impl BatchGetViewerProfilesRequestBuilder {
         self
     }
     /// Finish building the request model.
-    pub fn build(self) -> BatchGetViewerProfilesRequest {
+    pub fn build(self) -> BatchGetUserProfilesRequest {
         self.value
     }
 }
@@ -1539,115 +1734,52 @@ impl AsRef<str> for ProfileWindow {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RankRequest {
-    ///Constraint: maxItems=5000
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub blocked_author_ids: Option<Vec<String>>,
-    ///Optional seed item identifier when reranking detail-page candidates.
+pub struct MergeUsersRequest {
+    ///Temporary or anonymous user identifier whose state will be merged and retired.
     ///Constraint: minLength=1, maxLength=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub context_item_id: Option<String>,
-    ///Constraint: maxItems=5000
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub following_author_ids: Option<Vec<String>>,
-    ///Constraint: minItems=1, maxItems=200, uniqueItems=true
-    pub item_ids: Vec<String>,
-    ///Optional cap on returned items after scoring. Defaults to all eligible candidates.
-    ///Constraint: minimum=1, maximum=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
-    ///Optional caller session identifier for attribution analytics.
+    pub source_user_id: String,
+    ///Permanent destination user identifier receiving the merged state.
     ///Constraint: minLength=1, maxLength=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub session_id: Option<String>,
+    pub target_user_id: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MergeUsersResponse {
+    pub merged_at: chrono::DateTime<chrono::Utc>,
+    ///Number of following entries merged from source to target.
+    ///Constraint: minimum=0
+    pub merged_follows: i64,
+    ///Number of durable item interaction states merged from source to target.
+    ///Constraint: minimum=0
+    pub merged_item_states: i64,
     ///Constraint: minLength=1, maxLength=200
-    pub viewer_id: String,
-}
-impl RankRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(item_ids: Vec<String>, viewer_id: String) -> Self {
-        Self {
-            item_ids,
-            viewer_id,
-            blocked_author_ids: None,
-            context_item_id: None,
-            following_author_ids: None,
-            limit: None,
-            session_id: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(item_ids: Vec<String>, viewer_id: String) -> RankRequestBuilder {
-        RankRequestBuilder::new(item_ids, viewer_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct RankRequestBuilder {
-    value: RankRequest,
-}
-impl RankRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(item_ids: Vec<String>, viewer_id: String) -> Self {
-        Self {
-            value: RankRequest::new(item_ids, viewer_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
-    #[must_use]
-    pub fn blocked_author_ids(mut self, blocked_author_ids: Vec<String>) -> Self {
-        self.value.blocked_author_ids = Some(blocked_author_ids);
-        self
-    }
-    #[doc = concat!("Set the optional `", "context_item_id", "` request field.")]
-    #[must_use]
-    pub fn context_item_id(mut self, context_item_id: String) -> Self {
-        self.value.context_item_id = Some(context_item_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "following_author_ids", "` request field.")]
-    #[must_use]
-    pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
-        self.value.following_author_ids = Some(following_author_ids);
-        self
-    }
-    #[doc = concat!("Set the optional `", "limit", "` request field.")]
-    #[must_use]
-    pub fn limit(mut self, limit: i64) -> Self {
-        self.value.limit = Some(limit);
-        self
-    }
-    #[doc = concat!("Set the optional `", "session_id", "` request field.")]
-    #[must_use]
-    pub fn session_id(mut self, session_id: String) -> Self {
-        self.value.session_id = Some(session_id);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> RankRequest {
-        self.value
-    }
+    pub source_user_id: String,
+    ///Constraint: minLength=1, maxLength=200
+    pub target_user_id: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct SetViewerPreferencesRequest {
+pub struct SetUserPreferencesRequest {
+    ///Constraint: maxItems=500, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_authors: Option<Vec<String>>,
     ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocked_tags: Option<Vec<String>>,
-    ///Constraint: maxItems=50, uniqueItems=true
+    ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocked_topics: Option<Vec<String>>,
     ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_tags: Option<Vec<String>>,
-    ///Constraint: maxItems=50, uniqueItems=true
+    ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_topics: Option<Vec<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SyncItemRequest {
-    ///Constraint: minLength=1, maxLength=200
-    pub author_id: String,
+    ///Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
+    ///Constraint: maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_id: Option<String>,
     pub public: bool,
     pub published_at: chrono::DateTime<chrono::Utc>,
     ///Constraint: minimum=1
@@ -1673,17 +1805,12 @@ pub struct SyncItemRequest {
 }
 impl SyncItemRequest {
     /// Construct this request with every required wire field.
-    pub fn new(
-        author_id: String,
-        public: bool,
-        published_at: chrono::DateTime<chrono::Utc>,
-        revision: i64,
-    ) -> Self {
+    pub fn new(public: bool, published_at: chrono::DateTime<chrono::Utc>, revision: i64) -> Self {
         Self {
-            author_id,
             public,
             published_at,
             revision,
+            author_id: None,
             tags: None,
             text: None,
             title: None,
@@ -1693,12 +1820,11 @@ impl SyncItemRequest {
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(
-        author_id: String,
         public: bool,
         published_at: chrono::DateTime<chrono::Utc>,
         revision: i64,
     ) -> SyncItemRequestBuilder {
-        SyncItemRequestBuilder::new(author_id, public, published_at, revision)
+        SyncItemRequestBuilder::new(public, published_at, revision)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1709,15 +1835,16 @@ pub struct SyncItemRequestBuilder {
 }
 impl SyncItemRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(
-        author_id: String,
-        public: bool,
-        published_at: chrono::DateTime<chrono::Utc>,
-        revision: i64,
-    ) -> Self {
+    pub fn new(public: bool, published_at: chrono::DateTime<chrono::Utc>, revision: i64) -> Self {
         Self {
-            value: SyncItemRequest::new(author_id, public, published_at, revision),
+            value: SyncItemRequest::new(public, published_at, revision),
         }
+    }
+    #[doc = concat!("Set the optional `", "author_id", "` request field.")]
+    #[must_use]
+    pub fn author_id(mut self, author_id: String) -> Self {
+        self.value.author_id = Some(author_id);
+        self
     }
     #[doc = concat!("Set the optional `", "tags", "` request field.")]
     #[must_use]
@@ -1754,8 +1881,15 @@ impl SyncItemRequestBuilder {
         self.value
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UserFollowing {
+    pub author_ids: Vec<String>,
+    pub tags: Vec<String>,
+    pub topics: Vec<String>,
+    pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ViewerListSort {
+pub enum UserListSort {
     #[default]
     #[serde(rename = "last_active")]
     LastActive,
@@ -1764,7 +1898,7 @@ pub enum ViewerListSort {
     #[serde(rename = "likes")]
     Likes,
 }
-impl ViewerListSort {
+impl UserListSort {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::LastActive => "last_active",
@@ -1773,12 +1907,12 @@ impl ViewerListSort {
         }
     }
 }
-impl ::std::fmt::Display for ViewerListSort {
+impl ::std::fmt::Display for UserListSort {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for ViewerListSort {
+impl AsRef<str> for UserListSort {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
