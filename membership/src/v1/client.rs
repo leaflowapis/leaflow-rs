@@ -343,6 +343,16 @@ pub enum ListMembershipsApiError {
 pub enum ListPlansApiError {
     Default(Error),
 }
+///Typed error responses for `preview-membership-redemption`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum PreviewMembershipRedemptionApiError {
+    Default(Error),
+}
+///Typed error responses for `redeem-membership`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RedeemMembershipApiError {
+    Default(Error),
+}
 ///Typed error responses for `schedule-membership-downgrade`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ScheduleMembershipDowngradeApiError {
@@ -1157,6 +1167,169 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListPlansApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Preview a membership redemption code
+    ///
+    /// Resolves a redemption code for the specified billing account and returns the membership tier, period price, and benefits that redeeming it will activate, without modifying any state. Works for both publicly listed and redemption-only tiers. Returns 404 MEMBERSHIP_REDEMPTION_CODE_INVALID when the code does not exist, is disabled, or does not target a membership tier, or 422 MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE when the code is expired, exhausted, not 100% off, incompatible with the account currency, or its tier is inactive.
+    ///
+    /// `POST /api/v1/memberships:previewRedemption`
+    pub async fn preview_membership_redemption(
+        &self,
+        request: MembershipRedemptionRequest,
+    ) -> Result<MembershipRedemptionPreview, ApiOpError<PreviewMembershipRedemptionApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url, "/api/v1/memberships:previewRedemption"
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<PreviewMembershipRedemptionApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(PreviewMembershipRedemptionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Redeem a membership code
+    ///
+    /// Creates a deferred Billing Checkout Session for the tier and price unlocked by a 100%-off redemption code and returns the membership with it. Works for both publicly listed and redemption-only tiers. The customer completes the zero-amount checkout in Billing with the code applied. Returns 404 MEMBERSHIP_REDEMPTION_CODE_INVALID, 422 MEMBERSHIP_REDEMPTION_CODE_UNAVAILABLE, 409 MEMBERSHIP_EXISTS, 403 MEMBERSHIP_ACCOUNT_DELETING, or 403 MEMBERSHIP_ACCOUNT_UNUSABLE.
+    ///
+    /// `POST /api/v1/memberships:redeem`
+    pub async fn redeem_membership(
+        &self,
+        request: MembershipRedemptionRequest,
+    ) -> Result<MembershipPurchase, ApiOpError<RedeemMembershipApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/memberships:redeem");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<RedeemMembershipApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(RedeemMembershipApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

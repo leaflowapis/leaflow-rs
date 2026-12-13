@@ -26,6 +26,20 @@ pub struct PlanList {
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PeriodList {
+    pub items: Vec<Period>,
+    pub pagination: OffsetPagination,
+}
+///Preview of the membership tier and entitlements unlocked by a redemption code.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MembershipRedemptionPreview {
+    ///Canonical redemption code.
+    pub code: String,
+    pub currency: Currency,
+    pub plan: Plan,
+    pub price: PlanPrice,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Plan {
     pub benefits: Vec<Benefit>,
     pub description: String,
@@ -70,11 +84,6 @@ impl AsRef<str> for PlanPriceInterval {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PeriodList {
-    pub items: Vec<Period>,
-    pub pagination: OffsetPagination,
 }
 ///The membership and its Billing Checkout Session.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -525,6 +534,15 @@ pub struct MembershipCreate {
 pub struct MembershipDowngrade {
     ///A lower-ranked tier supporting the account currency and billing interval.
     pub plan_id: uuid::Uuid,
+}
+///Request to preview or redeem a membership code for a billing account.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MembershipRedemptionRequest {
+    ///Constraint: minimum=1
+    pub billing_account_id: i64,
+    ///Redemption code issued for a membership tier. Case and hyphen insensitive.
+    ///Constraint: minLength=1, maxLength=64
+    pub code: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MembershipUpgrade {
