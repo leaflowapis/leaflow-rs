@@ -2951,6 +2951,15 @@ impl AsRef<str> for PriceInterval {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PreviewProjectAssignmentInvitationRequest {
+    pub preview: PreviewProjectAssignmentInvitationRequestPreview,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PreviewProjectAssignmentInvitationRequestPreview {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipient_user_id: Option<uuid::Uuid>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PlanList {
     pub items: Vec<Plan>,
     pub pagination: OffsetPagination,
@@ -7608,6 +7617,14 @@ pub struct PaymentMethodSetup {
 pub struct PreviewProjectAssignmentRequest {
     ///Constraint: minimum=1
     pub billing_account_id: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectAssignmentInvitationPreview {
+    /**Reasons that prevent sending an invitation. Possible values include pending_order,
+    open_checkout, active_metered_resource, metered_subscription, pending_usage_settlement,
+    pending_statement, ineligible_subscription, assignment_changed, source_unavailable,
+    invitation_exists and recipient_permission_denied. Unknown reasons also prevent sending.*/
+    pub blockers: Vec<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SetProjectAssignmentRequest {
