@@ -529,6 +529,9 @@ pub struct PublicImageListResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublicImageResource {
     pub architecture: String,
+    ///Whether this public image is currently usable to boot or rebuild instances. True for an `off_sale` image whose backing image is intact, because instances already running it can still rebuild onto it; false when the backing image is no longer usable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub available: Option<bool>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub id: ImageId,
     ///The account this image lets you log in as. The password set at creation belongs to this account
@@ -2398,6 +2401,13 @@ pub struct CreateLaunchTemplateResponseBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LaunchTemplateVersion {
+    ///Summary of the image referenced by `boot_volume.image_id`, including withdrawn or deleted images so saved versions keep displaying their operating system. Null when `boot_volume` is null or the referenced image is not accessible to this project.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub boot_image: Option<Option<ImageSummary>>,
     pub boot_volume: Option<LaunchTemplateBootVolume>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub data_volumes: Vec<LaunchTemplateDataVolume>,
@@ -2643,6 +2653,13 @@ pub struct Instance {
     ///Hostname inside the instance; equals the instance id
     pub hostname: String,
     pub id: InstanceId,
+    ///Summary of the image referenced by `image_id`, including withdrawn or deleted images so existing instances keep displaying their operating system. Null when the instance boots from a volume and therefore has no image, or when the image record is absent.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub image: Option<Option<ImageSummary>>,
     ///Non-empty when the instance was created from an image, public or private. `image_type` says which collection holds it
     pub image_id: Option<ImageId>,
     ///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`. Null when the instance boots from a volume and therefore has no image
@@ -2960,6 +2977,89 @@ impl ::std::fmt::Display for InstanceAccessState {
     }
 }
 impl AsRef<str> for InstanceAccessState {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Summary of an image referenced by an instance or launch template, including withdrawn or deleted images so existing resources keep displaying their operating system.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ImageSummary {
+    pub architecture: String,
+    ///Whether this image is currently usable to boot or rebuild an instance. True for an `off_sale` public image whose backing image is intact, because instances already running it can still rebuild onto it; false when the image was deleted, suspended, or its backing image is no longer usable.
+    pub available: bool,
+    pub id: ImageId,
+    ///The account this image lets you log in as.
+    ///Constraint: maxLength=32
+    pub login_username: String,
+    ///The minimum memory, in MiB, required by this image.
+    pub min_memory_mib: i64,
+    ///The minimum boot volume size, in GiB, required by this image.
+    pub min_volume_size_gib: i64,
+    pub name: String,
+    pub os_family: String,
+    pub os_version: String,
+    ///Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+    pub sale_status: Option<ImageSummarySaleStatus>,
+    ///Whether instances created from this image can join Leaflow Fleet (`join_fleet`).
+    pub supports_fleet: bool,
+    ///False means a new password can only be set by rebuilding an instance created from this image.
+    pub supports_password_reset: bool,
+    ///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`.
+    pub r#type: ImageSummaryType,
+}
+///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ImageSummaryType {
+    #[default]
+    #[serde(rename = "public")]
+    Public,
+    #[serde(rename = "private")]
+    Private,
+}
+impl ImageSummaryType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Public => "public",
+            Self::Private => "private",
+        }
+    }
+}
+impl ::std::fmt::Display for ImageSummaryType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ImageSummaryType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ImageSummarySaleStatus {
+    #[default]
+    #[serde(rename = "on_sale")]
+    OnSale,
+    #[serde(rename = "off_sale")]
+    OffSale,
+    #[serde(rename = "null")]
+    NullValue,
+}
+impl ImageSummarySaleStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::OnSale => "on_sale",
+            Self::OffSale => "off_sale",
+            Self::NullValue => "null",
+        }
+    }
+}
+impl ::std::fmt::Display for ImageSummarySaleStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ImageSummarySaleStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
