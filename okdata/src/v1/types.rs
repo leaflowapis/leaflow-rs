@@ -778,6 +778,17 @@ pub struct TopicResponse {
     pub item: Option<Topic>,
     pub meta: ResultMetadata,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TopicPageResponse {
+    pub items: Vec<Topic>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TopicListResponse {
+    pub items: Vec<Topic>,
+    pub meta: ResultMetadata,
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct Topic {
     ///What the topic page says it is about; null when it says nothing.
@@ -831,6 +842,104 @@ pub struct TopicMetrics {
 ///Platform-specific extras. Only returned with view=full.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct TopicExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TextCheckResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<TextCheck>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct TextCheck {
+    ///Words platforms ban outright, in order of appearance.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub banned_words: Option<Vec<String>>,
+    ///The kinds of word found, in Chinese, as the checker names them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub categories: Option<Vec<String>>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<TextCheckExt>,
+    ///True when it has any banned or sensitive word.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flagged: Option<bool>,
+    ///Words platforms may limit or review, in order of appearance.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sensitive_words: Option<Vec<String>>,
+    ///The text as sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct TextCheckExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SkuResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<Sku>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SkuListResponse {
+    pub items: Vec<Sku>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct Sku {
+    ///ISO 4217 currency code.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<SkuExt>,
+    ///Variant (SKU) ID.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    ///Picture of the option.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub image_url: Option<Option<String>>,
+    ///The options that make the variant.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///Price before discount, where it differs.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub original_price: Option<Option<f64>>,
+    ///Price of the variant, in the currency given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub price: Option<Option<f64>>,
+    ///The product.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<String>,
+    ///Units in stock, where shown.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub stock: Option<Option<i64>>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SkuExt {
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -989,6 +1098,42 @@ pub struct SiteTrafficAudience {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SiteIndexResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<SiteIndex>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SiteIndex {
+    ///When Baidu was asked (ISO).
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub checked_at: Option<Option<String>>,
+    ///The domain asked about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<SiteIndexExt>,
+    ///Pages of the domain in Baidu's index.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub indexed_pages: Option<Option<i64>>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SiteIndexExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ShopResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<Shop>,
@@ -1064,6 +1209,90 @@ pub struct ShopRatings {
 ///Platform-specific extras. Only returned with view=full.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct ShopExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ShippingQuoteResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<ShippingQuote>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ShippingQuote {
+    ///ISO 4217 currency code.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    ///Where it ships to, as shown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destination: Option<String>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<ShippingQuoteExt>,
+    ///The first fee, in the currency given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub first_fee: Option<Option<f64>>,
+    ///How much the first fee covers, in unit.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub first_units: Option<Option<f64>>,
+    ///The fee for each further step.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub next_fee: Option<Option<f64>>,
+    ///Each further step, in unit.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub next_units: Option<Option<f64>>,
+    ///The product.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<String>,
+    ///Items the quote is for.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub quantity: Option<Option<i64>>,
+    ///The fee for that quantity or weight; null where the marketplace does not work it out (use the steps above).
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub total_fee: Option<Option<f64>>,
+    ///What the fee is counted by: kg or piece.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub unit: Option<Option<String>>,
+    ///Weight the quote is for, in kg, where given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub weight_kg: Option<Option<f64>>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ShippingQuoteExt {
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -1322,6 +1551,71 @@ impl SearchZhihuUsersRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchZhihuTopicsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchZhihuTopicsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchZhihuTopicsRequestBuilder {
+        SearchZhihuTopicsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchZhihuTopicsRequestBuilder {
+    value: SearchZhihuTopicsRequest,
+}
+impl SearchZhihuTopicsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchZhihuTopicsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchZhihuTopicsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchZhihuPostsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
@@ -1329,6 +1623,10 @@ pub struct SearchZhihuPostsRequest {
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///Only posts updated in the last day, week, month, half year or year.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchZhihuPostsRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -1350,6 +1648,7 @@ impl SearchZhihuPostsRequest {
             query,
             cursor: None,
             fields: None,
+            published_within: None,
             sort: None,
             r#type: None,
             view: None,
@@ -1383,6 +1682,15 @@ impl SearchZhihuPostsRequestBuilder {
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchZhihuPostsRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
         self
     }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
@@ -1465,6 +1773,42 @@ impl AsRef<str> for SearchZhihuPostsRequestSort {
         self.as_str()
     }
 }
+///Only posts updated in the last day, week, month, half year or year.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchZhihuPostsRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "half_year")]
+    HalfYear,
+    #[serde(rename = "year")]
+    Year,
+}
+impl SearchZhihuPostsRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::Month => "month",
+            Self::HalfYear => "half_year",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchZhihuPostsRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchZhihuPostsRequestPublishedWithin {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchYoutubeVideosRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
@@ -1473,6 +1817,10 @@ pub struct SearchYoutubeVideosRequest {
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///Only videos uploaded today, this week, this month or this year. Results then come in relevance order, whatever sort asks.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchYoutubeVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -1490,6 +1838,7 @@ impl SearchYoutubeVideosRequest {
             query,
             cursor: None,
             fields: None,
+            published_within: None,
             sort: None,
             view: None,
         }
@@ -1522,6 +1871,15 @@ impl SearchYoutubeVideosRequestBuilder {
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchYoutubeVideosRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
         self
     }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
@@ -1567,6 +1925,145 @@ impl ::std::fmt::Display for SearchYoutubeVideosRequestSort {
     }
 }
 impl AsRef<str> for SearchYoutubeVideosRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos uploaded today, this week, this month or this year. Results then come in relevance order, whatever sort asks.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchYoutubeVideosRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+}
+impl SearchYoutubeVideosRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::Month => "month",
+            Self::Year => "year",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchYoutubeVideosRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchYoutubeVideosRequestPublishedWithin {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchYoutubeShortsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///Most relevant (the default), most viewed or newest.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchYoutubeShortsRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchYoutubeShortsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchYoutubeShortsRequestBuilder {
+        SearchYoutubeShortsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchYoutubeShortsRequestBuilder {
+    value: SearchYoutubeShortsRequest,
+}
+impl SearchYoutubeShortsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchYoutubeShortsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchYoutubeShortsRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchYoutubeShortsRequest {
+        self.value
+    }
+}
+///Most relevant (the default), most viewed or newest.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchYoutubeShortsRequestSort {
+    #[default]
+    #[serde(rename = "relevance")]
+    Relevance,
+    #[serde(rename = "views")]
+    Views,
+    #[serde(rename = "latest")]
+    Latest,
+}
+impl SearchYoutubeShortsRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Relevance => "relevance",
+            Self::Views => "views",
+            Self::Latest => "latest",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchYoutubeShortsRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchYoutubeShortsRequestSort {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2353,6 +2850,10 @@ pub struct SearchXiaohongshuNotesRequest {
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sort: Option<SearchXiaohongshuNotesRequestSort>,
+    ///Published within: the last day, week or half year; all by default.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub time: Option<SearchXiaohongshuNotesRequestTime>,
     ///Note type.
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2368,6 +2869,7 @@ impl SearchXiaohongshuNotesRequest {
             cursor: None,
             fields: None,
             sort: None,
+            time: None,
             r#type: None,
             view: None,
         }
@@ -2406,6 +2908,12 @@ impl SearchXiaohongshuNotesRequestBuilder {
     #[must_use]
     pub fn sort(mut self, sort: SearchXiaohongshuNotesRequestSort) -> Self {
         self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "time", "` request field.")]
+    #[must_use]
+    pub fn time(mut self, time: SearchXiaohongshuNotesRequestTime) -> Self {
+        self.value.time = Some(time);
         self
     }
     #[doc = concat!("Set the optional `", "type", "` request field.")]
@@ -2451,6 +2959,39 @@ impl ::std::fmt::Display for SearchXiaohongshuNotesRequestType {
     }
 }
 impl AsRef<str> for SearchXiaohongshuNotesRequestType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Published within: the last day, week or half year; all by default.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchXiaohongshuNotesRequestTime {
+    #[default]
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "half_year")]
+    HalfYear,
+}
+impl SearchXiaohongshuNotesRequestTime {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::HalfYear => "half_year",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchXiaohongshuNotesRequestTime {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchXiaohongshuNotesRequestTime {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2896,6 +3437,71 @@ impl SearchWeiboUsersRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchWeiboTopicsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchWeiboTopicsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchWeiboTopicsRequestBuilder {
+        SearchWeiboTopicsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchWeiboTopicsRequestBuilder {
+    value: SearchWeiboTopicsRequest,
+}
+impl SearchWeiboTopicsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchWeiboTopicsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchWeiboTopicsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchWeiboPostsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
@@ -2996,6 +3602,213 @@ impl ::std::fmt::Display for SearchWeiboPostsRequestSort {
 impl AsRef<str> for SearchWeiboPostsRequestSort {
     fn as_ref(&self) -> &str {
         self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchWeiboPostsByDateRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Only posts with pictures, or only posts with a video.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media: Option<SearchWeiboPostsByDateRequestMedia>,
+    ///Only original posts (no reposts), or only posts by verified accounts.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub only: Option<SearchWeiboPostsByDateRequestOnly>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///First day, YYYY-MM-DD, Beijing time.
+    ///Constraint: minLength=1
+    pub since: String,
+    ///Last day, YYYY-MM-DD, Beijing time (that day included).
+    ///Constraint: minLength=1
+    pub until: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchWeiboPostsByDateRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String, since: String, until: String) -> Self {
+        Self {
+            query,
+            since,
+            until,
+            cursor: None,
+            fields: None,
+            media: None,
+            only: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        query: String,
+        since: String,
+        until: String,
+    ) -> SearchWeiboPostsByDateRequestBuilder {
+        SearchWeiboPostsByDateRequestBuilder::new(query, since, until)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchWeiboPostsByDateRequestBuilder {
+    value: SearchWeiboPostsByDateRequest,
+}
+impl SearchWeiboPostsByDateRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String, since: String, until: String) -> Self {
+        Self {
+            value: SearchWeiboPostsByDateRequest::new(query, since, until),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "media", "` request field.")]
+    #[must_use]
+    pub fn media(mut self, media: SearchWeiboPostsByDateRequestMedia) -> Self {
+        self.value.media = Some(media);
+        self
+    }
+    #[doc = concat!("Set the optional `", "only", "` request field.")]
+    #[must_use]
+    pub fn only(mut self, only: SearchWeiboPostsByDateRequestOnly) -> Self {
+        self.value.only = Some(only);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchWeiboPostsByDateRequest {
+        self.value
+    }
+}
+///Only original posts (no reposts), or only posts by verified accounts.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchWeiboPostsByDateRequestOnly {
+    #[default]
+    #[serde(rename = "original")]
+    Original,
+    #[serde(rename = "verified")]
+    Verified,
+}
+impl SearchWeiboPostsByDateRequestOnly {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Original => "original",
+            Self::Verified => "verified",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchWeiboPostsByDateRequestOnly {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchWeiboPostsByDateRequestOnly {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only posts with pictures, or only posts with a video.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchWeiboPostsByDateRequestMedia {
+    #[default]
+    #[serde(rename = "image")]
+    Image,
+    #[serde(rename = "video")]
+    Video,
+}
+impl SearchWeiboPostsByDateRequestMedia {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Image => "image",
+            Self::Video => "video",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchWeiboPostsByDateRequestMedia {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchWeiboPostsByDateRequestMedia {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchWeiboAiAnswersRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///A question or keyword, as typed into Weibo search.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchWeiboAiAnswersRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchWeiboAiAnswersRequestBuilder {
+        SearchWeiboAiAnswersRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchWeiboAiAnswersRequestBuilder {
+    value: SearchWeiboAiAnswersRequest,
+}
+impl SearchWeiboAiAnswersRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchWeiboAiAnswersRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchWeiboAiAnswersRequest {
+        self.value
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -3185,6 +3998,29 @@ impl AsRef<str> for SearchWechatPostsRequestPublishedWithin {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SearchWechatMpHuxuanCreatorsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Most followers.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub followers_max: Option<String>,
+    ///Fewest followers.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub followers_min: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchWechatMpAccountsRequest {
@@ -3520,343 +4356,20 @@ impl SearchWechatChannelsUsersRequestBuilder {
         self.value
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SearchWechatChannelsBackupVideosRequest {
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SearchWechatChannelsHuxuanCreatorsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
-    ///Only videos from the last day, week or half year.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub published_within: Option<SearchWechatChannelsBackupVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
-    pub query: String,
-    ///Result order.
-    ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sort: Option<SearchWechatChannelsBackupVideosRequestSort>,
+    pub query: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub view: Option<View>,
-}
-impl SearchWechatChannelsBackupVideosRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(query: String) -> Self {
-        Self {
-            query,
-            cursor: None,
-            fields: None,
-            published_within: None,
-            sort: None,
-            view: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(query: String) -> SearchWechatChannelsBackupVideosRequestBuilder {
-        SearchWechatChannelsBackupVideosRequestBuilder::new(query)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct SearchWechatChannelsBackupVideosRequestBuilder {
-    value: SearchWechatChannelsBackupVideosRequest,
-}
-impl SearchWechatChannelsBackupVideosRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(query: String) -> Self {
-        Self {
-            value: SearchWechatChannelsBackupVideosRequest::new(query),
-        }
-    }
-    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
-    #[must_use]
-    pub fn cursor(mut self, cursor: String) -> Self {
-        self.value.cursor = Some(cursor);
-        self
-    }
-    #[doc = concat!("Set the optional `", "fields", "` request field.")]
-    #[must_use]
-    pub fn fields(mut self, fields: Fields) -> Self {
-        self.value.fields = Some(fields);
-        self
-    }
-    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
-    #[must_use]
-    pub fn published_within(
-        mut self,
-        published_within: SearchWechatChannelsBackupVideosRequestPublishedWithin,
-    ) -> Self {
-        self.value.published_within = Some(published_within);
-        self
-    }
-    #[doc = concat!("Set the optional `", "sort", "` request field.")]
-    #[must_use]
-    pub fn sort(mut self, sort: SearchWechatChannelsBackupVideosRequestSort) -> Self {
-        self.value.sort = Some(sort);
-        self
-    }
-    #[doc = concat!("Set the optional `", "view", "` request field.")]
-    #[must_use]
-    pub fn view(mut self, view: View) -> Self {
-        self.value.view = Some(view);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> SearchWechatChannelsBackupVideosRequest {
-        self.value
-    }
-}
-///Result order.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchWechatChannelsBackupVideosRequestSort {
-    #[default]
-    #[serde(rename = "relevance")]
-    Relevance,
-    #[serde(rename = "latest")]
-    Latest,
-    #[serde(rename = "popular")]
-    Popular,
-}
-impl SearchWechatChannelsBackupVideosRequestSort {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Relevance => "relevance",
-            Self::Latest => "latest",
-            Self::Popular => "popular",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchWechatChannelsBackupVideosRequestSort {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchWechatChannelsBackupVideosRequestSort {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Only videos from the last day, week or half year.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchWechatChannelsBackupVideosRequestPublishedWithin {
-    #[default]
-    #[serde(rename = "day")]
-    Day,
-    #[serde(rename = "week")]
-    Week,
-    #[serde(rename = "half_year")]
-    HalfYear,
-}
-impl SearchWechatChannelsBackupVideosRequestPublishedWithin {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Day => "day",
-            Self::Week => "week",
-            Self::HalfYear => "half_year",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchWechatChannelsBackupVideosRequestPublishedWithin {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchWechatChannelsBackupVideosRequestPublishedWithin {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SearchWechatBackupPostsRequest {
-    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fields: Option<Fields>,
-    ///Only results from the last day, week or half year.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub published_within: Option<SearchWechatBackupPostsRequestPublishedWithin>,
-    ///Keywords, as a person would type them into the platform search box.
-    ///Constraint: minLength=1
-    pub query: String,
-    ///Result order.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sort: Option<SearchWechatBackupPostsRequestSort>,
-    ///Official Account articles only, or Channels videos only; both, mixed, when left out.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<SearchWechatBackupPostsRequestType>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub view: Option<View>,
-}
-impl SearchWechatBackupPostsRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(query: String) -> Self {
-        Self {
-            query,
-            cursor: None,
-            fields: None,
-            published_within: None,
-            sort: None,
-            r#type: None,
-            view: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(query: String) -> SearchWechatBackupPostsRequestBuilder {
-        SearchWechatBackupPostsRequestBuilder::new(query)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct SearchWechatBackupPostsRequestBuilder {
-    value: SearchWechatBackupPostsRequest,
-}
-impl SearchWechatBackupPostsRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(query: String) -> Self {
-        Self {
-            value: SearchWechatBackupPostsRequest::new(query),
-        }
-    }
-    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
-    #[must_use]
-    pub fn cursor(mut self, cursor: String) -> Self {
-        self.value.cursor = Some(cursor);
-        self
-    }
-    #[doc = concat!("Set the optional `", "fields", "` request field.")]
-    #[must_use]
-    pub fn fields(mut self, fields: Fields) -> Self {
-        self.value.fields = Some(fields);
-        self
-    }
-    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
-    #[must_use]
-    pub fn published_within(
-        mut self,
-        published_within: SearchWechatBackupPostsRequestPublishedWithin,
-    ) -> Self {
-        self.value.published_within = Some(published_within);
-        self
-    }
-    #[doc = concat!("Set the optional `", "sort", "` request field.")]
-    #[must_use]
-    pub fn sort(mut self, sort: SearchWechatBackupPostsRequestSort) -> Self {
-        self.value.sort = Some(sort);
-        self
-    }
-    #[doc = concat!("Set the optional `", "type", "` request field.")]
-    #[must_use]
-    pub fn r#type(mut self, r#type: SearchWechatBackupPostsRequestType) -> Self {
-        self.value.r#type = Some(r#type);
-        self
-    }
-    #[doc = concat!("Set the optional `", "view", "` request field.")]
-    #[must_use]
-    pub fn view(mut self, view: View) -> Self {
-        self.value.view = Some(view);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> SearchWechatBackupPostsRequest {
-        self.value
-    }
-}
-///Official Account articles only, or Channels videos only; both, mixed, when left out.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchWechatBackupPostsRequestType {
-    #[default]
-    #[serde(rename = "article")]
-    Article,
-    #[serde(rename = "video")]
-    Video,
-}
-impl SearchWechatBackupPostsRequestType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Article => "article",
-            Self::Video => "video",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchWechatBackupPostsRequestType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchWechatBackupPostsRequestType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Result order.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchWechatBackupPostsRequestSort {
-    #[default]
-    #[serde(rename = "relevance")]
-    Relevance,
-    #[serde(rename = "latest")]
-    Latest,
-    #[serde(rename = "popular")]
-    Popular,
-}
-impl SearchWechatBackupPostsRequestSort {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Relevance => "relevance",
-            Self::Latest => "latest",
-            Self::Popular => "popular",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchWechatBackupPostsRequestSort {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchWechatBackupPostsRequestSort {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Only results from the last day, week or half year.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchWechatBackupPostsRequestPublishedWithin {
-    #[default]
-    #[serde(rename = "day")]
-    Day,
-    #[serde(rename = "week")]
-    Week,
-    #[serde(rename = "half_year")]
-    HalfYear,
-}
-impl SearchWechatBackupPostsRequestPublishedWithin {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Day => "day",
-            Self::Week => "week",
-            Self::HalfYear => "half_year",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchWechatBackupPostsRequestPublishedWithin {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchWechatBackupPostsRequestPublishedWithin {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchWechatAccountsRequest {
@@ -4061,6 +4574,10 @@ pub struct SearchTiktokVideosRequest {
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///Only videos from the last day, week, month, three months or half year.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchTiktokVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -4078,6 +4595,7 @@ impl SearchTiktokVideosRequest {
             query,
             cursor: None,
             fields: None,
+            published_within: None,
             sort: None,
             view: None,
         }
@@ -4110,6 +4628,15 @@ impl SearchTiktokVideosRequestBuilder {
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchTiktokVideosRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
         self
     }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
@@ -4155,6 +4682,42 @@ impl ::std::fmt::Display for SearchTiktokVideosRequestSort {
     }
 }
 impl AsRef<str> for SearchTiktokVideosRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos from the last day, week, month, three months or half year.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchTiktokVideosRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "three_months")]
+    ThreeMonths,
+    #[serde(rename = "half_year")]
+    HalfYear,
+}
+impl SearchTiktokVideosRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::Month => "month",
+            Self::ThreeMonths => "three_months",
+            Self::HalfYear => "half_year",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchTiktokVideosRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchTiktokVideosRequestPublishedWithin {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -4301,6 +4864,125 @@ impl SearchTiktokShopProductsRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchTiktokMusicRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchTiktokMusicRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchTiktokMusicRequestBuilder {
+        SearchTiktokMusicRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchTiktokMusicRequestBuilder {
+    value: SearchTiktokMusicRequest,
+}
+impl SearchTiktokMusicRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchTiktokMusicRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchTiktokMusicRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchTiktokHashtagsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchTiktokHashtagsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchTiktokHashtagsRequestBuilder {
+        SearchTiktokHashtagsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchTiktokHashtagsRequestBuilder {
+    value: SearchTiktokHashtagsRequest,
+}
+impl SearchTiktokHashtagsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchTiktokHashtagsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchTiktokHashtagsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchTiktokCreativeCenterAdsRequest {
     ///Country as an ISO code; US by default.
     ///Constraint: minLength=1
@@ -4312,6 +4994,10 @@ pub struct SearchTiktokCreativeCenterAdsRequest {
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///TikTok Creative Center industry code, e.g. 22102000000 bags, 22000000000 beauty & personal care, 19000000000 e-commerce. A parent code covers its sub-industries.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub industry: Option<String>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -4334,6 +5020,7 @@ impl SearchTiktokCreativeCenterAdsRequest {
             country: None,
             cursor: None,
             fields: None,
+            industry: None,
             sort: None,
             view: None,
             window: None,
@@ -4373,6 +5060,12 @@ impl SearchTiktokCreativeCenterAdsRequestBuilder {
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "industry", "` request field.")]
+    #[must_use]
+    pub fn industry(mut self, industry: String) -> Self {
+        self.value.industry = Some(industry);
         self
     }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
@@ -4825,6 +5518,75 @@ impl SearchTemuProductsRequestBuilder {
     }
     /// Finish building the request model.
     pub fn build(self) -> SearchTemuProductsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchTelegramChannelMessagesRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///The channel's username (what follows t.me/), with or without @.
+    ///Constraint: minLength=1
+    pub username: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchTelegramChannelMessagesRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String, username: String) -> Self {
+        Self {
+            query,
+            username,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String, username: String) -> SearchTelegramChannelMessagesRequestBuilder {
+        SearchTelegramChannelMessagesRequestBuilder::new(query, username)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchTelegramChannelMessagesRequestBuilder {
+    value: SearchTelegramChannelMessagesRequest,
+}
+impl SearchTelegramChannelMessagesRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String, username: String) -> Self {
+        Self {
+            value: SearchTelegramChannelMessagesRequest::new(query, username),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchTelegramChannelMessagesRequest {
         self.value
     }
 }
@@ -5337,6 +6099,169 @@ impl ::std::fmt::Display for SearchShopeeProductsRequestCountry {
     }
 }
 impl AsRef<str> for SearchShopeeProductsRequestCountry {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchRedditSubredditPostsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///The community name, with or without r/.
+    ///Constraint: minLength=1
+    pub id: String,
+    ///Only posts from this recent period; all time by default.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchRedditSubredditPostsRequestPublishedWithin>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///Result order; relevance by default.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchRedditSubredditPostsRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchRedditSubredditPostsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(id: String, query: String) -> Self {
+        Self {
+            id,
+            query,
+            cursor: None,
+            fields: None,
+            published_within: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(id: String, query: String) -> SearchRedditSubredditPostsRequestBuilder {
+        SearchRedditSubredditPostsRequestBuilder::new(id, query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchRedditSubredditPostsRequestBuilder {
+    value: SearchRedditSubredditPostsRequest,
+}
+impl SearchRedditSubredditPostsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(id: String, query: String) -> Self {
+        Self {
+            value: SearchRedditSubredditPostsRequest::new(id, query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchRedditSubredditPostsRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchRedditSubredditPostsRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchRedditSubredditPostsRequest {
+        self.value
+    }
+}
+///Result order; relevance by default.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchRedditSubredditPostsRequestSort {
+    #[default]
+    #[serde(rename = "relevance")]
+    Relevance,
+    #[serde(rename = "latest")]
+    Latest,
+    #[serde(rename = "top")]
+    Top,
+}
+impl SearchRedditSubredditPostsRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Relevance => "relevance",
+            Self::Latest => "latest",
+            Self::Top => "top",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchRedditSubredditPostsRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchRedditSubredditPostsRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only posts from this recent period; all time by default.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchRedditSubredditPostsRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "hour")]
+    Hour,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+    #[serde(rename = "year")]
+    Year,
+    #[serde(rename = "all")]
+    All,
+}
+impl SearchRedditSubredditPostsRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Hour => "hour",
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::Month => "month",
+            Self::Year => "year",
+            Self::All => "all",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchRedditSubredditPostsRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchRedditSubredditPostsRequestPublishedWithin {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -6110,6 +7035,60 @@ impl SearchNaverPostsRequestBuilder {
     }
     /// Finish building the request model.
     pub fn build(self) -> SearchNaverPostsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchMetaAdvertisersRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchMetaAdvertisersRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchMetaAdvertisersRequestBuilder {
+        SearchMetaAdvertisersRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchMetaAdvertisersRequestBuilder {
+    value: SearchMetaAdvertisersRequest,
+}
+impl SearchMetaAdvertisersRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchMetaAdvertisersRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchMetaAdvertisersRequest {
         self.value
     }
 }
@@ -7442,6 +8421,114 @@ impl SearchInstagramUsersRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchInstagramReelsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchInstagramReelsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchInstagramReelsRequestBuilder {
+        SearchInstagramReelsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchInstagramReelsRequestBuilder {
+    value: SearchInstagramReelsRequest,
+}
+impl SearchInstagramReelsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchInstagramReelsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchInstagramReelsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchInstagramHashtagsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchInstagramHashtagsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchInstagramHashtagsRequestBuilder {
+        SearchInstagramHashtagsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchInstagramHashtagsRequestBuilder {
+    value: SearchInstagramHashtagsRequest,
+}
+impl SearchInstagramHashtagsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchInstagramHashtagsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchInstagramHashtagsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchIndeedJobsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
@@ -7516,6 +8603,306 @@ impl SearchIndeedJobsRequestBuilder {
     pub fn build(self) -> SearchIndeedJobsRequest {
         self.value
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleWebRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///A place to search from, by name, for local results (city, region, country).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub location: Option<String>,
+    ///Results page, from 1 (1 to 10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleWebRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            fields: None,
+            language: None,
+            location: None,
+            page: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleWebRequestBuilder {
+        SearchGoogleWebRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleWebRequestBuilder {
+    value: SearchGoogleWebRequest,
+}
+impl SearchGoogleWebRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleWebRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "location", "` request field.")]
+    #[must_use]
+    pub fn location(mut self, location: String) -> Self {
+        self.value.location = Some(location);
+        self
+    }
+    #[doc = concat!("Set the optional `", "page", "` request field.")]
+    #[must_use]
+    pub fn page(mut self, page: i64) -> Self {
+        self.value.page = Some(page);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleWebRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleVideosRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Results page, from 1 (1 to 10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleVideosRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            fields: None,
+            language: None,
+            page: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleVideosRequestBuilder {
+        SearchGoogleVideosRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleVideosRequestBuilder {
+    value: SearchGoogleVideosRequest,
+}
+impl SearchGoogleVideosRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleVideosRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "page", "` request field.")]
+    #[must_use]
+    pub fn page(mut self, page: i64) -> Self {
+        self.value.page = Some(page);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleVideosRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleShoppingRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleShoppingRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            cursor: None,
+            fields: None,
+            language: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleShoppingRequestBuilder {
+        SearchGoogleShoppingRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleShoppingRequestBuilder {
+    value: SearchGoogleShoppingRequest,
+}
+impl SearchGoogleShoppingRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleShoppingRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleShoppingRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct SearchGoogleScholarRequest {
+    ///The works citing a paper: its cites_id from a result's ext.details.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cites: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Results page, from 1 (1 to 10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    ///Keywords. Needed unless cites is given.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+    ///Published in or after this year.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub year_from: Option<String>,
+    ///Published in or before this year.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub year_to: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchGooglePlayAppsRequest {
@@ -7648,6 +9035,417 @@ impl ::std::fmt::Display for SearchGooglePlayAppsRequestCountry {
 impl AsRef<str> for SearchGooglePlayAppsRequestCountry {
     fn as_ref(&self) -> &str {
         self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGooglePatentsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Results page, from 1 (1 to 10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGooglePatentsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            fields: None,
+            page: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGooglePatentsRequestBuilder {
+        SearchGooglePatentsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGooglePatentsRequestBuilder {
+    value: SearchGooglePatentsRequest,
+}
+impl SearchGooglePatentsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGooglePatentsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "page", "` request field.")]
+    #[must_use]
+    pub fn page(mut self, page: i64) -> Self {
+        self.value.page = Some(page);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGooglePatentsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleNewsRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleNewsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            fields: None,
+            language: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleNewsRequestBuilder {
+        SearchGoogleNewsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleNewsRequestBuilder {
+    value: SearchGoogleNewsRequest,
+}
+impl SearchGoogleNewsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleNewsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleNewsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleMapsPlacesRequest {
+    ///Where to search around, as @latitude,longitude,zoom (as in a Google Maps link); the place named in the query when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coordinates: Option<String>,
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleMapsPlacesRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            coordinates: None,
+            country: None,
+            cursor: None,
+            fields: None,
+            language: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleMapsPlacesRequestBuilder {
+        SearchGoogleMapsPlacesRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleMapsPlacesRequestBuilder {
+    value: SearchGoogleMapsPlacesRequest,
+}
+impl SearchGoogleMapsPlacesRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleMapsPlacesRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "coordinates", "` request field.")]
+    #[must_use]
+    pub fn coordinates(mut self, coordinates: String) -> Self {
+        self.value.coordinates = Some(coordinates);
+        self
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleMapsPlacesRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleJobsRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///Only work-from-home jobs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remote_only: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleJobsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            fields: None,
+            language: None,
+            remote_only: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleJobsRequestBuilder {
+        SearchGoogleJobsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleJobsRequestBuilder {
+    value: SearchGoogleJobsRequest,
+}
+impl SearchGoogleJobsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleJobsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "remote_only", "` request field.")]
+    #[must_use]
+    pub fn remote_only(mut self, remote_only: bool) -> Self {
+        self.value.remote_only = Some(remote_only);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleJobsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchGoogleImagesRequest {
+    ///Country to search from, as a two-letter code (us, gb, de, jp…); results are localised to it. Google's default when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Interface language, as a two-letter code (en, fr, zh-cn…).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchGoogleImagesRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            country: None,
+            cursor: None,
+            fields: None,
+            language: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchGoogleImagesRequestBuilder {
+        SearchGoogleImagesRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchGoogleImagesRequestBuilder {
+    value: SearchGoogleImagesRequest,
+}
+impl SearchGoogleImagesRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchGoogleImagesRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "country", "` request field.")]
+    #[must_use]
+    pub fn country(mut self, country: String) -> Self {
+        self.value.country = Some(country);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(mut self, language: String) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchGoogleImagesRequest {
+        self.value
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -8421,8 +10219,16 @@ pub struct SearchDouyinVideosRequest {
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    ///Only videos of this length.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<SearchDouyinVideosRequestDuration>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///Only videos from the last day, week or half year.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchDouyinVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -8439,7 +10245,9 @@ impl SearchDouyinVideosRequest {
         Self {
             query,
             cursor: None,
+            duration: None,
             fields: None,
+            published_within: None,
             sort: None,
             view: None,
         }
@@ -8468,10 +10276,25 @@ impl SearchDouyinVideosRequestBuilder {
         self.value.cursor = Some(cursor);
         self
     }
+    #[doc = concat!("Set the optional `", "duration", "` request field.")]
+    #[must_use]
+    pub fn duration(mut self, duration: SearchDouyinVideosRequestDuration) -> Self {
+        self.value.duration = Some(duration);
+        self
+    }
     #[doc = concat!("Set the optional `", "fields", "` request field.")]
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchDouyinVideosRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
         self
     }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
@@ -8517,6 +10340,66 @@ impl ::std::fmt::Display for SearchDouyinVideosRequestSort {
     }
 }
 impl AsRef<str> for SearchDouyinVideosRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos from the last day, week or half year.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchDouyinVideosRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "half_year")]
+    HalfYear,
+}
+impl SearchDouyinVideosRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Day => "day",
+            Self::Week => "week",
+            Self::HalfYear => "half_year",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchDouyinVideosRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchDouyinVideosRequestPublishedWithin {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos of this length.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchDouyinVideosRequestDuration {
+    #[default]
+    #[serde(rename = "under_1_min")]
+    Under1Min,
+    #[serde(rename = "1_to_5_min")]
+    Variant1To5Min,
+    #[serde(rename = "over_5_min")]
+    Over5Min,
+}
+impl SearchDouyinVideosRequestDuration {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Under1Min => "under_1_min",
+            Self::Variant1To5Min => "1_to_5_min",
+            Self::Over5Min => "over_5_min",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchDouyinVideosRequestDuration {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchDouyinVideosRequestDuration {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -8652,9 +10535,151 @@ impl SearchDouyinShopProductsRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SearchDouyinIndexVideosRequest {
+pub struct SearchDouyinMusicRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchDouyinMusicRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchDouyinMusicRequestBuilder {
+        SearchDouyinMusicRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchDouyinMusicRequestBuilder {
+    value: SearchDouyinMusicRequest,
+}
+impl SearchDouyinMusicRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchDouyinMusicRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchDouyinMusicRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchDouyinLiveRoomsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchDouyinLiveRoomsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchDouyinLiveRoomsRequestBuilder {
+        SearchDouyinLiveRoomsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchDouyinLiveRoomsRequestBuilder {
+    value: SearchDouyinLiveRoomsRequest,
+}
+impl SearchDouyinLiveRoomsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchDouyinLiveRoomsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchDouyinLiveRoomsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchDouyinIndexVideosRequest {
+    ///Only videos of this length.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<SearchDouyinIndexVideosRequestDuration>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Only videos with this 巨量算数 label: hits from small accounts, high completion rate, high follower growth or high like rate.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<SearchDouyinIndexVideosRequestLabel>,
+    ///Only videos posted in the last 3, 7 or 30 days.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_within: Option<SearchDouyinIndexVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
@@ -8666,7 +10691,10 @@ impl SearchDouyinIndexVideosRequest {
     pub fn new(query: String) -> Self {
         Self {
             query,
+            duration: None,
             fields: None,
+            label: None,
+            published_within: None,
             view: None,
         }
     }
@@ -8688,10 +10716,31 @@ impl SearchDouyinIndexVideosRequestBuilder {
             value: SearchDouyinIndexVideosRequest::new(query),
         }
     }
+    #[doc = concat!("Set the optional `", "duration", "` request field.")]
+    #[must_use]
+    pub fn duration(mut self, duration: SearchDouyinIndexVideosRequestDuration) -> Self {
+        self.value.duration = Some(duration);
+        self
+    }
     #[doc = concat!("Set the optional `", "fields", "` request field.")]
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "label", "` request field.")]
+    #[must_use]
+    pub fn label(mut self, label: SearchDouyinIndexVideosRequestLabel) -> Self {
+        self.value.label = Some(label);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[must_use]
+    pub fn published_within(
+        mut self,
+        published_within: SearchDouyinIndexVideosRequestPublishedWithin,
+    ) -> Self {
+        self.value.published_within = Some(published_within);
         self
     }
     #[doc = concat!("Set the optional `", "view", "` request field.")]
@@ -8705,56 +10754,142 @@ impl SearchDouyinIndexVideosRequestBuilder {
         self.value
     }
 }
+///Only videos posted in the last 3, 7 or 30 days.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchDouyinIndexVideosRequestPublishedWithin {
+    #[default]
+    #[serde(rename = "three_days")]
+    ThreeDays,
+    #[serde(rename = "week")]
+    Week,
+    #[serde(rename = "month")]
+    Month,
+}
+impl SearchDouyinIndexVideosRequestPublishedWithin {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::ThreeDays => "three_days",
+            Self::Week => "week",
+            Self::Month => "month",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchDouyinIndexVideosRequestPublishedWithin {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchDouyinIndexVideosRequestPublishedWithin {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos with this 巨量算数 label: hits from small accounts, high completion rate, high follower growth or high like rate.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchDouyinIndexVideosRequestLabel {
+    #[default]
+    #[serde(rename = "low_follower_hit")]
+    LowFollowerHit,
+    #[serde(rename = "high_completion_rate")]
+    HighCompletionRate,
+    #[serde(rename = "high_follower_growth")]
+    HighFollowerGrowth,
+    #[serde(rename = "high_like_rate")]
+    HighLikeRate,
+}
+impl SearchDouyinIndexVideosRequestLabel {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::LowFollowerHit => "low_follower_hit",
+            Self::HighCompletionRate => "high_completion_rate",
+            Self::HighFollowerGrowth => "high_follower_growth",
+            Self::HighLikeRate => "high_like_rate",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchDouyinIndexVideosRequestLabel {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchDouyinIndexVideosRequestLabel {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos of this length.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchDouyinIndexVideosRequestDuration {
+    #[default]
+    #[serde(rename = "under_15_s")]
+    Under15S,
+    #[serde(rename = "15_to_30_s")]
+    Variant15To30S,
+    #[serde(rename = "30_to_60_s")]
+    Variant30To60S,
+    #[serde(rename = "over_60_s")]
+    Over60S,
+}
+impl SearchDouyinIndexVideosRequestDuration {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Under15S => "under_15_s",
+            Self::Variant15To30S => "15_to_30_s",
+            Self::Variant30To60S => "30_to_60_s",
+            Self::Over60S => "over_60_s",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchDouyinIndexVideosRequestDuration {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchDouyinIndexVideosRequestDuration {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SearchDouyinBackupVideosRequest {
+pub struct SearchDouyinImagePostsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
-    ///Only videos posted within the last day, week or half year; any time when left out.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub published_within: Option<SearchDouyinBackupVideosRequestPublishedWithin>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
-    ///Douyin's own order (the default), newest first, or most liked first. Douyin does not rank a day's videos by likes: with published_within=day, each page comes back sorted by likes.
-    ///Constraint: minLength=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sort: Option<SearchDouyinBackupVideosRequestSort>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub view: Option<View>,
 }
-impl SearchDouyinBackupVideosRequest {
+impl SearchDouyinImagePostsRequest {
     /// Construct this request with every required wire field.
     pub fn new(query: String) -> Self {
         Self {
             query,
             cursor: None,
             fields: None,
-            published_within: None,
-            sort: None,
             view: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(query: String) -> SearchDouyinBackupVideosRequestBuilder {
-        SearchDouyinBackupVideosRequestBuilder::new(query)
+    pub fn builder(query: String) -> SearchDouyinImagePostsRequestBuilder {
+        SearchDouyinImagePostsRequestBuilder::new(query)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct SearchDouyinBackupVideosRequestBuilder {
-    value: SearchDouyinBackupVideosRequest,
+pub struct SearchDouyinImagePostsRequestBuilder {
+    value: SearchDouyinImagePostsRequest,
 }
-impl SearchDouyinBackupVideosRequestBuilder {
+impl SearchDouyinImagePostsRequestBuilder {
     /// Start a builder with every required wire field.
     pub fn new(query: String) -> Self {
         Self {
-            value: SearchDouyinBackupVideosRequest::new(query),
+            value: SearchDouyinImagePostsRequest::new(query),
         }
     }
     #[doc = concat!("Set the optional `", "cursor", "` request field.")]
@@ -8769,19 +10904,69 @@ impl SearchDouyinBackupVideosRequestBuilder {
         self.value.fields = Some(fields);
         self
     }
-    #[doc = concat!("Set the optional `", "published_within", "` request field.")]
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
     #[must_use]
-    pub fn published_within(
-        mut self,
-        published_within: SearchDouyinBackupVideosRequestPublishedWithin,
-    ) -> Self {
-        self.value.published_within = Some(published_within);
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
         self
     }
-    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    /// Finish building the request model.
+    pub fn build(self) -> SearchDouyinImagePostsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchDouyinHashtagsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchDouyinHashtagsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchDouyinHashtagsRequestBuilder {
+        SearchDouyinHashtagsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchDouyinHashtagsRequestBuilder {
+    value: SearchDouyinHashtagsRequest,
+}
+impl SearchDouyinHashtagsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchDouyinHashtagsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
     #[must_use]
-    pub fn sort(mut self, sort: SearchDouyinBackupVideosRequestSort) -> Self {
-        self.value.sort = Some(sort);
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
         self
     }
     #[doc = concat!("Set the optional `", "view", "` request field.")]
@@ -8791,68 +10976,8 @@ impl SearchDouyinBackupVideosRequestBuilder {
         self
     }
     /// Finish building the request model.
-    pub fn build(self) -> SearchDouyinBackupVideosRequest {
+    pub fn build(self) -> SearchDouyinHashtagsRequest {
         self.value
-    }
-}
-///Douyin's own order (the default), newest first, or most liked first. Douyin does not rank a day's videos by likes: with published_within=day, each page comes back sorted by likes.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchDouyinBackupVideosRequestSort {
-    #[default]
-    #[serde(rename = "relevance")]
-    Relevance,
-    #[serde(rename = "latest")]
-    Latest,
-    #[serde(rename = "popular")]
-    Popular,
-}
-impl SearchDouyinBackupVideosRequestSort {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Relevance => "relevance",
-            Self::Latest => "latest",
-            Self::Popular => "popular",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchDouyinBackupVideosRequestSort {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchDouyinBackupVideosRequestSort {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Only videos posted within the last day, week or half year; any time when left out.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SearchDouyinBackupVideosRequestPublishedWithin {
-    #[default]
-    #[serde(rename = "day")]
-    Day,
-    #[serde(rename = "week")]
-    Week,
-    #[serde(rename = "half_year")]
-    HalfYear,
-}
-impl SearchDouyinBackupVideosRequestPublishedWithin {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Day => "day",
-            Self::Week => "week",
-            Self::HalfYear => "half_year",
-        }
-    }
-}
-impl ::std::fmt::Display for SearchDouyinBackupVideosRequestPublishedWithin {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SearchDouyinBackupVideosRequestPublishedWithin {
-    fn as_ref(&self) -> &str {
-        self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -9224,15 +11349,27 @@ pub struct SearchBilibiliVideosRequest {
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    ///Only videos of this length.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<SearchBilibiliVideosRequestDuration>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
     ///Keywords, as a person would type them into the platform search box.
     ///Constraint: minLength=1
     pub query: String,
+    ///Only videos posted on or after this date (YYYY-MM-DD).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
     ///Result order.
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sort: Option<SearchBilibiliVideosRequestSort>,
+    ///Only videos posted on or before this date (YYYY-MM-DD).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub until: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub view: Option<View>,
 }
@@ -9242,8 +11379,11 @@ impl SearchBilibiliVideosRequest {
         Self {
             query,
             cursor: None,
+            duration: None,
             fields: None,
+            since: None,
             sort: None,
+            until: None,
             view: None,
         }
     }
@@ -9271,16 +11411,34 @@ impl SearchBilibiliVideosRequestBuilder {
         self.value.cursor = Some(cursor);
         self
     }
+    #[doc = concat!("Set the optional `", "duration", "` request field.")]
+    #[must_use]
+    pub fn duration(mut self, duration: SearchBilibiliVideosRequestDuration) -> Self {
+        self.value.duration = Some(duration);
+        self
+    }
     #[doc = concat!("Set the optional `", "fields", "` request field.")]
     #[must_use]
     pub fn fields(mut self, fields: Fields) -> Self {
         self.value.fields = Some(fields);
         self
     }
+    #[doc = concat!("Set the optional `", "since", "` request field.")]
+    #[must_use]
+    pub fn since(mut self, since: String) -> Self {
+        self.value.since = Some(since);
+        self
+    }
     #[doc = concat!("Set the optional `", "sort", "` request field.")]
     #[must_use]
     pub fn sort(mut self, sort: SearchBilibiliVideosRequestSort) -> Self {
         self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "until", "` request field.")]
+    #[must_use]
+    pub fn until(mut self, until: String) -> Self {
+        self.value.until = Some(until);
         self
     }
     #[doc = concat!("Set the optional `", "view", "` request field.")]
@@ -9320,6 +11478,292 @@ impl ::std::fmt::Display for SearchBilibiliVideosRequestSort {
     }
 }
 impl AsRef<str> for SearchBilibiliVideosRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Only videos of this length.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchBilibiliVideosRequestDuration {
+    #[default]
+    #[serde(rename = "under_10_min")]
+    Under10Min,
+    #[serde(rename = "10_to_30_min")]
+    Variant10To30Min,
+    #[serde(rename = "30_to_60_min")]
+    Variant30To60Min,
+    #[serde(rename = "over_60_min")]
+    Over60Min,
+}
+impl SearchBilibiliVideosRequestDuration {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Under10Min => "under_10_min",
+            Self::Variant10To30Min => "10_to_30_min",
+            Self::Variant30To60Min => "30_to_60_min",
+            Self::Over60Min => "over_60_min",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchBilibiliVideosRequestDuration {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchBilibiliVideosRequestDuration {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchBilibiliUsersRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchBilibiliUsersRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchBilibiliUsersRequestBuilder {
+        SearchBilibiliUsersRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchBilibiliUsersRequestBuilder {
+    value: SearchBilibiliUsersRequest,
+}
+impl SearchBilibiliUsersRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchBilibiliUsersRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchBilibiliUsersRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchBilibiliHuahuoCreatorsRequest {
+    ///What the query matches: the content the creator makes (the default), or names and UIDs (comma-separated).
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<SearchBilibiliHuahuoCreatorsRequestBy>,
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Only creators with at most this many followers.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_followers: Option<String>,
+    ///Only creators with at least this many followers.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_followers: Option<String>,
+    ///Only creators whose standard rate is at most this many yuan.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_max: Option<String>,
+    ///Only creators whose standard rate is at least this many yuan.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_min: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///Most followers, highest median views or highest engagement rate first; Huahuo's own order when left out.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchBilibiliHuahuoCreatorsRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchBilibiliHuahuoCreatorsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            by: None,
+            cursor: None,
+            fields: None,
+            max_followers: None,
+            min_followers: None,
+            price_max: None,
+            price_min: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchBilibiliHuahuoCreatorsRequestBuilder {
+        SearchBilibiliHuahuoCreatorsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchBilibiliHuahuoCreatorsRequestBuilder {
+    value: SearchBilibiliHuahuoCreatorsRequest,
+}
+impl SearchBilibiliHuahuoCreatorsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchBilibiliHuahuoCreatorsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "by", "` request field.")]
+    #[must_use]
+    pub fn by(mut self, by: SearchBilibiliHuahuoCreatorsRequestBy) -> Self {
+        self.value.by = Some(by);
+        self
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "max_followers", "` request field.")]
+    #[must_use]
+    pub fn max_followers(mut self, max_followers: String) -> Self {
+        self.value.max_followers = Some(max_followers);
+        self
+    }
+    #[doc = concat!("Set the optional `", "min_followers", "` request field.")]
+    #[must_use]
+    pub fn min_followers(mut self, min_followers: String) -> Self {
+        self.value.min_followers = Some(min_followers);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_max", "` request field.")]
+    #[must_use]
+    pub fn price_max(mut self, price_max: String) -> Self {
+        self.value.price_max = Some(price_max);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_min", "` request field.")]
+    #[must_use]
+    pub fn price_min(mut self, price_min: String) -> Self {
+        self.value.price_min = Some(price_min);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchBilibiliHuahuoCreatorsRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchBilibiliHuahuoCreatorsRequest {
+        self.value
+    }
+}
+///Most followers, highest median views or highest engagement rate first; Huahuo's own order when left out.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchBilibiliHuahuoCreatorsRequestSort {
+    #[default]
+    #[serde(rename = "followers")]
+    Followers,
+    #[serde(rename = "median_views")]
+    MedianViews,
+    #[serde(rename = "engagement_rate")]
+    EngagementRate,
+}
+impl SearchBilibiliHuahuoCreatorsRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Followers => "followers",
+            Self::MedianViews => "median_views",
+            Self::EngagementRate => "engagement_rate",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchBilibiliHuahuoCreatorsRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchBilibiliHuahuoCreatorsRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///What the query matches: the content the creator makes (the default), or names and UIDs (comma-separated).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchBilibiliHuahuoCreatorsRequestBy {
+    #[default]
+    #[serde(rename = "content")]
+    Content,
+    #[serde(rename = "name")]
+    Name,
+}
+impl SearchBilibiliHuahuoCreatorsRequestBy {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Content => "content",
+            Self::Name => "name",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchBilibiliHuahuoCreatorsRequestBy {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchBilibiliHuahuoCreatorsRequestBy {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -9567,6 +12011,9 @@ pub struct SearchAmazonProductsRequest {
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    ///Only products on discount (with a list price above the price).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub discounted_only: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
     ///Keywords, as a person would type them into the platform search box.
@@ -9586,6 +12033,7 @@ impl SearchAmazonProductsRequest {
             query,
             country: None,
             cursor: None,
+            discounted_only: None,
             fields: None,
             sort: None,
             view: None,
@@ -9619,6 +12067,12 @@ impl SearchAmazonProductsRequestBuilder {
     #[must_use]
     pub fn cursor(mut self, cursor: String) -> Self {
         self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "discounted_only", "` request field.")]
+    #[must_use]
+    pub fn discounted_only(mut self, discounted_only: bool) -> Self {
+        self.value.discounted_only = Some(discounted_only);
         self
     }
     #[doc = concat!("Set the optional `", "fields", "` request field.")]
@@ -10022,6 +12476,616 @@ impl AsRef<str> for SearchAlibaba1688ProductsRequestSort {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchAlibaba1688ProductsByImageRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///An alicdn.com picture link (1688, Alibaba, Taobao images), or the image_url returned by alibaba_1688.images.upload for a picture from another site.
+    ///Constraint: minLength=1
+    pub image_url: String,
+    ///Highest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_max: Option<String>,
+    ///Lowest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_min: Option<String>,
+    ///1688's order (the default), best selling, or by price.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchAlibaba1688ProductsByImageRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchAlibaba1688ProductsByImageRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            image_url,
+            cursor: None,
+            fields: None,
+            price_max: None,
+            price_min: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(image_url: String) -> SearchAlibaba1688ProductsByImageRequestBuilder {
+        SearchAlibaba1688ProductsByImageRequestBuilder::new(image_url)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchAlibaba1688ProductsByImageRequestBuilder {
+    value: SearchAlibaba1688ProductsByImageRequest,
+}
+impl SearchAlibaba1688ProductsByImageRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            value: SearchAlibaba1688ProductsByImageRequest::new(image_url),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_max", "` request field.")]
+    #[must_use]
+    pub fn price_max(mut self, price_max: String) -> Self {
+        self.value.price_max = Some(price_max);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_min", "` request field.")]
+    #[must_use]
+    pub fn price_min(mut self, price_min: String) -> Self {
+        self.value.price_min = Some(price_min);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchAlibaba1688ProductsByImageRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchAlibaba1688ProductsByImageRequest {
+        self.value
+    }
+}
+///1688's order (the default), best selling, or by price.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688ProductsByImageRequestSort {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "sales")]
+    Sales,
+    #[serde(rename = "price_asc")]
+    PriceAsc,
+    #[serde(rename = "price_desc")]
+    PriceDesc,
+}
+impl SearchAlibaba1688ProductsByImageRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sales => "sales",
+            Self::PriceAsc => "price_asc",
+            Self::PriceDesc => "price_desc",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688ProductsByImageRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688ProductsByImageRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchAlibaba1688FactoriesRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///1688's order (the default) or by repurchase rate.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchAlibaba1688FactoriesRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchAlibaba1688FactoriesRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            fields: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchAlibaba1688FactoriesRequestBuilder {
+        SearchAlibaba1688FactoriesRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchAlibaba1688FactoriesRequestBuilder {
+    value: SearchAlibaba1688FactoriesRequest,
+}
+impl SearchAlibaba1688FactoriesRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchAlibaba1688FactoriesRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchAlibaba1688FactoriesRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchAlibaba1688FactoriesRequest {
+        self.value
+    }
+}
+///1688's order (the default) or by repurchase rate.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688FactoriesRequestSort {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "repurchase_rate")]
+    RepurchaseRate,
+}
+impl SearchAlibaba1688FactoriesRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::RepurchaseRate => "repurchase_rate",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688FactoriesRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688FactoriesRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchAlibaba1688CrossBorderProductsRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    ///Only offers that support dropshipping (一件代发).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dropshipping: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///Only offers with free shipping.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub free_shipping: Option<bool>,
+    ///Language of the titles: en (the default), zh (as listed), ru, vi, ja or ko. The Chinese title is in ext.title_original.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<SearchAlibaba1688CrossBorderProductsRequestLanguage>,
+    ///Highest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_max: Option<String>,
+    ///Lowest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_min: Option<String>,
+    ///Keywords, as a person would type them into the platform search box.
+    ///Constraint: minLength=1
+    pub query: String,
+    ///1688's order (the default), best selling, or by price.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchAlibaba1688CrossBorderProductsRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchAlibaba1688CrossBorderProductsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            query,
+            cursor: None,
+            dropshipping: None,
+            fields: None,
+            free_shipping: None,
+            language: None,
+            price_max: None,
+            price_min: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(query: String) -> SearchAlibaba1688CrossBorderProductsRequestBuilder {
+        SearchAlibaba1688CrossBorderProductsRequestBuilder::new(query)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchAlibaba1688CrossBorderProductsRequestBuilder {
+    value: SearchAlibaba1688CrossBorderProductsRequest,
+}
+impl SearchAlibaba1688CrossBorderProductsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(query: String) -> Self {
+        Self {
+            value: SearchAlibaba1688CrossBorderProductsRequest::new(query),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "dropshipping", "` request field.")]
+    #[must_use]
+    pub fn dropshipping(mut self, dropshipping: bool) -> Self {
+        self.value.dropshipping = Some(dropshipping);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "free_shipping", "` request field.")]
+    #[must_use]
+    pub fn free_shipping(mut self, free_shipping: bool) -> Self {
+        self.value.free_shipping = Some(free_shipping);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(
+        mut self,
+        language: SearchAlibaba1688CrossBorderProductsRequestLanguage,
+    ) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_max", "` request field.")]
+    #[must_use]
+    pub fn price_max(mut self, price_max: String) -> Self {
+        self.value.price_max = Some(price_max);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_min", "` request field.")]
+    #[must_use]
+    pub fn price_min(mut self, price_min: String) -> Self {
+        self.value.price_min = Some(price_min);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchAlibaba1688CrossBorderProductsRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchAlibaba1688CrossBorderProductsRequest {
+        self.value
+    }
+}
+///1688's order (the default), best selling, or by price.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688CrossBorderProductsRequestSort {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "sales")]
+    Sales,
+    #[serde(rename = "price_asc")]
+    PriceAsc,
+    #[serde(rename = "price_desc")]
+    PriceDesc,
+}
+impl SearchAlibaba1688CrossBorderProductsRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sales => "sales",
+            Self::PriceAsc => "price_asc",
+            Self::PriceDesc => "price_desc",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688CrossBorderProductsRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688CrossBorderProductsRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Language of the titles: en (the default), zh (as listed), ru, vi, ja or ko. The Chinese title is in ext.title_original.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688CrossBorderProductsRequestLanguage {
+    #[default]
+    #[serde(rename = "en")]
+    En,
+    #[serde(rename = "zh")]
+    Zh,
+    #[serde(rename = "ru")]
+    Ru,
+    #[serde(rename = "vi")]
+    Vi,
+    #[serde(rename = "ja")]
+    Ja,
+    #[serde(rename = "ko")]
+    Ko,
+}
+impl SearchAlibaba1688CrossBorderProductsRequestLanguage {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::En => "en",
+            Self::Zh => "zh",
+            Self::Ru => "ru",
+            Self::Vi => "vi",
+            Self::Ja => "ja",
+            Self::Ko => "ko",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688CrossBorderProductsRequestLanguage {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688CrossBorderProductsRequestLanguage {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SearchAlibaba1688CrossBorderProductsByImageRequest {
+    ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///An alicdn.com picture link (1688, Alibaba, Taobao images), or the image_url returned by alibaba_1688.images.upload for a picture from another site.
+    ///Constraint: minLength=1
+    pub image_url: String,
+    ///Language of the titles: en (the default) or zh (as listed). The Chinese title is in ext.title_original.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<SearchAlibaba1688CrossBorderProductsByImageRequestLanguage>,
+    ///Highest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_max: Option<String>,
+    ///Lowest price in yuan, inclusive.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_min: Option<String>,
+    ///1688's order (the default), best selling, or by price.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<SearchAlibaba1688CrossBorderProductsByImageRequestSort>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl SearchAlibaba1688CrossBorderProductsByImageRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            image_url,
+            cursor: None,
+            fields: None,
+            language: None,
+            price_max: None,
+            price_min: None,
+            sort: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(image_url: String) -> SearchAlibaba1688CrossBorderProductsByImageRequestBuilder {
+        SearchAlibaba1688CrossBorderProductsByImageRequestBuilder::new(image_url)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SearchAlibaba1688CrossBorderProductsByImageRequestBuilder {
+    value: SearchAlibaba1688CrossBorderProductsByImageRequest,
+}
+impl SearchAlibaba1688CrossBorderProductsByImageRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            value: SearchAlibaba1688CrossBorderProductsByImageRequest::new(image_url),
+        }
+    }
+    #[doc = concat!("Set the optional `", "cursor", "` request field.")]
+    #[must_use]
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.value.cursor = Some(cursor);
+        self
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "language", "` request field.")]
+    #[must_use]
+    pub fn language(
+        mut self,
+        language: SearchAlibaba1688CrossBorderProductsByImageRequestLanguage,
+    ) -> Self {
+        self.value.language = Some(language);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_max", "` request field.")]
+    #[must_use]
+    pub fn price_max(mut self, price_max: String) -> Self {
+        self.value.price_max = Some(price_max);
+        self
+    }
+    #[doc = concat!("Set the optional `", "price_min", "` request field.")]
+    #[must_use]
+    pub fn price_min(mut self, price_min: String) -> Self {
+        self.value.price_min = Some(price_min);
+        self
+    }
+    #[doc = concat!("Set the optional `", "sort", "` request field.")]
+    #[must_use]
+    pub fn sort(mut self, sort: SearchAlibaba1688CrossBorderProductsByImageRequestSort) -> Self {
+        self.value.sort = Some(sort);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SearchAlibaba1688CrossBorderProductsByImageRequest {
+        self.value
+    }
+}
+///1688's order (the default), best selling, or by price.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688CrossBorderProductsByImageRequestSort {
+    #[default]
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "sales")]
+    Sales,
+    #[serde(rename = "price_asc")]
+    PriceAsc,
+    #[serde(rename = "price_desc")]
+    PriceDesc,
+}
+impl SearchAlibaba1688CrossBorderProductsByImageRequestSort {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sales => "sales",
+            Self::PriceAsc => "price_asc",
+            Self::PriceDesc => "price_desc",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688CrossBorderProductsByImageRequestSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688CrossBorderProductsByImageRequestSort {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Language of the titles: en (the default) or zh (as listed). The Chinese title is in ext.title_original.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SearchAlibaba1688CrossBorderProductsByImageRequestLanguage {
+    #[default]
+    #[serde(rename = "en")]
+    En,
+    #[serde(rename = "zh")]
+    Zh,
+}
+impl SearchAlibaba1688CrossBorderProductsByImageRequestLanguage {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::En => "en",
+            Self::Zh => "zh",
+        }
+    }
+}
+impl ::std::fmt::Display for SearchAlibaba1688CrossBorderProductsByImageRequestLanguage {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SearchAlibaba1688CrossBorderProductsByImageRequestLanguage {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SearchAirbnbListingsRequest {
     ///Opaque cursor from pagination.next_cursor of the previous call. Each page is a separate metered query.
     ///Constraint: minLength=1
@@ -10284,6 +13348,58 @@ impl AsRef<str> for RequestRecordMeteredUnit {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuestionPageResponse {
+    pub items: Vec<Question>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct Question {
+    ///All answers it has; answers can hold fewer.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub answer_count: Option<Option<i64>>,
+    ///The answers shown with the question, text only: who answered is left out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub answers: Option<Vec<String>>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<QuestionExt>,
+    ///Question ID.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    ///The product asked about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<String>,
+    ///When it was asked.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub published_at: Option<Option<String>>,
+    ///The question.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    ///The question page.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub url: Option<Option<String>>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct QuestionExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QueryEbayProductSoldRequest {
@@ -11003,6 +14119,38 @@ impl QueryAiSearchBaiduAnswersRequestBuilder {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProductSalesResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<ProductSales>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ProductSales {
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<ProductSalesExt>,
+    ///The product.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<String>,
+    ///Units paid for in the last 30 days.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub sold_30d: Option<Option<i64>>,
+    ///The product page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ProductSalesExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProductResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<Product>,
@@ -11043,6 +14191,65 @@ pub struct ProductMediaExt {
 pub struct ProductListResponse {
     pub items: Vec<Product>,
     pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProductCategoryListResponse {
+    pub items: Vec<ProductCategory>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ProductCategory {
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<ProductCategoryExt>,
+    ///Whether it has sub-categories.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub has_children: Option<Option<bool>>,
+    ///Category ID; give it to the endpoints that list a category.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    ///Depth in the tree, 1 for the top.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub level: Option<Option<i64>>,
+    ///Category name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///English name, where given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub name_en: Option<Option<String>>,
+    ///The parent category; null at the top.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub parent_id: Option<Option<String>>,
+    ///Products in it, where the shop counts them.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub products: Option<Option<i64>>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ProductCategoryExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct Product {
@@ -11157,6 +14364,96 @@ pub struct PostPageResponse {
     pub items: Vec<Post>,
     pub meta: ResultMetadata,
     pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PostMediaResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<PostMedia>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PostMedia {
+    ///Cover image (it expires too).
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub cover_url: Option<Option<String>>,
+    ///The video's length in seconds; null for image posts.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub duration_seconds: Option<Option<f64>>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<PostMediaExt>,
+    ///The files: video renditions best first, then audio tracks, then images in the post's order.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub files: Option<Vec<MediaFile>>,
+    ///The post or video ID asked for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub post_id: Option<String>,
+    ///Send this as the Referer header when downloading (the host refuses requests without it); null when none is needed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub referer: Option<Option<String>>,
+    ///The post's title or caption, as the platform gives it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub title: Option<Option<String>>,
+    ///video: a video post; image: an image post (its images, and the clips of any live photos).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<PostMediaType>,
+    ///The post's page.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub url: Option<Option<String>>,
+}
+///video: a video post; image: an image post (its images, and the clips of any live photos).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PostMediaType {
+    #[default]
+    #[serde(rename = "video")]
+    Video,
+    #[serde(rename = "image")]
+    Image,
+}
+impl PostMediaType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Video => "video",
+            Self::Image => "image",
+        }
+    }
+}
+impl ::std::fmt::Display for PostMediaType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PostMediaType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PostMediaExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PostListResponse {
@@ -12960,6 +16257,11 @@ pub struct NewsArticlePageResponse {
     pub meta: ResultMetadata,
     pub pagination: DataCursorPagination,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NewsArticleListResponse {
+    pub items: Vec<NewsArticle>,
+    pub meta: ResultMetadata,
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct NewsArticle {
     ///Author bylines, if provided by the source.
@@ -13313,6 +16615,193 @@ pub struct MediaTitleExt {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MediaTextResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<MediaText>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct MediaText {
+    ///Text read, image by image or by time; images and frames without text are left out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocks: Option<Vec<TextBlock>>,
+    ///The post's own caption, as the platform gives it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub description: Option<Option<String>>,
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<MediaTextExt>,
+    ///The post or video ID asked for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub post_id: Option<String>,
+    ///images: an image post, one block per image with text. frames: a video, one block per stretch of frames showing the same words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<MediaTextSource>,
+    ///All blocks joined with new lines.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    ///The post's own title, as the platform gives it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub title: Option<Option<String>>,
+}
+///images: an image post, one block per image with text. frames: a video, one block per stretch of frames showing the same words.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MediaTextSource {
+    #[default]
+    #[serde(rename = "images")]
+    Images,
+    #[serde(rename = "frames")]
+    Frames,
+}
+impl MediaTextSource {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Images => "images",
+            Self::Frames => "frames",
+        }
+    }
+}
+impl ::std::fmt::Display for MediaTextSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MediaTextSource {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct MediaTextExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct TextBlock {
+    ///Seconds into the video where the words were last seen; null for images.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub end: Option<Option<f64>>,
+    ///The image read; null for video frames.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub image_url: Option<Option<String>>,
+    ///Which image, from 0, in the post's order; null for video frames.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub index: Option<Option<i64>>,
+    ///Seconds into the video where the words appear; null for images.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub start: Option<Option<f64>>,
+    ///The words read, lines kept.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct MediaFile {
+    ///Mirrors of the same file, to try in order when url fails.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub backup_urls: Option<Option<Vec<String>>>,
+    ///Bits per second, where given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub bitrate: Option<Option<i64>>,
+    ///Height in pixels.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub height: Option<Option<i64>>,
+    ///video: a video rendition (with sound unless the post has separate audio tracks); audio: a sound-only track; image: a picture.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<MediaFileKind>,
+    ///The platform's name for this rendition, where given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub quality: Option<Option<String>>,
+    ///File size in bytes, where given.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub size_bytes: Option<Option<i64>>,
+    ///The file. Signed, and it expires: download it soon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    ///Width in pixels.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub width: Option<Option<i64>>,
+}
+///video: a video rendition (with sound unless the post has separate audio tracks); audio: a sound-only track; image: a picture.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MediaFileKind {
+    #[default]
+    #[serde(rename = "video")]
+    Video,
+    #[serde(rename = "audio")]
+    Audio,
+    #[serde(rename = "image")]
+    Image,
+}
+impl MediaFileKind {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Video => "video",
+            Self::Audio => "audio",
+            Self::Image => "image",
+        }
+    }
+}
+impl ::std::fmt::Display for MediaFileKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MediaFileKind {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LiveStreamerResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<LiveStreamer>,
@@ -13522,6 +17011,12 @@ pub struct LiveRoomResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<LiveRoom>,
     pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct LiveRoomPageResponse {
+    pub items: Vec<LiveRoom>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LiveRoomListResponse {
@@ -13941,6 +17436,11 @@ pub struct JobPageResponse {
     pub meta: ResultMetadata,
     pub pagination: DataCursorPagination,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct JobListResponse {
+    pub items: Vec<Job>,
+    pub meta: ResultMetadata,
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct Job {
     ///Reported applicant count, if shown.
@@ -14181,6 +17681,53 @@ pub struct IndexDailyAverages {
     pub shares: Option<Option<f64>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ImageResultPageResponse {
+    pub items: Vec<ImageResult>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ImageResult {
+    ///The full-size image on the site that hosts it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub image_url: Option<Option<String>>,
+    ///The page the image is on.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub page_url: Option<Option<String>>,
+    ///Place in the list, from 1.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rank: Option<i64>,
+    ///The site, by domain.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub source: Option<Option<String>>,
+    ///Google's small copy of it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub thumbnail_url: Option<Option<String>>,
+    ///The image's title or caption.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub title: Option<Option<String>>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct IcpRecordResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<IcpRecord>,
@@ -14360,6 +17907,48 @@ pub struct DeleteEnablementResponseBody {
     pub enablement: EnablementResource,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DanmakuPageResponse {
+    pub items: Vec<Danmaku>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct Danmaku {
+    ///Platform-specific extras. Only returned with view=full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ext: Option<DanmakuExt>,
+    ///Danmaku ID.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    ///Seconds into the video when it shows.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub position_s: Option<Option<f64>>,
+    ///When it was sent.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub published_at: Option<Option<String>>,
+    ///What it says.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    ///The video (BV ID).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_id: Option<String>,
+}
+///Platform-specific extras. Only returned with view=full.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct DanmakuExt {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatorResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<Creator>,
@@ -14405,6 +17994,11 @@ pub struct CreatorPageResponse {
     pub items: Vec<Creator>,
     pub meta: ResultMetadata,
     pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreatorListResponse {
+    pub items: Vec<Creator>,
+    pub meta: ResultMetadata,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatorBatchResponse {
@@ -14710,6 +18304,60 @@ impl ::std::fmt::Display for EnablementResourceFailureReason {
 impl AsRef<str> for EnablementResourceFailureReason {
     fn as_ref(&self) -> &str {
         self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateAlibaba1688ImageRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///A public link to the picture (http or https), from any site: Coupang, Amazon, Shopify, your own CDN. JPEG, PNG, WebP, GIF or AVIF, up to 15 MB.
+    ///Constraint: minLength=1
+    pub image_url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl CreateAlibaba1688ImageRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            image_url,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(image_url: String) -> CreateAlibaba1688ImageRequestBuilder {
+        CreateAlibaba1688ImageRequestBuilder::new(image_url)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateAlibaba1688ImageRequestBuilder {
+    value: CreateAlibaba1688ImageRequest,
+}
+impl CreateAlibaba1688ImageRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(image_url: String) -> Self {
+        Self {
+            value: CreateAlibaba1688ImageRequest::new(image_url),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateAlibaba1688ImageRequest {
+        self.value
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -15056,6 +18704,60 @@ pub struct AccountRef {
     pub verified: Option<Option<bool>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CheckAllTextsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Fields>,
+    ///The text to check, up to 2000 characters.
+    ///Constraint: minLength=1
+    pub text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+}
+impl CheckAllTextsRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(text: String) -> Self {
+        Self {
+            text,
+            fields: None,
+            view: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(text: String) -> CheckAllTextsRequestBuilder {
+        CheckAllTextsRequestBuilder::new(text)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CheckAllTextsRequestBuilder {
+    value: CheckAllTextsRequest,
+}
+impl CheckAllTextsRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(text: String) -> Self {
+        Self {
+            value: CheckAllTextsRequest::new(text),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fields", "` request field.")]
+    #[must_use]
+    pub fn fields(mut self, fields: Fields) -> Self {
+        self.value.fields = Some(fields);
+        self
+    }
+    #[doc = concat!("Set the optional `", "view", "` request field.")]
+    #[must_use]
+    pub fn view(mut self, view: View) -> Self {
+        self.value.view = Some(view);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CheckAllTextsRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChannelsShareLinkResponse {
     ///Returned record, or null when meta.result_status is empty.
     pub item: Option<ChannelsShareLink>,
@@ -15079,6 +18781,18 @@ pub struct ChannelsShareLinkExt {
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ChannelsCollectionResponse {
+    ///Returned record, or null when meta.result_status is empty.
+    pub item: Option<ChannelsCollection>,
+    pub meta: ResultMetadata,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ChannelsCollectionPageResponse {
+    pub items: Vec<ChannelsCollection>,
+    pub meta: ResultMetadata,
+    pub pagination: DataCursorPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChannelsCollectionListResponse {
@@ -15977,6 +19691,11 @@ pub struct AdvertiserPageResponse {
     pub items: Vec<Advertiser>,
     pub meta: ResultMetadata,
     pub pagination: DataCursorPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AdvertiserListResponse {
+    pub items: Vec<Advertiser>,
+    pub meta: ResultMetadata,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct Advertiser {
