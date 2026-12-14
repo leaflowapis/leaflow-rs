@@ -546,102 +546,6 @@ pub struct Feedback {
     pub sample_status: SampleStatus,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SampleStatus {
-    #[default]
-    #[serde(rename = "none")]
-    None,
-    #[serde(rename = "candidate")]
-    Candidate,
-    #[serde(rename = "eligible")]
-    Eligible,
-    #[serde(rename = "excluded")]
-    Excluded,
-}
-impl SampleStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Candidate => "candidate",
-            Self::Eligible => "eligible",
-            Self::Excluded => "excluded",
-        }
-    }
-}
-impl ::std::fmt::Display for SampleStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SampleStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum FeedbackReason {
-    #[default]
-    #[serde(rename = "quoted_content")]
-    QuotedContent,
-    #[serde(rename = "missing_context")]
-    MissingContext,
-    #[serde(rename = "rule_exception")]
-    RuleException,
-    #[serde(rename = "misclassification")]
-    Misclassification,
-    #[serde(rename = "confirmed")]
-    Confirmed,
-    #[serde(rename = "other")]
-    Other,
-}
-impl FeedbackReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::QuotedContent => "quoted_content",
-            Self::MissingContext => "missing_context",
-            Self::RuleException => "rule_exception",
-            Self::Misclassification => "misclassification",
-            Self::Confirmed => "confirmed",
-            Self::Other => "other",
-        }
-    }
-}
-impl ::std::fmt::Display for FeedbackReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for FeedbackReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum Expected {
-    #[default]
-    #[serde(rename = "match")]
-    Match_,
-    #[serde(rename = "no_match")]
-    NoMatch,
-}
-impl Expected {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Match_ => "match",
-            Self::NoMatch => "no_match",
-        }
-    }
-}
-impl ::std::fmt::Display for Expected {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for Expected {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 /**A failed request. The envelope follows the Google REST error format: `code` is the HTTP
 status, `status` is its canonical name, and `reason` is the stable machine-readable code
 that identifies the failure.*/
@@ -1256,7 +1160,139 @@ pub struct CheckQuality {
     pub r#type: CheckType,
     pub uncertain: Count,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CalibrationSamplePage {
+    pub items: Vec<CalibrationSample>,
+    pub pagination: OffsetPagination,
+}
+///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OffsetPagination {
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_count: Option<i64>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CalibrationSample {
+    pub caller_id: UUID,
+    pub check_id: RuleID,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub expected: Expected,
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    pub id: UUID,
+    pub modality: Modality,
+    pub moderation_id: UUID,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<FeedbackReason>,
+    pub status: SampleStatus,
+    ///Truncated text excerpt for text calibration samples. Omitted for image samples.
+    ///Constraint: maxLength=1500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text_preview: Option<String>,
+    pub r#type: CheckType,
+    pub verdict: Verdict,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum SampleStatus {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "candidate")]
+    Candidate,
+    #[serde(rename = "eligible")]
+    Eligible,
+    #[serde(rename = "excluded")]
+    Excluded,
+}
+impl SampleStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Candidate => "candidate",
+            Self::Eligible => "eligible",
+            Self::Excluded => "excluded",
+        }
+    }
+}
+impl ::std::fmt::Display for SampleStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for SampleStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 pub type RuleID = String;
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum FeedbackReason {
+    #[default]
+    #[serde(rename = "quoted_content")]
+    QuotedContent,
+    #[serde(rename = "missing_context")]
+    MissingContext,
+    #[serde(rename = "rule_exception")]
+    RuleException,
+    #[serde(rename = "misclassification")]
+    Misclassification,
+    #[serde(rename = "confirmed")]
+    Confirmed,
+    #[serde(rename = "other")]
+    Other,
+}
+impl FeedbackReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::QuotedContent => "quoted_content",
+            Self::MissingContext => "missing_context",
+            Self::RuleException => "rule_exception",
+            Self::Misclassification => "misclassification",
+            Self::Confirmed => "confirmed",
+            Self::Other => "other",
+        }
+    }
+}
+impl ::std::fmt::Display for FeedbackReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for FeedbackReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum Expected {
+    #[default]
+    #[serde(rename = "match")]
+    Match_,
+    #[serde(rename = "no_match")]
+    NoMatch,
+}
+impl Expected {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Match_ => "match",
+            Self::NoMatch => "no_match",
+        }
+    }
+}
+impl ::std::fmt::Display for Expected {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for Expected {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CheckType {
     #[default]

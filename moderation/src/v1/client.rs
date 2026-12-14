@@ -394,6 +394,11 @@ pub enum DeleteCheckFeedbackApiError {
 pub enum DeleteEnablementApiError {
     Default(Error),
 }
+///Typed error responses for `delete-sample`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteSampleApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetEnablementApiError {
@@ -452,6 +457,11 @@ pub enum ListPolicyVersionsApiError {
 ///Typed error responses for `list-requests`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListRequestsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-samples`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListSamplesApiError {
     Default(Error),
 }
 ///Typed error responses for `list-usage-breakdown`. One variant per declared non-2xx response.
@@ -1039,6 +1049,81 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteEnablementApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a project calibration sample
+    ///
+    /// Requires `moderation:samples.write`. Permanently removes a calibration sample from the authenticated project
+    /// so it no longer influences future moderation assessments.
+    ///
+    /// `DELETE /api/v1/samples/{sampleId}`
+    pub async fn delete_sample(
+        &self,
+        sample_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteSampleApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/samples/{}",
+                __pct_encode_path_segment(sample_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteSampleApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteSampleApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2239,6 +2324,105 @@ impl HttpClient {
             }))
         }
     }
+    /// List project calibration samples
+    ///
+    /// Requires `moderation:samples.write`. Returns calibration samples saved under the authenticated project,
+    /// ordered by creation time descending. Page offsets above 10000 are rejected.
+    ///
+    /// `GET /api/v1/samples`
+    pub async fn list_samples(
+        &self,
+        r#type: Option<CheckType>,
+        check_id: Option<impl AsRef<str>>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<CalibrationSamplePage, ApiOpError<ListSamplesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/samples");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = r#type {
+                query_params.push(("type".to_string(), v.to_string()));
+            }
+            if let Some(v) = check_id {
+                query_params.push(("check_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListSamplesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListSamplesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Group synchronous API usage by original IAM caller
     ///
     /// Requires `moderation:analytics.read`. Range and lookback up to 90 days.
@@ -2438,7 +2622,8 @@ impl HttpClient {
     /// Record or replace the current human label for one check
     ///
     /// Requires `moderation:feedback.write`, plus `moderation:feedback.manage` when reviewing another caller's
-    /// assessment in the same project, and `moderation:samples.write` when attaching an explicitly consented sample.
+    /// assessment in the same project, and `moderation:samples.write` when attaching an explicitly consented
+    /// calibration sample. Attached calibration samples activate automatically for the authenticated project only.
     ///
     /// `PUT /api/v1/moderations/{moderationId}/feedback/{type}/{checkId}`
     pub async fn put_check_feedback(
@@ -2616,10 +2801,12 @@ impl HttpClient {
     /// Update project data improvement settings
     ///
     /// Requires `moderation:enablement.create`. Updates the project's data improvement mode while Content Moderation
-    /// is active. Defaults to `none` (zero raw-content retention). Switching to `project_private` permits storing
-    /// explicitly consented feedback samples solely for project-isolated calibration. Switching to `platform_opt_in`
-    /// additionally permits privacy-scrubbed, de-identified text edge cases to contribute to platform quality evaluation.
-    /// Switching back to `none` immediately removes any stored project calibration samples.
+    /// is active. Defaults to `none` (zero raw-content retention). Switching to `project_private` lets human feedback
+    /// save project-isolated calibration samples that activate automatically for this project only and can be listed
+    /// or deleted anytime via `/api/v1/samples`. Switching to `platform_opt_in` additionally permits privacy-scrubbed,
+    /// de-identified text edge cases from new requests created after opt-in to contribute to platform quality
+    /// evaluation; earlier calibration samples are never retroactively included. Switching back to `none` immediately
+    /// removes all stored project calibration samples.
     /// Returns `403` (`ENABLEMENT_REQUIRED`) when inactive and `403` (`ENABLEMENT_SUSPENDED`) when suspended.
     ///
     /// `PATCH /api/v1/enablement`
