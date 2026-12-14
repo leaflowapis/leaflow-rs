@@ -793,6 +793,9 @@ pub struct Subscription {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<chrono::DateTime<chrono::Utc>>,
     pub currency: String,
+    ///The account currently responsible for this subscription. Absent for an unlinked project.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_billing_account_id: Option<i64>,
     ///End of the service period in effect now; renewing in advance moves `current_term_end`, not this. Null when no period is in effect, including when every item is metered.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -2482,9 +2485,38 @@ impl AsRef<str> for QuoteChangeEffective {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectAssignmentPreview {
+    pub available_funds: Money,
+    pub billing_account_id: i64,
+    /**Empty when eligible. Possible reasons include pending_order, open_checkout, metered_usage,
+    ineligible_subscription, assignment_changed, invitation_changed, currency_mismatch,
+    source_unavailable, target_unavailable and insufficient_funds.*/
+    pub blockers: Vec<String>,
+    pub currency: String,
+    pub eligible: bool,
+    pub project_id: uuid::Uuid,
+    pub required_funds: Money,
+    ///Pass this value to set-project-assignment. Present only when eligible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    pub shortfall: Money,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectAssignmentList {
     pub items: Vec<ProjectAssignment>,
     pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectAssignmentInvitationList {
+    pub items: Vec<ProjectAssignmentInvitation>,
+    pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectAssignmentInvitation {
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    pub id: uuid::Uuid,
+    pub project_id: uuid::Uuid,
+    pub recipient_user_id: uuid::Uuid,
 }
 ///A project's assignment to a billing account from effective_from until effective_to; an open assignment has no end.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -7487,6 +7519,10 @@ pub struct ContactUpdate {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tax_id: Option<String>,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateProjectAssignmentInvitationRequest {
+    pub recipient_user_id: uuid::Uuid,
+}
 ///Language for rendered PDF headings and labels; party names and recorded line descriptions stay unchanged.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum DocumentLocale {
@@ -7569,8 +7605,55 @@ pub struct PaymentMethodSetup {
     pub payment_gateway: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SetProjectAssignmentRequest {
+pub struct PreviewProjectAssignmentRequest {
+    ///Constraint: minimum=1
     pub billing_account_id: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SetProjectAssignmentRequest {
+    ///Constraint: minimum=1
+    pub billing_account_id: i64,
+    ///Opaque revision from an eligible preview for this project and account.
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+}
+impl SetProjectAssignmentRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(billing_account_id: i64) -> Self {
+        Self {
+            billing_account_id,
+            revision: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(billing_account_id: i64) -> SetProjectAssignmentRequestBuilder {
+        SetProjectAssignmentRequestBuilder::new(billing_account_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SetProjectAssignmentRequestBuilder {
+    value: SetProjectAssignmentRequest,
+}
+impl SetProjectAssignmentRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(billing_account_id: i64) -> Self {
+        Self {
+            value: SetProjectAssignmentRequest::new(billing_account_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "revision", "` request field.")]
+    #[must_use]
+    pub fn revision(mut self, revision: String) -> Self {
+        self.value.revision = Some(revision);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SetProjectAssignmentRequest {
+        self.value
+    }
 }
 ///The settings to change; settings left out keep their values.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]

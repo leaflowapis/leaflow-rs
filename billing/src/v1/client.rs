@@ -404,6 +404,11 @@ pub enum CreateExportApiError {
 pub enum CreatePaymentMethodSetupApiError {
     Default(Error),
 }
+///Typed error responses for `create-project-assignment-invitation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateProjectAssignmentInvitationApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-top-up`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateTopUpApiError {
@@ -422,6 +427,11 @@ pub enum DeleteContactApiError {
 ///Typed error responses for `delete-payment-method`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeletePaymentMethodApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-project-assignment-invitation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteProjectAssignmentInvitationApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-subscription`. One variant per declared non-2xx response.
@@ -689,6 +699,11 @@ pub enum ListPricesByPlanApiError {
 pub enum ListProductsApiError {
     Default(Error),
 }
+///Typed error responses for `list-project-assignment-invitations`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListProjectAssignmentInvitationsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-project-assignments`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListProjectAssignmentsApiError {
@@ -772,6 +787,11 @@ pub enum PreviewInvoicePaymentApiError {
 ///Typed error responses for `preview-order-refund`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum PreviewOrderRefundApiError {
+    Default(Error),
+}
+///Typed error responses for `preview-project-assignment`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum PreviewProjectAssignmentApiError {
     Default(Error),
 }
 ///Typed error responses for `preview-withdrawal`. One variant per declared non-2xx response.
@@ -1661,6 +1681,98 @@ impl HttpClient {
             }))
         }
     }
+    /// Invite a project member to take over billing
+    ///
+    /// Both users must be current project members. The current account owner invites another member
+    /// with billing:finance.manage to choose
+    /// their own account. Only one invitation can be active. It expires after 24 hours or when the
+    /// current assignment ends. Paid periods stay in place and refunds go to the original accounts.
+    ///
+    /// `POST /api/v1/assignments/{projectId}/invitations`
+    pub async fn create_project_assignment_invitation(
+        &self,
+        project_id: impl AsRef<str>,
+        request: CreateProjectAssignmentInvitationRequest,
+    ) -> Result<ProjectAssignmentInvitation, ApiOpError<CreateProjectAssignmentInvitationApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/assignments/{}/invitations",
+                __pct_encode_path_segment(project_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateProjectAssignmentInvitationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateProjectAssignmentInvitationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Create top up
     ///
     /// Creates a top-up for an account of the authenticated user and returns its payment information. The balance increases when the gateway confirms receipt. Keep the supplied ID to read the attempt after a lost response; creating it again conflicts.
@@ -1953,6 +2065,82 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeletePaymentMethodApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Revoke or decline a project billing invitation
+    ///
+    /// Either the current account owner or the invited user can end this invitation.
+    ///
+    /// `DELETE /api/v1/assignments/{projectId}/invitations/{invitationId}`
+    pub async fn delete_project_assignment_invitation(
+        &self,
+        project_id: impl AsRef<str>,
+        invitation_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteProjectAssignmentInvitationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/assignments/{}/invitations/{}",
+                __pct_encode_path_segment(project_id.as_ref()),
+                __pct_encode_path_segment(invitation_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteProjectAssignmentInvitationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteProjectAssignmentInvitationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3746,8 +3934,8 @@ impl HttpClient {
     /// Get a cancellation
     ///
     /// Returns a cancellation with its lifecycle timestamps, per-item release status, and settled refund splits. Open
-    /// to the user who requested the cancellation, the owner of its current billing account, and members of its
-    /// project with the project permission `billing:finance.manage`.
+    /// to the requester and the owner of the account recorded on the cancellation. Members with
+    /// `billing:finance.manage` can also read it while the project is linked to that account.
     ///
     /// `GET /api/v1/cancellations/{cancellationId}`
     pub async fn get_cancellation(
@@ -5847,7 +6035,7 @@ impl HttpClient {
     }
     /// List cancellations
     ///
-    /// Cancellations of your billing accounts, newest first; members of a project list its cancellations with
+    /// Cancellations of your billing accounts, newest first; project members list cancellations under its current account with
     /// `project_ids`. Filter by `subscription_item_id` and `status=releasing` to find an item's in-progress
     /// cancellation, or by `subscription_id` for every item of a subscription.
     ///
@@ -8246,6 +8434,105 @@ impl HttpClient {
             }))
         }
     }
+    /// List active project billing invitations
+    ///
+    /// Only the current account owner and the invited recipient can see an invitation.
+    ///
+    /// `GET /api/v1/assignments/{projectId}/invitations`
+    pub async fn list_project_assignment_invitations(
+        &self,
+        project_id: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<ProjectAssignmentInvitationList, ApiOpError<ListProjectAssignmentInvitationsApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/assignments/{}/invitations",
+                __pct_encode_path_segment(project_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListProjectAssignmentInvitationsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListProjectAssignmentInvitationsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List project assignments
     ///
     /// Current project assignments to your billing accounts, filtered by billing_account_id or project_ids. Past charges keep the account they were assigned to.
@@ -10277,6 +10564,99 @@ impl HttpClient {
             }))
         }
     }
+    /// Preview a project assignment
+    ///
+    /// Checks whether your chosen account can pay for this project. Requires billing:finance.manage.
+    /// When another user pays now, you also need their invitation. A preview reserves no money,
+    /// consumes no invitation and changes no assignment. Check eligible before submitting the revision.
+    ///
+    /// `QUERY /api/v1/assignments/{projectId}`
+    pub async fn preview_project_assignment(
+        &self,
+        project_id: impl AsRef<str>,
+        request: PreviewProjectAssignmentRequest,
+    ) -> Result<ProjectAssignmentPreview, ApiOpError<PreviewProjectAssignmentApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/assignments/{}",
+                __pct_encode_path_segment(project_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<PreviewProjectAssignmentApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(PreviewProjectAssignmentApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Preview withdrawal
     ///
     /// Previews the balance deduction, fees and refund split by original top-up. Omit amount to preview all available balance. Nothing is created or reserved. Fails when a selected source has no refund route or its original processing cost is not yet known.
@@ -11021,14 +11401,12 @@ impl HttpClient {
     }
     /// Set project assignment
     ///
-    /// Links the project to a billing account you own; you need the project permission
-    /// `billing:finance.manage`. A project without one is linked directly. Moving it to another
-    /// account has the same requirements as unlinking: you own both accounts, the project has no metered resources,
-    /// no subscriptions that have not ended and no orders in progress, and the current account has no unpaid
-    /// invoices. Nothing moves with the project; charges already incurred stay with the account linked when they
-    /// occurred.
-    ///
-    /// Refused once the project no longer accepts purchases because it is being deleted.
+    /// Links the project to your account. Requires billing:finance.manage. Repeating the current
+    /// assignment leaves it unchanged. To take over from another owner or keep running subscriptions,
+    /// preview the assignment first and submit its revision. Only the invited recipient may take over.
+    /// The invitation and the account's funds are checked again before the change takes effect.
+    /// Eligible prepaid subscriptions keep their paid periods. Saved payment methods do not move and
+    /// automatic renewal is turned off. Past charges and refunds stay with the original accounts.
     ///
     /// `PUT /api/v1/assignments/{projectId}`
     pub async fn set_project_assignment(
@@ -11205,7 +11583,7 @@ impl HttpClient {
     }
     /// Unlink project billing account
     ///
-    /// Ends the project's current assignment; the assignment history is kept. You need to own the account and hold the project permission `billing:finance.manage`. Allowed only when the project has no metered resources, no subscriptions that have not ended and no orders in progress, including period-end changes, and the billing account has no unpaid invoices; invoices of orders awaiting payment do not count. Orders are not modified, so wait for them to complete. Charges already incurred stay with the billing account and are invoiced as usual. The project cannot make purchases until a billing account is linked again.
+    /// Ends the project's current assignment; the assignment history is kept. You need to own the account and the project must be available for changes. Allowed only when the project has no metered resources, no subscriptions that have not ended and no orders in progress, including period-end changes, and the billing account has no unpaid invoices; invoices of orders awaiting payment do not count. Orders are not modified, so wait for them to complete. Charges already incurred stay with the billing account and are invoiced as usual. The project cannot make purchases until a billing account is linked again.
     ///
     /// `DELETE /api/v1/assignments/{projectId}`
     pub async fn unlink_project_billing_account(
