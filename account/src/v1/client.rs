@@ -384,9 +384,9 @@ pub enum GetAccountDeletionApiError {
 pub enum GetApplicationApiError {
     Default(Error),
 }
-///Typed error responses for `get-identity-verification`. One variant per declared non-2xx response.
+///Typed error responses for `get-kyc`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum GetIdentityVerificationApiError {
+pub enum GetKycApiError {
     Default(Error),
 }
 ///Typed error responses for `get-project`. One variant per declared non-2xx response.
@@ -459,9 +459,9 @@ pub enum RevokeSshKeyApiError {
 pub enum SearchProjectsApiError {
     Default(Error),
 }
-///Typed error responses for `submit-identity-verification`. One variant per declared non-2xx response.
+///Typed error responses for `submit-kyc-verification`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
-pub enum SubmitIdentityVerificationApiError {
+pub enum SubmitKycVerificationApiError {
     Default(Error),
 }
 ///Typed error responses for `update-account`. One variant per declared non-2xx response.
@@ -1473,15 +1473,13 @@ impl HttpClient {
             }))
         }
     }
-    /// Get identity verification status
+    /// Get KYC profile and latest verification
     ///
-    /// The status is `UNVERIFIED` rather than 404 when nothing has been submitted. The legal name and the document number appear in no response.
+    /// Returns the account's current KYC profile (if verified or revoked) and its latest verification attempt. Full document numbers are never returned.
     ///
-    /// `GET /api/v1/identity-verification`
-    pub async fn get_identity_verification(
-        &self,
-    ) -> Result<IdentityVerificationResource, ApiOpError<GetIdentityVerificationApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/identity-verification");
+    /// `GET /api/v1/kyc`
+    pub async fn get_kyc(&self) -> Result<AccountKYCResource, ApiOpError<GetKycApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/kyc");
         let mut req = self.http_client.get(request_url);
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
@@ -1525,12 +1523,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<GetIdentityVerificationApiError>;
+            let typed: Option<GetKycApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(GetIdentityVerificationApiError::Default(v));
+                        typed = Some(GetKycApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2771,16 +2769,16 @@ impl HttpClient {
             }))
         }
     }
-    /// Submit identity verification
+    /// Submit a manual KYC verification
     ///
-    /// A submission awaiting review, and an account already verified, are both refused. A rejected submission may be corrected and sent again.
+    /// Submits a manual KYC verification request for an individual, enterprise, or organization. A pending submission or an already verified profile is refused; a rejected or revoked account may submit again.
     ///
-    /// `POST /api/v1/identity-verification`
-    pub async fn submit_identity_verification(
+    /// `POST /api/v1/kyc/verifications`
+    pub async fn submit_kyc_verification(
         &self,
-        request: SubmitIdentityVerificationRequestBody,
-    ) -> Result<IdentityVerificationResource, ApiOpError<SubmitIdentityVerificationApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/identity-verification");
+        request: SubmitKYCVerificationRequestBody,
+    ) -> Result<AccountKYCVerificationResource, ApiOpError<SubmitKycVerificationApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/kyc/verifications");
         let mut req = self.http_client.post(request_url);
         req = req
             .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
@@ -2827,12 +2825,12 @@ impl HttpClient {
                 )),
             }))
         } else {
-            let typed: Option<SubmitIdentityVerificationApiError>;
+            let typed: Option<SubmitKycVerificationApiError>;
             let parse_error: Option<String>;
             match status_code {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
-                        typed = Some(SubmitIdentityVerificationApiError::Default(v));
+                        typed = Some(SubmitKycVerificationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

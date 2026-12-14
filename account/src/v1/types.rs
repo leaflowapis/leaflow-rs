@@ -19,6 +19,115 @@ pub struct UpdateAccountRequestBody {
     pub locale: Option<Locale>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SubmitKYCVerificationRequestBody {
+    ///ISO 3166-1 alpha-2 issuing country or region code
+    ///Constraint: minLength=2, maxLength=2
+    pub document_country: String,
+    ///Official document or registration number; never returned in full by standard endpoints
+    ///Constraint: minLength=4, maxLength=64
+    pub document_number: String,
+    pub document_type: KYCDocumentType,
+    ///Optional Latin or romanized legal name
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latin_name: Option<String>,
+    ///Legal name of the individual, enterprise, or organization
+    ///Constraint: minLength=1, maxLength=255
+    pub legal_name: String,
+    ///Required for enterprise and organization subjects; omitted for individuals
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub representative_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub representative_role: Option<KYCRepresentativeRole>,
+    pub subject_type: KYCSubjectType,
+}
+impl SubmitKYCVerificationRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(
+        document_country: String,
+        document_number: String,
+        document_type: KYCDocumentType,
+        legal_name: String,
+        subject_type: KYCSubjectType,
+    ) -> Self {
+        Self {
+            document_country,
+            document_number,
+            document_type,
+            legal_name,
+            subject_type,
+            latin_name: None,
+            representative_name: None,
+            representative_role: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        document_country: String,
+        document_number: String,
+        document_type: KYCDocumentType,
+        legal_name: String,
+        subject_type: KYCSubjectType,
+    ) -> SubmitKYCVerificationRequestBodyBuilder {
+        SubmitKYCVerificationRequestBodyBuilder::new(
+            document_country,
+            document_number,
+            document_type,
+            legal_name,
+            subject_type,
+        )
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SubmitKYCVerificationRequestBodyBuilder {
+    value: SubmitKYCVerificationRequestBody,
+}
+impl SubmitKYCVerificationRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(
+        document_country: String,
+        document_number: String,
+        document_type: KYCDocumentType,
+        legal_name: String,
+        subject_type: KYCSubjectType,
+    ) -> Self {
+        Self {
+            value: SubmitKYCVerificationRequestBody::new(
+                document_country,
+                document_number,
+                document_type,
+                legal_name,
+                subject_type,
+            ),
+        }
+    }
+    #[doc = concat!("Set the optional `", "latin_name", "` request field.")]
+    #[must_use]
+    pub fn latin_name(mut self, latin_name: String) -> Self {
+        self.value.latin_name = Some(latin_name);
+        self
+    }
+    #[doc = concat!("Set the optional `", "representative_name", "` request field.")]
+    #[must_use]
+    pub fn representative_name(mut self, representative_name: String) -> Self {
+        self.value.representative_name = Some(representative_name);
+        self
+    }
+    #[doc = concat!("Set the optional `", "representative_role", "` request field.")]
+    #[must_use]
+    pub fn representative_role(mut self, representative_role: KYCRepresentativeRole) -> Self {
+        self.value.representative_role = Some(representative_role);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SubmitKYCVerificationRequestBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SettingsResource {
     ///Maximum number of members a project may hold; 0 means unlimited
     pub max_members_per_project: i64,
@@ -286,50 +395,6 @@ impl AsRef<str> for Locale {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct IdentityVerificationResource {
-    pub reject_reason: String,
-    ///PERSONAL and ENTERPRISE are two kinds of subject rather than two levels, and are not ordered
-    pub status: IdentityVerificationResourceStatus,
-    pub submitted_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub verified_at: Option<chrono::DateTime<chrono::Utc>>,
-}
-///PERSONAL and ENTERPRISE are two kinds of subject rather than two levels, and are not ordered
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum IdentityVerificationResourceStatus {
-    #[default]
-    #[serde(rename = "UNVERIFIED")]
-    Unverified,
-    #[serde(rename = "PENDING")]
-    Pending,
-    #[serde(rename = "PERSONAL")]
-    Personal,
-    #[serde(rename = "ENTERPRISE")]
-    Enterprise,
-    #[serde(rename = "REJECTED")]
-    Rejected,
-}
-impl IdentityVerificationResourceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Unverified => "UNVERIFIED",
-            Self::Pending => "PENDING",
-            Self::Personal => "PERSONAL",
-            Self::Enterprise => "ENTERPRISE",
-            Self::Rejected => "REJECTED",
-        }
-    }
-}
-impl ::std::fmt::Display for IdentityVerificationResourceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for IdentityVerificationResourceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct GrantResource {
     pub admin: bool,
     pub owner: bool,
@@ -561,6 +626,228 @@ impl ::std::fmt::Display for AccountResourceStatus {
     }
 }
 impl AsRef<str> for AccountResourceStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct AccountKYCResource {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latest_verification: Option<AccountKYCVerificationResource>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<AccountKYCProfileResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AccountKYCVerificationResource {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub decided_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///ISO 3166-1 alpha-2 issuing country or region code, or empty when unclassified
+    pub document_country: String,
+    ///Masked document number safe for display
+    pub document_number_masked: String,
+    pub document_type: KYCDocumentType,
+    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub id: uuid::Uuid,
+    pub latin_name: String,
+    pub legal_name: String,
+    pub provider: KYCProvider,
+    pub reject_reason: String,
+    pub representative_name: String,
+    pub representative_role: KYCRepresentativeRole,
+    pub status: KYCVerificationStatus,
+    pub subject_type: KYCSubjectType,
+    pub submitted_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+///Lifecycle status of an individual KYC verification attempt
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum KYCVerificationStatus {
+    #[default]
+    #[serde(rename = "initiated")]
+    Initiated,
+    #[serde(rename = "pending_review")]
+    PendingReview,
+    #[serde(rename = "approved")]
+    Approved,
+    #[serde(rename = "rejected")]
+    Rejected,
+    #[serde(rename = "expired")]
+    Expired,
+    #[serde(rename = "canceled")]
+    Canceled,
+}
+impl KYCVerificationStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Initiated => "initiated",
+            Self::PendingReview => "pending_review",
+            Self::Approved => "approved",
+            Self::Rejected => "rejected",
+            Self::Expired => "expired",
+            Self::Canceled => "canceled",
+        }
+    }
+}
+impl ::std::fmt::Display for KYCVerificationStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for KYCVerificationStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AccountKYCProfileResource {
+    ///ISO 3166-1 alpha-2 issuing country or region code, or empty when unclassified
+    pub document_country: String,
+    ///Masked document number safe for display
+    pub document_number_masked: String,
+    pub document_type: KYCDocumentType,
+    ///Optional Latin or romanized legal name
+    pub latin_name: String,
+    ///Verified legal name of the individual, enterprise, or organization
+    pub legal_name: String,
+    pub provider: KYCProvider,
+    ///Name of the representative for enterprise or organization subjects; empty for individuals
+    pub representative_name: String,
+    pub representative_role: KYCRepresentativeRole,
+    pub revoke_reason: String,
+    pub revoked_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub status: KYCProfileStatus,
+    pub subject_type: KYCSubjectType,
+    pub verified_at: chrono::DateTime<chrono::Utc>,
+}
+///Kind of legal subject verified for the account
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum KYCSubjectType {
+    #[default]
+    #[serde(rename = "individual")]
+    Individual,
+    #[serde(rename = "enterprise")]
+    Enterprise,
+    #[serde(rename = "organization")]
+    Organization,
+}
+impl KYCSubjectType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Individual => "individual",
+            Self::Enterprise => "enterprise",
+            Self::Organization => "organization",
+        }
+    }
+}
+impl ::std::fmt::Display for KYCSubjectType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for KYCSubjectType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Role of the natural person representing an enterprise or organization
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum KYCRepresentativeRole {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "legal_representative")]
+    LegalRepresentative,
+    #[serde(rename = "authorized_agent")]
+    AuthorizedAgent,
+}
+impl KYCRepresentativeRole {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::LegalRepresentative => "legal_representative",
+            Self::AuthorizedAgent => "authorized_agent",
+        }
+    }
+}
+impl ::std::fmt::Display for KYCRepresentativeRole {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for KYCRepresentativeRole {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Verification channel identifier (such as `manual` or an external eKYC/KYB provider code). Open string so new providers can be added without breaking clients.
+pub type KYCProvider = String;
+///Lifecycle status of the account's authoritative KYC profile
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum KYCProfileStatus {
+    #[default]
+    #[serde(rename = "verified")]
+    Verified,
+    #[serde(rename = "revoked")]
+    Revoked,
+}
+impl KYCProfileStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Verified => "verified",
+            Self::Revoked => "revoked",
+        }
+    }
+}
+impl ::std::fmt::Display for KYCProfileStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for KYCProfileStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Type of official identity or registration document
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum KYCDocumentType {
+    #[default]
+    #[serde(rename = "national_id")]
+    NationalId,
+    #[serde(rename = "passport")]
+    Passport,
+    #[serde(rename = "hk_macau_id")]
+    HkMacauId,
+    #[serde(rename = "taiwan_id")]
+    TaiwanId,
+    #[serde(rename = "business_license")]
+    BusinessLicense,
+    #[serde(rename = "company_registration")]
+    CompanyRegistration,
+    #[serde(rename = "org_certificate")]
+    OrgCertificate,
+    #[serde(rename = "other")]
+    Other,
+}
+impl KYCDocumentType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::NationalId => "national_id",
+            Self::Passport => "passport",
+            Self::HkMacauId => "hk_macau_id",
+            Self::TaiwanId => "taiwan_id",
+            Self::BusinessLicense => "business_license",
+            Self::CompanyRegistration => "company_registration",
+            Self::OrgCertificate => "org_certificate",
+            Self::Other => "other",
+        }
+    }
+}
+impl ::std::fmt::Display for KYCDocumentType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for KYCDocumentType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -823,13 +1110,4 @@ pub struct OAuthTokenResponseBody {
 pub struct RenameSSHKeyRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SubmitIdentityVerificationRequestBody {
-    ///The document number. It is returned by no endpoint, and one number cannot be attached to two accounts
-    ///Constraint: minLength=6, maxLength=64
-    pub id_number: String,
-    ///The legal name. It is returned by no endpoint
-    ///Constraint: minLength=1, maxLength=128
-    pub real_name: String,
 }
