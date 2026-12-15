@@ -314,6 +314,74 @@ pub struct VirtualPrivateCloudListResponseBody {
     pub items: Vec<VirtualPrivateCloud>,
     pub pagination: OffsetPagination,
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct VirtualIpListResponseBody {
+    pub items: Vec<VirtualIp>,
+    pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct VirtualIp {
+    ///Reserved private IPv4 address; null until allocated.
+    pub address: Option<String>,
+    ///The network interface currently holding this virtual IP; null when unbound.
+    pub bound_network_interface_id: Option<NetworkInterfaceId>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Monotonically increasing binding generation incremented on every bind and unbind.
+    ///Constraint: minimum=1
+    pub generation: i64,
+    pub id: VirtualIpId,
+    ///The most recent operation started on the virtual IP; null when none has been recorded.
+    pub latest_operation: Option<LatestOperation>,
+    ///Platform service currently managing this virtual IP; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub lease: Option<Option<ResourceLease>>,
+    pub name: String,
+    pub region_id: RegionId,
+    ///`pending` until created, then `available`. `error` means creation failed; delete it and create another. `deleting` is shown while deletion runs.
+    pub status: VirtualIpStatus,
+    pub subnet_id: SubnetId,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub virtual_private_cloud_id: VirtualPrivateCloudId,
+}
+///`pending` until created, then `available`. `error` means creation failed; delete it and create another. `deleting` is shown while deletion runs.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum VirtualIpStatus {
+    #[default]
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "available")]
+    Available,
+    #[serde(rename = "error")]
+    Error,
+    #[serde(rename = "deleting")]
+    Deleting,
+}
+impl VirtualIpStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Pending => "pending",
+            Self::Available => "available",
+            Self::Error => "error",
+            Self::Deleting => "deleting",
+        }
+    }
+}
+impl ::std::fmt::Display for VirtualIpStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for VirtualIpStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///The public vip resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
+pub type VirtualIpId = String;
 ///The descriptive fields of an instance, all optional, at least one required.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateInstanceRequestBody {
@@ -2019,6 +2087,61 @@ pub struct CreateVirtualPrivateCloudPeeringRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
     pub requester_virtual_private_cloud_id: VirtualPrivateCloudId,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateVirtualIpRequestBody {
+    ///Optional private IPv4 address within the subnet; allocated automatically when omitted.
+    ///Constraint: maxLength=15
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    ///Constraint: maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    pub subnet_id: SubnetId,
+}
+impl CreateVirtualIpRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(subnet_id: SubnetId) -> Self {
+        Self {
+            subnet_id,
+            address: None,
+            name: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(subnet_id: SubnetId) -> CreateVirtualIpRequestBodyBuilder {
+        CreateVirtualIpRequestBodyBuilder::new(subnet_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateVirtualIpRequestBodyBuilder {
+    value: CreateVirtualIpRequestBody,
+}
+impl CreateVirtualIpRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(subnet_id: SubnetId) -> Self {
+        Self {
+            value: CreateVirtualIpRequestBody::new(subnet_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "address", "` request field.")]
+    #[must_use]
+    pub fn address(mut self, address: String) -> Self {
+        self.value.address = Some(address);
+        self
+    }
+    #[doc = concat!("Set the optional `", "name", "` request field.")]
+    #[must_use]
+    pub fn name(mut self, name: String) -> Self {
+        self.value.name = Some(name);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateVirtualIpRequestBody {
+        self.value
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateSecurityGroupRuleRequestBody {
@@ -5647,6 +5770,51 @@ impl AsRef<str> for ExistingBootVolumeType {
         self.as_str()
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BindVirtualIpRequestBody {
+    ///Optional optimistic concurrency check against the current `generation`.
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_generation: Option<i64>,
+    pub network_interface_id: NetworkInterfaceId,
+}
+impl BindVirtualIpRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(network_interface_id: NetworkInterfaceId) -> Self {
+        Self {
+            network_interface_id,
+            expected_generation: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(network_interface_id: NetworkInterfaceId) -> BindVirtualIpRequestBodyBuilder {
+        BindVirtualIpRequestBodyBuilder::new(network_interface_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct BindVirtualIpRequestBodyBuilder {
+    value: BindVirtualIpRequestBody,
+}
+impl BindVirtualIpRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(network_interface_id: NetworkInterfaceId) -> Self {
+        Self {
+            value: BindVirtualIpRequestBody::new(network_interface_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "expected_generation", "` request field.")]
+    #[must_use]
+    pub fn expected_generation(mut self, expected_generation: i64) -> Self {
+        self.value.expected_generation = Some(expected_generation);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> BindVirtualIpRequestBody {
+        self.value
+    }
+}
 ///How one order line of a catalog item is sold in Billing. Read its prices with Billing's `search-prices` by `plan_id`, giving `dimensions` to narrow each price's `rates` to this line. Preview a purchase with Billing's `query-quotes`, giving the line `plan_id`, `dimensions` unchanged, and the quantity `quantity` names for the usage type chosen; estimate a metered line with `estimate-usage`, giving each of `meters` the same dimensions and the quantity it names. Prices and amounts are Billing's alone.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BillingComponent {
@@ -6591,6 +6759,13 @@ pub struct RunInstanceCommandResponseBody {
 }
 ///A security group identifier, or `-` to read across every security group of the project (AIP-159).
 pub type SecurityGroupIdOrWildcard = String;
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UnbindVirtualIpRequestBody {
+    ///Optional optimistic concurrency check against the current `generation`.
+    ///Constraint: minimum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_generation: Option<i64>,
+}
 ///The fields to change, at least one.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateLaunchTemplateRequestBody {
@@ -6623,6 +6798,13 @@ pub struct UpdateSecurityGroupRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+///The descriptive fields of a virtual IP, all optional, at least one required.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateVirtualIpRequestBody {
+    ///Constraint: maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }

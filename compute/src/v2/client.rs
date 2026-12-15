@@ -375,6 +375,11 @@ pub enum AttachInstanceNetworkInterfaceApiError {
 pub enum AttachInstanceVolumeApiError {
     Default(Error),
 }
+///Typed error responses for `bind-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum BindVirtualIpApiError {
+    Default(Error),
+}
 ///Typed error responses for `change-elastic-ip-bandwidth`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ChangeElasticIpBandwidthApiError {
@@ -433,6 +438,11 @@ pub enum CreateSecurityGroupApiError {
 ///Typed error responses for `create-security-group-rule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSecurityGroupRuleApiError {
+    Default(Error),
+}
+///Typed error responses for `create-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateVirtualIpApiError {
     Default(Error),
 }
 ///Typed error responses for `create-virtual-private-cloud`. One variant per declared non-2xx response.
@@ -513,6 +523,11 @@ pub enum DeleteSecurityGroupApiError {
 ///Typed error responses for `delete-security-group-rule`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteSecurityGroupRuleApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteVirtualIpApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-virtual-private-cloud`. One variant per declared non-2xx response.
@@ -660,6 +675,11 @@ pub enum GetSecurityGroupApiError {
 pub enum GetSecurityGroupRuleApiError {
     Default(Error),
 }
+///Typed error responses for `get-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetVirtualIpApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-virtual-private-cloud`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetVirtualPrivateCloudApiError {
@@ -805,6 +825,11 @@ pub enum ListSecurityGroupRulesApiError {
 pub enum ListSecurityGroupsApiError {
     Default(Error),
 }
+///Typed error responses for `list-virtual-ips`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListVirtualIpsApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-virtual-private-cloud-ipv6-traffic-usage`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListVirtualPrivateCloudIpv6TrafficUsageApiError {
@@ -915,6 +940,11 @@ pub enum StartInstanceApiError {
 pub enum StopInstanceApiError {
     Default(Error),
 }
+///Typed error responses for `unbind-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UnbindVirtualIpApiError {
+    Default(Error),
+}
 ///Typed error responses for `unrescue-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UnrescueInstanceApiError {
@@ -943,6 +973,11 @@ pub enum UpdatePrivateImageApiError {
 ///Typed error responses for `update-security-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateSecurityGroupApiError {
+    Default(Error),
+}
+///Typed error responses for `update-virtual-ip`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateVirtualIpApiError {
     Default(Error),
 }
 ///Typed error responses for `update-virtual-private-cloud`. One variant per declared non-2xx response.
@@ -1410,6 +1445,96 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AttachInstanceVolumeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Bind a virtual IP to a network interface
+    ///
+    /// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was bound to another network interface, it is removed from the previous interface before being enabled on the new one.
+    ///
+    /// Pass `expected_generation` for optimistic concurrency control during automated failover (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+    ///
+    /// `POST /api/v2/virtual-ips/{virtualIpId}:bind`
+    pub async fn bind_virtual_ip(
+        &self,
+        virtual_ip_id: impl AsRef<str>,
+        request: BindVirtualIpRequestBody,
+    ) -> Result<VirtualIp, ApiOpError<BindVirtualIpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/virtual-ips/{}:bind",
+                __pct_encode_path_segment(virtual_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<BindVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(BindVirtualIpApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2464,6 +2589,88 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateSecurityGroupRuleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a virtual IP
+    ///
+    /// Reserves a private IPv4 address in a virtual private cloud subnet that can float between network interfaces in the same subnet.
+    ///
+    /// The virtual IP starts unbound; call `:bind` to attach it to a network interface. Configure the virtual IP inside the guest operating system with the subnet's prefix length as a secondary address before accepting traffic.
+    ///
+    /// `POST /api/v2/virtual-ips`
+    pub async fn create_virtual_ip(
+        &self,
+        request: CreateVirtualIpRequestBody,
+    ) -> Result<VirtualIp, ApiOpError<CreateVirtualIpApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/virtual-ips");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateVirtualIpApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3828,6 +4035,92 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteSecurityGroupRuleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a virtual IP
+    ///
+    /// Deletes the virtual IP and releases its reserved IPv4 address back to the subnet.
+    ///
+    /// Refused while bound to a network interface (`VIRTUAL_IP_BOUND`) or managed by another platform service (`VIRTUAL_IP_LEASED`). Unbind it first before deleting.
+    ///
+    /// `DELETE /api/v2/virtual-ips/{virtualIpId}`
+    pub async fn delete_virtual_ip(
+        &self,
+        virtual_ip_id: impl AsRef<str>,
+    ) -> Result<VirtualIp, ApiOpError<DeleteVirtualIpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/virtual-ips/{}",
+                __pct_encode_path_segment(virtual_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteVirtualIpApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6292,6 +6585,90 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetSecurityGroupRuleApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve a virtual IP
+    ///
+    /// Returns the virtual IP.
+    ///
+    /// `GET /api/v2/virtual-ips/{virtualIpId}`
+    pub async fn get_virtual_ip(
+        &self,
+        virtual_ip_id: impl AsRef<str>,
+    ) -> Result<VirtualIp, ApiOpError<GetVirtualIpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/virtual-ips/{}",
+                __pct_encode_path_segment(virtual_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetVirtualIpApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9106,6 +9483,107 @@ impl HttpClient {
             }))
         }
     }
+    /// List virtual IPs
+    ///
+    /// Lists reserved private virtual IPv4 addresses in this project.
+    ///
+    /// `GET /api/v2/virtual-ips`
+    pub async fn list_virtual_ips(
+        &self,
+        page: Option<i64>,
+        page_size: Option<i64>,
+        virtual_private_cloud_id: Option<impl AsRef<str>>,
+        subnet_id: Option<impl AsRef<str>>,
+    ) -> Result<VirtualIpListResponseBody, ApiOpError<ListVirtualIpsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/virtual-ips");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = virtual_private_cloud_id {
+                query_params.push((
+                    "virtual_private_cloud_id".to_string(),
+                    v.as_ref().to_string(),
+                ));
+            }
+            if let Some(v) = subnet_id {
+                query_params.push(("subnet_id".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListVirtualIpsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListVirtualIpsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List the IPv6 traffic a virtual private cloud sent
     ///
     /// The bytes and packets the IPv6 addresses of the virtual private cloud sent to the internet, summed by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are listed. Inbound traffic is not measured.
@@ -11251,6 +11729,98 @@ impl HttpClient {
             }))
         }
     }
+    /// Unbind a virtual IP from its network interface
+    ///
+    /// Detaches this virtual IP from its currently bound network interface. Idempotent when already unbound.
+    ///
+    /// `POST /api/v2/virtual-ips/{virtualIpId}:unbind`
+    pub async fn unbind_virtual_ip(
+        &self,
+        virtual_ip_id: impl AsRef<str>,
+        request: Option<UnbindVirtualIpRequestBody>,
+    ) -> Result<VirtualIp, ApiOpError<UnbindVirtualIpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/virtual-ips/{}:unbind",
+                __pct_encode_path_segment(virtual_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        if let Some(request) = request {
+            req = req
+                .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+                .header("content-type", "application/json");
+        } else {
+            req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UnbindVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UnbindVirtualIpApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Take an instance out of rescue mode
     ///
     /// Restores boot from the original boot volume. Completion is shown by the instance state, and the instance is `unrescuing` until then.
@@ -11764,6 +12334,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateSecurityGroupApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a virtual IP
+    ///
+    /// Changes the display name. It is not an operation and is accepted at any time unless managed by another platform service.
+    ///
+    /// `PATCH /api/v2/virtual-ips/{virtualIpId}`
+    pub async fn update_virtual_ip(
+        &self,
+        virtual_ip_id: impl AsRef<str>,
+        request: UpdateVirtualIpRequestBody,
+    ) -> Result<VirtualIp, ApiOpError<UpdateVirtualIpApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/virtual-ips/{}",
+                __pct_encode_path_segment(virtual_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateVirtualIpApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateVirtualIpApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
