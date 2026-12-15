@@ -29,7 +29,7 @@ pub struct VolumeTypeListResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeTypeResource {
     pub availability_zone_id: AvailabilityZoneId,
-    ///The line a volume of this type is, whether bought on its own or as the boot volume or a data volume of an instance. A volume bought on its own is licensed only.
+    ///The line a volume of this type is, whether bought on its own or as the boot volume or a data volume of an instance.
     pub billing: BillingComponent,
     pub id: VolumeTypeId,
     pub max_size_gib: i64,
