@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "account",
+    "affiliate",
     "assistant",
     "audit",
     "auth",
@@ -31,7 +32,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.188.0"
+version = "1.189.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
