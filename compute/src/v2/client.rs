@@ -1881,9 +1881,9 @@ impl HttpClient {
     }
     /// Change the bandwidth of a NAT gateway
     ///
-    /// Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by another platform service (`NAT_GATEWAY_LEASED`), while another operation runs (`COMPUTE_RESOURCE_BUSY`), or for prepaid gateways (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`).
+    /// Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while another operation runs (`COMPUTE_RESOURCE_BUSY`).
     ///
-    /// Applies immediately without checkout for pay-as-you-go gateways (`checkout_session_id` and `order_id` are null).
+    /// Applies immediately without checkout for pay-as-you-go gateways (`checkout_session_id` and `order_id` are null); prepaid gateways open a Billing Checkout Session for the remainder of the billing period and apply once the order is accepted.
     ///
     /// `POST /api/v2/nat-gateways/{natGatewayId}:changeBandwidth`
     pub async fn change_nat_gateway_bandwidth(
