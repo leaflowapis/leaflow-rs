@@ -820,6 +820,11 @@ pub enum ListUsageBySourceTimelineApiError {
 pub enum LookupModelApiError {
     Default(Error),
 }
+///Typed error responses for `reset-api-key-budget`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ResetApiKeyBudgetApiError {
+    Default(Error),
+}
 ///Typed error responses for `revoke-api-key`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RevokeApiKeyApiError {
@@ -835,6 +840,11 @@ pub enum StreamGenerateContentApiError {
 pub enum UpdateApiKeyApiError {
     Default(Error),
 }
+///Typed error responses for `update-api-key-budget`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateApiKeyBudgetApiError {
+    Default(Error),
+}
 impl HttpClient {
     /// Issue an API key
     ///
@@ -843,6 +853,8 @@ impl HttpClient {
     /// Supply it wherever a value such as `OPENAI_API_KEY` is expected. The forwarding endpoints accept the OpenAI, Anthropic and Gemini request formats alike.
     ///
     /// `model_aliases` is refused with 400 `API_KEY_MODEL_ALIASES_TOO_MANY` beyond 10 entries, 400 `API_KEY_MODEL_ALIAS_INVALID` for an empty, overlong or self-referencing entry, 422 `API_KEY_MODEL_ALIAS_TARGET_UNKNOWN` for a model that does not exist, and 400 `API_KEY_MODEL_ALIAS_TARGET_NOT_ALLOWED` for a model missing from `allowed_models` while `restrict_models` is true.
+    ///
+    /// When `budget` specifies one or more limits, it is refused with 400 `API_KEY_BUDGET_INVALID` for invalid amounts or timezones and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active billing currency.
     ///
     /// `POST /api/v1/keys`
     pub async fn create_api_key(
@@ -8724,6 +8736,95 @@ impl HttpClient {
             }))
         }
     }
+    /// Reset an API key's cumulative total budget spend
+    ///
+    /// Resets the key's cumulative `total` budget counter to zero and updates `budget.total.reset_at` to the current UTC time.
+    ///
+    /// Daily and monthly spend counters are unaffected; they reset automatically at midnight and the start of each calendar month in the key's configured `timezone`.
+    ///
+    /// Refused with 400 `API_KEY_BUDGET_INVALID` when the key has no spending budget configured, and 422 `API_KEY_REVOKED` for a revoked key.
+    ///
+    /// `POST /api/v1/keys/{keyId}/budget:reset`
+    pub async fn reset_api_key_budget(
+        &self,
+        key_id: impl AsRef<str>,
+    ) -> Result<APIKeyResource, ApiOpError<ResetApiKeyBudgetApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/keys/{}/budget:reset",
+                __pct_encode_path_segment(key_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ResetApiKeyBudgetApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ResetApiKeyBudgetApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Revoke an API key
     ///
     /// **Irreversible.** It is intended for a key that has been exposed, such as one committed to a repository.
@@ -8981,6 +9082,100 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateApiKeyApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Set or clear an API key's spending budget
+    ///
+    /// Replaces the key's spending budget declaratively. All three limits (`daily`, `monthly`, `total`) are orthogonal and enforced simultaneously in the project's billing currency; omitted or null dimensions have no cap. Sending all three limits as null (or omitting them) removes the spending budget altogether (`budget: null`).
+    ///
+    /// A limit of `"0"` is valid and immediately blocks billable inference. Updating or clearing limits preserves spend already accumulated in the current daily, monthly and total windows; use `reset-api-key-budget` to reset cumulative total spend to zero.
+    ///
+    /// If the project's billing currency changed after the budget was configured (`currency_mismatch: true`), calling this endpoint re-binds the budget to the project's current billing currency.
+    ///
+    /// Refused with 400 `API_KEY_BUDGET_INVALID` for invalid amounts, more than 6 fractional digits, unknown timezones or supplying `timezone` without any limit, 422 `API_KEY_REVOKED` for a revoked key, and 412 `API_KEY_BUDGET_NOT_AVAILABLE` when the project has no active billing currency.
+    ///
+    /// `PUT /api/v1/keys/{keyId}/budget`
+    pub async fn update_api_key_budget(
+        &self,
+        key_id: impl AsRef<str>,
+        request: APIKeyBudgetInput,
+    ) -> Result<APIKeyResource, ApiOpError<UpdateApiKeyBudgetApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/keys/{}/budget",
+                __pct_encode_path_segment(key_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.put(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateApiKeyBudgetApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateApiKeyBudgetApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

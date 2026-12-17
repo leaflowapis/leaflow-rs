@@ -2129,6 +2129,13 @@ pub struct MediaUsageDetailsReferenceCounts {
 pub struct IssuedAPIKeyResource {
     ///Carries no meaning while `restrict_models` is false
     pub allowed_models: Vec<String>,
+    ///Configured spending budget and live usage snapshot, or null when the key has no spending limits
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub budget: Option<Option<APIKeyBudget>>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     ///Who created the key
     pub created_by: uuid::Uuid,
@@ -3231,6 +3238,13 @@ pub struct CreateAPIKeyRequestBody {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub allowed_models: Option<Option<Vec<String>>>,
+    ///Optional spending limits to attach to the new API key. Omitted or null creates an unlimited key
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub budget: Option<Option<APIKeyBudgetInput>>,
     ///When the key expires. Omitted means it never expires
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -3253,6 +3267,7 @@ impl CreateAPIKeyRequestBody {
         Self {
             name,
             allowed_models: None,
+            budget: None,
             expires_at: None,
             model_aliases: None,
             restrict_models: None,
@@ -3301,6 +3316,28 @@ impl CreateAPIKeyRequestBodyBuilder {
         self
     }
     #[doc = concat!(
+        "Set the optional nullable `", "budget", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn budget(mut self, budget: APIKeyBudgetInput) -> Self {
+        self.value.budget = Some(Some(budget));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "budget", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn budget_null(mut self) -> Self {
+        self.value.budget = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "budget", "` request field.")]
+    #[must_use]
+    pub fn budget_absent(mut self) -> Self {
+        self.value.budget = None;
+        self
+    }
+    #[doc = concat!(
         "Set the optional nullable `", "expires_at", "` request field to a value."
     )]
     #[must_use]
@@ -3338,6 +3375,42 @@ impl CreateAPIKeyRequestBodyBuilder {
     pub fn build(self) -> CreateAPIKeyRequestBody {
         self.value
     }
+}
+///Declarative spending limits for an API key, denominated in the project's billing currency. All three limits are orthogonal and enforced simultaneously; omitted or null limits are unlimited. Sending all three limits as null (or omitting them) removes the spending budget.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct APIKeyBudgetInput {
+    ///Maximum spend per calendar day in `timezone`, as a non-negative decimal string with up to 6 fractional digits. Null or omitted means no daily limit.
+    ///Constraint: maxLength=32, pattern=`^(0|[1-9]\d*)(\.\d{1,6})?$`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub daily: Option<Option<String>>,
+    ///Maximum spend per calendar month in `timezone`, as a non-negative decimal string with up to 6 fractional digits. Null or omitted means no monthly limit.
+    ///Constraint: maxLength=32, pattern=`^(0|[1-9]\d*)(\.\d{1,6})?$`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub monthly: Option<Option<String>>,
+    ///IANA timezone name (such as `UTC` or `Asia/Shanghai`) defining daily and monthly window boundaries. Defaults to `UTC` when omitted or null while at least one limit is set.
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub timezone: Option<Option<String>>,
+    ///Cumulative lifetime spend cap until manually reset via `reset-api-key-budget`, as a non-negative decimal string with up to 6 fractional digits. Null or omitted means no cumulative limit.
+    ///Constraint: maxLength=32, pattern=`^(0|[1-9]\d*)(\.\d{1,6})?$`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub total: Option<Option<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChatCompletionRequest {
@@ -3569,6 +3642,13 @@ pub struct OffsetPagination {
 pub struct APIKeyResource {
     ///Carries no meaning while `restrict_models` is false
     pub allowed_models: Vec<String>,
+    ///Configured spending budget and live usage snapshot, or null when the key has no spending limits
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub budget: Option<Option<APIKeyBudget>>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     ///Who created the key
     pub created_by: uuid::Uuid,
@@ -3627,6 +3707,48 @@ impl AsRef<str> for APIKeyResourceStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///Active spending budget policy and live spend snapshot for an API key.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct APIKeyBudget {
+    ///Three-letter ISO 4217 currency code in which the budget limits and spend amounts are denominated.
+    ///Constraint: minLength=3, maxLength=3
+    pub currency: String,
+    ///True when the key's budget currency no longer matches the project's current billing currency. While true, billable inference with this key is rejected until the budget is reconfigured via `update-api-key-budget`.
+    pub currency_mismatch: bool,
+    pub daily: APIKeyPeriodicBudget,
+    pub monthly: APIKeyPeriodicBudget,
+    ///IANA timezone name used for daily and monthly reset boundaries.
+    pub timezone: String,
+    pub total: APIKeyTotalBudget,
+}
+///Live spend state for the cumulative (total) API key budget window.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct APIKeyTotalBudget {
+    ///Configured cumulative spend limit, or null when no total cap is set.
+    pub limit: Option<String>,
+    ///Remaining available spend (`max(0, limit - spent - reserved)`), or null when `limit` is null or live reservation data is temporarily unavailable.
+    pub remaining: Option<String>,
+    ///Spend currently held by in-flight requests, or null when live reservation data is temporarily unavailable.
+    pub reserved: Option<String>,
+    ///UTC time of the most recent manual reset via `reset-api-key-budget`, or null if never reset.
+    pub reset_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Settled spend accumulated since the key's budget was created or last manually reset.
+    pub spent: String,
+}
+///Live spend state for a periodic (daily or monthly) API key budget window.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct APIKeyPeriodicBudget {
+    ///Configured spend limit for this window, or null when no cap is set on this dimension.
+    pub limit: Option<String>,
+    ///Remaining available spend (`max(0, limit - spent - reserved)`), or null when `limit` is null or live reservation data is temporarily unavailable.
+    pub remaining: Option<String>,
+    ///Spend currently held by in-flight requests, or null when live reservation data is temporarily unavailable.
+    pub reserved: Option<String>,
+    ///Next UTC time when this periodic window automatically resets.
+    pub reset_at: chrono::DateTime<chrono::Utc>,
+    ///Settled spend accumulated in this window so far.
+    pub spent: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AudioTranslationRequest {
