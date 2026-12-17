@@ -1030,7 +1030,7 @@ pub struct NatGatewayListResponseBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NatGatewayChangeResponseBody {
-    ///Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go or shared gateways.
+    ///Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go gateways, which change without checkout.
     pub checkout_session_id: Option<uuid::Uuid>,
     pub nat_gateway: NatGateway,
     ///Order created when checkout completes; null until then or without checkout.
@@ -1591,7 +1591,7 @@ pub struct DeletePrivateImageResponseBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteNatGatewayResponseBody {
-    ///Billing cancellation ID started for the gateway's subscription items; null when unbilled.
+    ///Billing cancellation ID started for the gateway's subscription items; null when no subscription item pays for it.
     pub cancellation_id: Option<uuid::Uuid>,
     pub nat_gateway: NatGateway,
 }
@@ -2724,48 +2724,45 @@ impl CreateNetworkInterfaceRequestBodyBuilder {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateNatGatewayResponseBody {
-    ///Billing Checkout Session for dedicated purchases; null for unbilled shared gateways.
-    pub checkout_session_id: Option<uuid::Uuid>,
+    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
+    pub checkout_session_id: uuid::Uuid,
     pub nat_gateway: NatGateway,
-    ///Order created when checkout completes; null until then or when unbilled.
+    ///Order created when checkout completes, at once for automatic checkout; null until then.
     pub order_id: Option<uuid::Uuid>,
 }
-///Outbound IPv4 NAT gateway attached to a virtual private cloud.
+///Outbound IPv4 NAT gateway attached to a virtual private cloud with a dedicated public IPv4 address.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NatGateway {
     pub access_state: Option<NatGatewayAccessState>,
-    ///Dedicated public IPv4 egress address; null for shared egress or until dedicated allocation completes.
+    ///Public IPv4 egress address; null until allocation completes.
     pub address: Option<Ipv4HostAddress>,
     pub address_order_item_id: Option<uuid::Uuid>,
     pub address_subscription_item_id: Option<uuid::Uuid>,
-    ///When the dedicated address was allocated; null for shared egress or before allocation.
+    ///When the public IPv4 address was allocated; null until then.
     pub allocated_at: Option<chrono::DateTime<chrono::Utc>>,
     ///Outbound bandwidth ceiling in Mbit/s; 0 means unlimited.
     ///Constraint: minimum=0
     pub bandwidth_mbps: i64,
-    ///Billing Checkout Session that bought this gateway; null for unbilled shared or leased gateways.
+    ///Billing Checkout Session that bought this gateway; null when not bought through one.
     pub checkout_session_id: Option<uuid::Uuid>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub description: String,
-    pub egress_type: NatGatewayEgressType,
     pub failure_reason: Option<NatGatewayFailureReason>,
     pub id: NatGatewayId,
-    ///Billing mode for dedicated egress; null for unbilled shared or leased gateways.
-    pub internet_charge_type: Option<InternetChargeType>,
+    pub internet_charge_type: InternetChargeType,
     pub internet_order_item_id: Option<uuid::Uuid>,
     pub internet_subscription_item_id: Option<uuid::Uuid>,
     ///Most recent operation started on this NAT gateway; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
     ///Platform service currently managing this NAT gateway; null when user-managed.
     pub lease: Option<ResourceLease>,
-    ///Internet line supplying the egress network; null when no specific line was selected for shared egress.
-    pub line_id: Option<InternetLineId>,
+    pub line_id: InternetLineId,
     pub name: String,
     pub order_id: Option<uuid::Uuid>,
     pub region_id: RegionId,
     ///Subscription items canceled in Billing when deleting this NAT gateway; empty when unbilled.
     pub release_set: Vec<ReleaseSetItem>,
-    ///When the dedicated address was released; null while held or for shared egress.
+    ///When the public IPv4 address was released; null while held.
     pub released_at: Option<chrono::DateTime<chrono::Utc>>,
     ///`pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason` states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) are shown while an operation runs.
     pub status: NatGatewayStatus,
@@ -2910,21 +2907,16 @@ impl AsRef<str> for NatGatewayAccessState {
 pub struct CreateNatGatewayRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub address: Option<Ipv4HostAddress>,
-    ///Outbound bandwidth ceiling in Mbit/s. Required for `dedicated` (within the line's range); optional for `shared`.
+    ///Outbound bandwidth ceiling in Mbit/s within the line's `min_bandwidth_mbps` and `max_bandwidth_mbps`.
     ///Constraint: minimum=1, maximum=1000
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub bandwidth_mbps: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub billing: Option<BillingChoice>,
+    pub bandwidth_mbps: i64,
+    pub billing: BillingChoice,
     ///Constraint: maxLength=255
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub egress_type: Option<NatGatewayEgressType>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub internet_charge_type: Option<InternetChargeType>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub line_id: Option<InternetLineId>,
+    pub line_id: InternetLineId,
     ///Constraint: maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -2932,24 +2924,36 @@ pub struct CreateNatGatewayRequestBody {
 }
 impl CreateNatGatewayRequestBody {
     /// Construct this request with every required wire field.
-    pub fn new(virtual_private_cloud_id: VirtualPrivateCloudId) -> Self {
+    pub fn new(
+        bandwidth_mbps: i64,
+        billing: BillingChoice,
+        line_id: InternetLineId,
+        virtual_private_cloud_id: VirtualPrivateCloudId,
+    ) -> Self {
         Self {
+            bandwidth_mbps,
+            billing,
+            line_id,
             virtual_private_cloud_id,
             address: None,
-            bandwidth_mbps: None,
-            billing: None,
             description: None,
-            egress_type: None,
             internet_charge_type: None,
-            line_id: None,
             name: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(
+        bandwidth_mbps: i64,
+        billing: BillingChoice,
+        line_id: InternetLineId,
         virtual_private_cloud_id: VirtualPrivateCloudId,
     ) -> CreateNatGatewayRequestBodyBuilder {
-        CreateNatGatewayRequestBodyBuilder::new(virtual_private_cloud_id)
+        CreateNatGatewayRequestBodyBuilder::new(
+            bandwidth_mbps,
+            billing,
+            line_id,
+            virtual_private_cloud_id,
+        )
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -2960,9 +2964,19 @@ pub struct CreateNatGatewayRequestBodyBuilder {
 }
 impl CreateNatGatewayRequestBodyBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(virtual_private_cloud_id: VirtualPrivateCloudId) -> Self {
+    pub fn new(
+        bandwidth_mbps: i64,
+        billing: BillingChoice,
+        line_id: InternetLineId,
+        virtual_private_cloud_id: VirtualPrivateCloudId,
+    ) -> Self {
         Self {
-            value: CreateNatGatewayRequestBody::new(virtual_private_cloud_id),
+            value: CreateNatGatewayRequestBody::new(
+                bandwidth_mbps,
+                billing,
+                line_id,
+                virtual_private_cloud_id,
+            ),
         }
     }
     #[doc = concat!("Set the optional `", "address", "` request field.")]
@@ -2971,40 +2985,16 @@ impl CreateNatGatewayRequestBodyBuilder {
         self.value.address = Some(address);
         self
     }
-    #[doc = concat!("Set the optional `", "bandwidth_mbps", "` request field.")]
-    #[must_use]
-    pub fn bandwidth_mbps(mut self, bandwidth_mbps: i64) -> Self {
-        self.value.bandwidth_mbps = Some(bandwidth_mbps);
-        self
-    }
-    #[doc = concat!("Set the optional `", "billing", "` request field.")]
-    #[must_use]
-    pub fn billing(mut self, billing: BillingChoice) -> Self {
-        self.value.billing = Some(billing);
-        self
-    }
     #[doc = concat!("Set the optional `", "description", "` request field.")]
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
         self
     }
-    #[doc = concat!("Set the optional `", "egress_type", "` request field.")]
-    #[must_use]
-    pub fn egress_type(mut self, egress_type: NatGatewayEgressType) -> Self {
-        self.value.egress_type = Some(egress_type);
-        self
-    }
     #[doc = concat!("Set the optional `", "internet_charge_type", "` request field.")]
     #[must_use]
     pub fn internet_charge_type(mut self, internet_charge_type: InternetChargeType) -> Self {
         self.value.internet_charge_type = Some(internet_charge_type);
-        self
-    }
-    #[doc = concat!("Set the optional `", "line_id", "` request field.")]
-    #[must_use]
-    pub fn line_id(mut self, line_id: InternetLineId) -> Self {
-        self.value.line_id = Some(line_id);
         self
     }
     #[doc = concat!("Set the optional `", "name", "` request field.")]
@@ -3016,35 +3006,6 @@ impl CreateNatGatewayRequestBodyBuilder {
     /// Finish building the request model.
     pub fn build(self) -> CreateNatGatewayRequestBody {
         self.value
-    }
-}
-/**How outbound IPv4 traffic leaves the virtual private cloud:
-- `shared`: shared regional outbound egress consuming no dedicated public IPv4 address.
-- `dedicated`: dedicated public IPv4 address allocated from an internet line with per-gateway traffic usage and billing.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NatGatewayEgressType {
-    #[default]
-    #[serde(rename = "shared")]
-    Shared,
-    #[serde(rename = "dedicated")]
-    Dedicated,
-}
-impl NatGatewayEgressType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Shared => "shared",
-            Self::Dedicated => "dedicated",
-        }
-    }
-}
-impl ::std::fmt::Display for NatGatewayEgressType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NatGatewayEgressType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
     }
 }
 ///Backend target specification; either a managed network interface address or an explicit subnet and private IPv4 address.
