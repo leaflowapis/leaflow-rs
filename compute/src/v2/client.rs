@@ -436,6 +436,11 @@ pub enum ConfigureLoadBalancerListenerApiError {
 pub enum CreateElasticIpApiError {
     Default(Error),
 }
+///Typed error responses for `create-elastic-ip-port-forwarding`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateElasticIpPortForwardingApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateInstanceApiError {
@@ -544,6 +549,11 @@ pub enum CreateVolumeSnapshotApiError {
 ///Typed error responses for `delete-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteElasticIpApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-elastic-ip-port-forwarding`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteElasticIpPortForwardingApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-instance`. One variant per declared non-2xx response.
@@ -684,6 +694,11 @@ pub enum GetElasticIpApiError {
 ///Typed error responses for `get-elastic-ip-association`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetElasticIpAssociationApiError {
+    Default(Error),
+}
+///Typed error responses for `get-elastic-ip-port-forwarding`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetElasticIpPortForwardingApiError {
     Default(Error),
 }
 ///Typed error responses for `get-instance`. One variant per declared non-2xx response.
@@ -834,6 +849,11 @@ pub enum ListAvailabilityZonesApiError {
 ///Typed error responses for `list-elastic-ip-attack-incidents`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListElasticIpAttackIncidentsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-elastic-ip-port-forwardings`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListElasticIpPortForwardingsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-elastic-ip-traffic-usage`. One variant per declared non-2xx response.
@@ -1076,6 +1096,11 @@ pub enum UnbindVirtualIpApiError {
 pub enum UnrescueInstanceApiError {
     Default(Error),
 }
+///Typed error responses for `update-elastic-ip-port-forwarding`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateElasticIpPortForwardingApiError {
+    Default(Error),
+}
 ///Typed error responses for `update-instance`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateInstanceApiError {
@@ -1241,7 +1266,7 @@ impl HttpClient {
     ///
     /// The target becomes what the elastic IP points at. Repeating the request for the target it already points at changes nothing; an elastic IP associated with another target is refused with `ELASTIC_IP_ALREADY_ASSOCIATED` (409), and is moved by disassociating it first, so that the moment traffic stops reaching the old target is one the caller chose. The elastic IP is `associating` until the association is confirmed, and with an instance as the target that instance is `associating_elastic_ip` as well, so the instance must not have another operation in progress. An instance still being created after its order was accepted can be the target: the association is accepted and made once the instance is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if the instance's creation fails. An instance whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
     ///
-    /// The elastic IP must be in the same region as the target. With an instance as the target, the elastic IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together with the internet lines already in use in the target's virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`.
+    /// The elastic IP must be in the same region as the target. With an instance as the target, the elastic IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together with the internet lines already in use in the target's virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409 `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}:associate`
     pub async fn associate_elastic_ip(
@@ -2225,6 +2250,103 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateElasticIpApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create an elastic IP port forwarding
+    ///
+    /// Maps an external TCP or UDP port (or contiguous port range) on this elastic IP to a private IPv4 address and
+    /// port (or equal-width range) inside one virtual private cloud.
+    ///
+    /// Port forwarding is mutually exclusive with a 1:1 association on the same elastic IP (`409 ELASTIC_IP_ALREADY_ASSOCIATED`)
+    /// and on the same target private IPv4 address (`409 ELASTIC_IP_PRIVATE_ADDRESS_ASSOCIATED`). All active rules on one
+    /// elastic IP must target the same virtual private cloud (`409 ELASTIC_IP_PORT_FORWARDING_VPC_MISMATCH`), with non-overlapping
+    /// external and internal port ranges and at most 50 rules / 100 total mapped ports per elastic IP.
+    ///
+    /// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary network interface) or
+    /// `network_interface_address_id`. Omit `external_port_max` / `internal_port_max` for a single-port rule.
+    ///
+    /// `POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings`
+    pub async fn create_elastic_ip_port_forwarding(
+        &self,
+        elastic_ip_id: impl AsRef<str>,
+        request: CreateElasticIpPortForwardingRequestBody,
+    ) -> Result<ElasticIpPortForwarding, ApiOpError<CreateElasticIpPortForwardingApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/elastic-ips/{}/port-forwardings",
+                __pct_encode_path_segment(elastic_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateElasticIpPortForwardingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateElasticIpPortForwardingApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4123,6 +4245,82 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteElasticIpApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete an elastic IP port forwarding
+    ///
+    /// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's virtual private cloud lock is released and address metering returns to idle.
+    ///
+    /// `DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}`
+    pub async fn delete_elastic_ip_port_forwarding(
+        &self,
+        elastic_ip_id: impl AsRef<str>,
+        port_forwarding_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteElasticIpPortForwardingApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/elastic-ips/{}/port-forwardings/{}",
+                __pct_encode_path_segment(elastic_ip_id.as_ref()),
+                __pct_encode_path_segment(port_forwarding_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteElasticIpPortForwardingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteElasticIpPortForwardingApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -6500,6 +6698,90 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetElasticIpAssociationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve an elastic IP port forwarding
+    ///
+    /// `GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}`
+    pub async fn get_elastic_ip_port_forwarding(
+        &self,
+        elastic_ip_id: impl AsRef<str>,
+        port_forwarding_id: impl AsRef<str>,
+    ) -> Result<ElasticIpPortForwarding, ApiOpError<GetElasticIpPortForwardingApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/elastic-ips/{}/port-forwardings/{}",
+                __pct_encode_path_segment(elastic_ip_id.as_ref()),
+                __pct_encode_path_segment(port_forwarding_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetElasticIpPortForwardingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetElasticIpPortForwardingApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -9107,6 +9389,122 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListElasticIpAttackIncidentsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List elastic IP port forwardings
+    ///
+    /// Lists active TCP/UDP port forwarding rules of the elastic IP, or with `-` those across every elastic IP of the project.
+    ///
+    /// `GET /api/v2/elastic-ips/{elasticIpId}/port-forwardings`
+    pub async fn list_elastic_ip_port_forwardings(
+        &self,
+        elastic_ip_id: impl AsRef<str>,
+        virtual_private_cloud_id: Option<impl AsRef<str>>,
+        network_interface_id: Option<impl AsRef<str>>,
+        protocol: Option<ElasticIpPortForwardingProtocol>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<
+        ElasticIpPortForwardingListResponseBody,
+        ApiOpError<ListElasticIpPortForwardingsApiError>,
+    > {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/elastic-ips/{}/port-forwardings",
+                __pct_encode_path_segment(elastic_ip_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = virtual_private_cloud_id {
+                query_params.push((
+                    "virtual_private_cloud_id".to_string(),
+                    v.as_ref().to_string(),
+                ));
+            }
+            if let Some(v) = network_interface_id {
+                query_params.push(("network_interface_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = protocol {
+                query_params.push(("protocol".to_string(), v.to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListElasticIpPortForwardingsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListElasticIpPortForwardingsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -13861,6 +14259,96 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UnrescueInstanceApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update an elastic IP port forwarding description
+    ///
+    /// Updates the description of an active port forwarding rule. Ports, protocol, and target are immutable; create a new rule and delete the old one to change them.
+    ///
+    /// `PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}`
+    pub async fn update_elastic_ip_port_forwarding(
+        &self,
+        elastic_ip_id: impl AsRef<str>,
+        port_forwarding_id: impl AsRef<str>,
+        request: UpdateElasticIpPortForwardingRequestBody,
+    ) -> Result<ElasticIpPortForwarding, ApiOpError<UpdateElasticIpPortForwardingApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/elastic-ips/{}/port-forwardings/{}",
+                __pct_encode_path_segment(elastic_ip_id.as_ref()),
+                __pct_encode_path_segment(port_forwarding_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateElasticIpPortForwardingApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateElasticIpPortForwardingApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

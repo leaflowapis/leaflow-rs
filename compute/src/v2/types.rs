@@ -1544,6 +1544,70 @@ pub struct FieldViolation {
     pub reason: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ElasticIpPortForwardingListResponseBody {
+    pub items: Vec<ElasticIpPortForwarding>,
+    pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ElasticIpPortForwarding {
+    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: maxLength=255
+    pub description: String,
+    pub elastic_ip_id: ElasticIpId,
+    ///Constraint: minimum=1, maximum=65535
+    pub external_port_max: i64,
+    ///Constraint: minimum=1, maximum=65535
+    pub external_port_min: i64,
+    pub id: ElasticIpPortForwardingId,
+    ///Constraint: minimum=1, maximum=65535
+    pub internal_port_max: i64,
+    ///Constraint: minimum=1, maximum=65535
+    pub internal_port_min: i64,
+    pub network_interface_address_id: NetworkInterfaceAddressId,
+    pub network_interface_id: NetworkInterfaceId,
+    pub private_address: Ipv4HostAddress,
+    pub protocol: ElasticIpPortForwardingProtocol,
+    pub public_address: Ipv4HostAddress,
+    pub state: ElasticIpPortForwardingState,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub virtual_private_cloud_id: VirtualPrivateCloudId,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ElasticIpPortForwardingState {
+    #[default]
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "deleting")]
+    Deleting,
+    #[serde(rename = "released")]
+    Released,
+}
+impl ElasticIpPortForwardingState {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Pending => "pending",
+            Self::Active => "active",
+            Self::Deleting => "deleting",
+            Self::Released => "released",
+        }
+    }
+}
+impl ::std::fmt::Display for ElasticIpPortForwardingState {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ElasticIpPortForwardingState {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Compute ElasticIpPortForwarding TypeID. UUID text is not accepted.
+pub type ElasticIpPortForwardingId = String;
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ElasticIpListResponseBody {
     pub items: Vec<ElasticIp>,
     pub pagination: OffsetPagination,
@@ -5098,6 +5162,17 @@ pub struct ElasticIp {
     pub latest_operation: Option<LatestOperation>,
     pub line_id: InternetLineId,
     pub order_id: Option<uuid::Uuid>,
+    ///Number of active port forwarding rules configured on this elastic IP.
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port_forwarding_count: Option<i64>,
+    ///Virtual private cloud locked by active port forwarding rules on this elastic IP; null when no port forwarding rule is active.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub port_forwarding_virtual_private_cloud_id: Option<Option<VirtualPrivateCloudId>>,
     pub region_id: RegionId,
     ///The subscription items canceled in Billing when releasing this elastic IP (pass them to Billing's `preview-cancellation` to preview refunds), both the address's and the network's, each with the resource it pays for. An item that has ended is not listed, and the set is empty when no item pays for the elastic IP.
     pub release_set: Vec<ReleaseSetItem>,
@@ -6705,6 +6780,148 @@ impl CreateElasticIpRequestBodyBuilder {
     }
 }
 pub type Ipv4HostAddress = String;
+///Specification for one TCP/UDP port forwarding rule. Supply exactly one of `instance_id` or `network_interface_address_id`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateElasticIpPortForwardingRequestBody {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Inclusive end of the external port range. Defaults to `external_port_min` when omitted.
+    ///Constraint: minimum=1, maximum=65535
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_port_max: Option<i64>,
+    ///Constraint: minimum=1, maximum=65535
+    pub external_port_min: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub instance_id: Option<InstanceId>,
+    ///Inclusive end of the internal port range. Defaults to `internal_port_min` when omitted. Must have the same width as the external range.
+    ///Constraint: minimum=1, maximum=65535
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub internal_port_max: Option<i64>,
+    ///Constraint: minimum=1, maximum=65535
+    pub internal_port_min: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub network_interface_address_id: Option<NetworkInterfaceAddressId>,
+    pub protocol: ElasticIpPortForwardingProtocol,
+}
+impl CreateElasticIpPortForwardingRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(
+        external_port_min: i64,
+        internal_port_min: i64,
+        protocol: ElasticIpPortForwardingProtocol,
+    ) -> Self {
+        Self {
+            external_port_min,
+            internal_port_min,
+            protocol,
+            description: None,
+            external_port_max: None,
+            instance_id: None,
+            internal_port_max: None,
+            network_interface_address_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        external_port_min: i64,
+        internal_port_min: i64,
+        protocol: ElasticIpPortForwardingProtocol,
+    ) -> CreateElasticIpPortForwardingRequestBodyBuilder {
+        CreateElasticIpPortForwardingRequestBodyBuilder::new(
+            external_port_min,
+            internal_port_min,
+            protocol,
+        )
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateElasticIpPortForwardingRequestBodyBuilder {
+    value: CreateElasticIpPortForwardingRequestBody,
+}
+impl CreateElasticIpPortForwardingRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(
+        external_port_min: i64,
+        internal_port_min: i64,
+        protocol: ElasticIpPortForwardingProtocol,
+    ) -> Self {
+        Self {
+            value: CreateElasticIpPortForwardingRequestBody::new(
+                external_port_min,
+                internal_port_min,
+                protocol,
+            ),
+        }
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "external_port_max", "` request field.")]
+    #[must_use]
+    pub fn external_port_max(mut self, external_port_max: i64) -> Self {
+        self.value.external_port_max = Some(external_port_max);
+        self
+    }
+    #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
+    #[must_use]
+    pub fn instance_id(mut self, instance_id: InstanceId) -> Self {
+        self.value.instance_id = Some(instance_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "internal_port_max", "` request field.")]
+    #[must_use]
+    pub fn internal_port_max(mut self, internal_port_max: i64) -> Self {
+        self.value.internal_port_max = Some(internal_port_max);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "network_interface_address_id", "` request field."
+    )]
+    #[must_use]
+    pub fn network_interface_address_id(
+        mut self,
+        network_interface_address_id: NetworkInterfaceAddressId,
+    ) -> Self {
+        self.value.network_interface_address_id = Some(network_interface_address_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateElasticIpPortForwardingRequestBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ElasticIpPortForwardingProtocol {
+    #[default]
+    #[serde(rename = "tcp")]
+    Tcp,
+    #[serde(rename = "udp")]
+    Udp,
+}
+impl ElasticIpPortForwardingProtocol {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Tcp => "tcp",
+            Self::Udp => "udp",
+        }
+    }
+}
+impl ::std::fmt::Display for ElasticIpPortForwardingProtocol {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ElasticIpPortForwardingProtocol {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///Data-plane settings to update on a listener; at least one field must be provided.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct ConfigureLoadBalancerListenerRequestBody {
@@ -8020,6 +8237,8 @@ pub struct CreateVirtualPrivateCloudSubnetRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
 }
+///An elastic IP identifier, or `-` to read across every elastic IP of the project (AIP-159).
+pub type ElasticIpIdOrWildcard = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FreeSubnetCidr {
     ///Null when no CIDR of that prefix length is free.
@@ -8109,6 +8328,11 @@ pub struct UnbindVirtualIpRequestBody {
     ///Constraint: minimum=1
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_generation: Option<i64>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct UpdateElasticIpPortForwardingRequestBody {
+    ///Constraint: maxLength=255
+    pub description: String,
 }
 ///The fields to change, at least one.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
