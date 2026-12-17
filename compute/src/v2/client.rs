@@ -326,6 +326,32 @@ impl AsRef<str> for ListElasticIpTrafficUsageInterval {
 }
 ///Allowed values for the `interval` query parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub enum ListNatGatewayTrafficUsageInterval {
+    #[serde(rename = "hour")]
+    Hour,
+    #[serde(rename = "day")]
+    Day,
+}
+impl ListNatGatewayTrafficUsageInterval {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Hour => "hour",
+            Self::Day => "day",
+        }
+    }
+}
+impl std::fmt::Display for ListNatGatewayTrafficUsageInterval {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ListNatGatewayTrafficUsageInterval {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Allowed values for the `interval` query parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum ListVirtualPrivateCloudIpv6TrafficUsageInterval {
     #[serde(rename = "hour")]
     Hour,
@@ -390,6 +416,21 @@ pub enum ChangeElasticIpBandwidthApiError {
 pub enum ChangeElasticIpChargeTypeApiError {
     Default(Error),
 }
+///Typed error responses for `change-nat-gateway-bandwidth`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ChangeNatGatewayBandwidthApiError {
+    Default(Error),
+}
+///Typed error responses for `change-nat-gateway-charge-type`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ChangeNatGatewayChargeTypeApiError {
+    Default(Error),
+}
+///Typed error responses for `configure-load-balancer-listener`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ConfigureLoadBalancerListenerApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-elastic-ip`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateElasticIpApiError {
@@ -413,6 +454,26 @@ pub enum CreateLaunchTemplateApiError {
 ///Typed error responses for `create-launch-template-version`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateLaunchTemplateVersionApiError {
+    Default(Error),
+}
+///Typed error responses for `create-load-balancer`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateLoadBalancerApiError {
+    Default(Error),
+}
+///Typed error responses for `create-load-balancer-listener`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateLoadBalancerListenerApiError {
+    Default(Error),
+}
+///Typed error responses for `create-load-balancer-target`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateLoadBalancerTargetApiError {
+    Default(Error),
+}
+///Typed error responses for `create-nat-gateway`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateNatGatewayApiError {
     Default(Error),
 }
 ///Typed error responses for `create-network-interface`. One variant per declared non-2xx response.
@@ -498,6 +559,26 @@ pub enum DeleteLaunchTemplateApiError {
 ///Typed error responses for `delete-launch-template-version`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteLaunchTemplateVersionApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-load-balancer`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteLoadBalancerApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-load-balancer-listener`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteLoadBalancerListenerApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-load-balancer-target`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteLoadBalancerTargetApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-nat-gateway`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteNatGatewayApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-network-interface`. One variant per declared non-2xx response.
@@ -638,6 +719,21 @@ pub enum GetLaunchTemplateApiError {
 ///Typed error responses for `get-launch-template-version`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetLaunchTemplateVersionApiError {
+    Default(Error),
+}
+///Typed error responses for `get-load-balancer`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLoadBalancerApiError {
+    Default(Error),
+}
+///Typed error responses for `get-load-balancer-listener`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetLoadBalancerListenerApiError {
+    Default(Error),
+}
+///Typed error responses for `get-nat-gateway`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetNatGatewayApiError {
     Default(Error),
 }
 ///Typed error responses for `get-network-interface`. One variant per declared non-2xx response.
@@ -790,6 +886,31 @@ pub enum ListLaunchTemplateVersionsApiError {
 pub enum ListLaunchTemplatesApiError {
     Default(Error),
 }
+///Typed error responses for `list-load-balancer-listeners`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLoadBalancerListenersApiError {
+    Default(Error),
+}
+///Typed error responses for `list-load-balancer-targets`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLoadBalancerTargetsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-load-balancers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListLoadBalancersApiError {
+    Default(Error),
+}
+///Typed error responses for `list-nat-gateway-traffic-usage`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListNatGatewayTrafficUsageApiError {
+    Default(Error),
+}
+///Typed error responses for `list-nat-gateways`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListNatGatewaysApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-network-interfaces`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListNetworkInterfacesApiError {
@@ -890,6 +1011,11 @@ pub enum RebuildInstanceApiError {
 pub enum RejectVirtualPrivateCloudPeeringApiError {
     Default(Error),
 }
+///Typed error responses for `replace-load-balancer-listener-targets`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ReplaceLoadBalancerListenerTargetsApiError {
+    Default(Error),
+}
 ///Typed error responses for `replace-network-interface-security-groups`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ReplaceNetworkInterfaceSecurityGroupsApiError {
@@ -958,6 +1084,21 @@ pub enum UpdateInstanceApiError {
 ///Typed error responses for `update-launch-template`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateLaunchTemplateApiError {
+    Default(Error),
+}
+///Typed error responses for `update-load-balancer`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateLoadBalancerApiError {
+    Default(Error),
+}
+///Typed error responses for `update-load-balancer-listener`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateLoadBalancerListenerApiError {
+    Default(Error),
+}
+///Typed error responses for `update-nat-gateway`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateNatGatewayApiError {
     Default(Error),
 }
 ///Typed error responses for `update-network-interface`. One variant per declared non-2xx response.
@@ -1096,7 +1237,7 @@ impl HttpClient {
     }
     /// Associate an elastic IP with a target
     ///
-    /// Points the elastic IP at a target: an instance, which means the primary private IPv4 address of its primary network interface, or a network interface address (`network_interface_address_id`) given directly. Exactly one of `instance_id` and `network_interface_address_id`. A network interface address must be an assigned, unreleased IPv4 address on a network interface in this project and region; IPv6 addresses are rejected.
+    /// Points the elastic IP at a target: an instance (the primary private IPv4 address of its primary network interface), a network interface address (`network_interface_address_id`) given directly, or a load balancer (`load_balancer_id`). Exactly one of `instance_id`, `network_interface_address_id`, and `load_balancer_id`. A network interface address must be an assigned, unreleased IPv4 address on a network interface in this project and region; IPv6 addresses are rejected. A load balancer must be available in this project and region without another elastic IP already associated.
     ///
     /// The target becomes what the elastic IP points at. Repeating the request for the target it already points at changes nothing; an elastic IP associated with another target is refused with `ELASTIC_IP_ALREADY_ASSOCIATED` (409), and is moved by disassociating it first, so that the moment traffic stops reaching the old target is one the caller chose. The elastic IP is `associating` until the association is confirmed, and with an instance as the target that instance is `associating_elastic_ip` as well, so the instance must not have another operation in progress. An instance still being created after its order was accepted can be the target: the association is accepted and made once the instance is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if the instance's creation fails. An instance whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
     ///
@@ -1738,6 +1879,277 @@ impl HttpClient {
             }))
         }
     }
+    /// Change the bandwidth of a NAT gateway
+    ///
+    /// Changes the outbound bandwidth ceiling of this NAT gateway, in Mbps. Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while another operation runs (`COMPUTE_RESOURCE_BUSY`).
+    ///
+    /// - **Prepaid dedicated gateway**: creates a Billing Checkout Session to adjust the network subscription item.
+    /// - **Pay-as-you-go dedicated gateway or shared gateway**: applies immediately without checkout (`checkout_session_id` and `order_id` are null).
+    ///
+    /// `POST /api/v2/nat-gateways/{natGatewayId}:changeBandwidth`
+    pub async fn change_nat_gateway_bandwidth(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+        request: ChangeNatGatewayBandwidthRequestBody,
+    ) -> Result<NatGatewayChangeResponseBody, ApiOpError<ChangeNatGatewayBandwidthApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}:changeBandwidth",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<ChangeNatGatewayBandwidthApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ChangeNatGatewayBandwidthApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Change what a dedicated NAT gateway is charged for
+    ///
+    /// Moves a pay-as-you-go dedicated NAT gateway between charging for its bandwidth ceiling (`bandwidth`) and charging for the outbound traffic it sends (`traffic`), without checkout.
+    ///
+    /// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`), prepaid gateways (`NAT_GATEWAY_CHARGE_TYPE_PREPAID`), managed leases (`NAT_GATEWAY_LEASED`), or lines where traffic billing is not on sale (`INTERNET_LINE_TRAFFIC_UNAVAILABLE`).
+    ///
+    /// `POST /api/v2/nat-gateways/{natGatewayId}:changeChargeType`
+    pub async fn change_nat_gateway_charge_type(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+        request: ChangeNatGatewayChargeTypeRequestBody,
+    ) -> Result<NatGateway, ApiOpError<ChangeNatGatewayChargeTypeApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}:changeChargeType",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<ChangeNatGatewayChargeTypeApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ChangeNatGatewayChargeTypeApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Reconfigure a load balancer listener
+    ///
+    /// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+    ///
+    /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure`
+    pub async fn configure_load_balancer_listener(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        request: ConfigureLoadBalancerListenerRequestBody,
+    ) -> Result<LoadBalancerListener, ApiOpError<ConfigureLoadBalancerListenerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}:configure",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<ConfigureLoadBalancerListenerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ConfigureLoadBalancerListenerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Allocate an elastic IP
     ///
     /// Select an internet line. The elastic IP is bought through a Billing Checkout Session, and no address is allocated before its order is accepted.
@@ -2165,6 +2577,355 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateLaunchTemplateVersionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a load balancer
+    ///
+    /// Creates a Layer-4 network load balancer in a virtual private cloud subnet. It receives a private IPv4 virtual IP (`vip_address`) inside `subnet_id`.
+    ///
+    /// To expose the load balancer to the public internet, associate an elastic IP with it through `associate-elastic-ip`. Multiple listeners on different protocol/port combinations can forward traffic from a single public elastic IP to multiple private backend instances and ports.
+    ///
+    /// `POST /api/v2/load-balancers`
+    pub async fn create_load_balancer(
+        &self,
+        request: CreateLoadBalancerRequestBody,
+    ) -> Result<LoadBalancer, ApiOpError<CreateLoadBalancerApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/load-balancers");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateLoadBalancerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateLoadBalancerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a load balancer listener
+    ///
+    /// Adds a protocol/port listener with optional health checks to this load balancer. `(protocol, protocol_port)` must be unique on the load balancer (409 `LOAD_BALANCER_LISTENER_CONFLICT`).
+    ///
+    /// The load balancer enters `updating` until the listener is ready.
+    ///
+    /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners`
+    pub async fn create_load_balancer_listener(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        request: CreateLoadBalancerListenerRequestBody,
+    ) -> Result<LoadBalancerListener, ApiOpError<CreateLoadBalancerListenerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners",
+                __pct_encode_path_segment(load_balancer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateLoadBalancerListenerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateLoadBalancerListenerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Add a backend target to a listener
+    ///
+    /// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+    ///
+    /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets`
+    pub async fn create_load_balancer_target(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        request: CreateLoadBalancerTargetRequestBody,
+    ) -> Result<LoadBalancerTarget, ApiOpError<CreateLoadBalancerTargetApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}/targets",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateLoadBalancerTargetApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateLoadBalancerTargetApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a NAT gateway
+    ///
+    /// Enables outbound IPv4 internet access (SNAT) for private instances inside a virtual private cloud without assigning public IPv4 addresses to each instance. A virtual private cloud has at most one active NAT gateway; creating a second is refused with 409 `NAT_GATEWAY_ALREADY_EXISTS`.
+    ///
+    /// Two egress modes are available via `egress_type`:
+    ///
+    /// - **`shared` (default)**: Uses shared regional outbound egress without consuming a dedicated public IPv4 address. Provisioning starts immediately without a Billing Checkout Session (`checkout_session_id` and `order_id` are null). `line_id` is optional and selects the internet line when multiple lines exist in the region; `bandwidth_mbps` optionally caps outbound throughput.
+    /// - **`dedicated`**: Allocates a dedicated public IPv4 egress address from `line_id` and creates a Billing Checkout Session with two items: the address item (always pay-as-you-go) and the network item (`bandwidth` or `traffic`). Omit `billing` to automatically use the line's active pay-as-you-go recurring price, or pass `billing.price_id` to select a specific Billing price such as a prepaid period. A line whose pool is exhausted is refused with 409 `INTERNET_LINE_EXHAUSTED`, and a line incompatible with internet resources already active in the virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`.
+    ///
+    /// Returns the NAT gateway as `pending` until provisioning finishes.
+    ///
+    /// `POST /api/v2/nat-gateways`
+    pub async fn create_nat_gateway(
+        &self,
+        request: CreateNatGatewayRequestBody,
+    ) -> Result<CreateNatGatewayResponseBody, ApiOpError<CreateNatGatewayApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/nat-gateways");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateNatGatewayApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateNatGatewayApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3623,6 +4384,350 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteLaunchTemplateVersionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a load balancer
+    ///
+    /// Deletes the load balancer along with all of its listeners and backend target registrations.
+    ///
+    /// Refused while an elastic IP is associated (`LOAD_BALANCER_ELASTIC_IP_ASSOCIATED`), while managed by another platform service (`LOAD_BALANCER_LEASED`), or while another operation runs (`COMPUTE_RESOURCE_BUSY`). Disassociate any elastic IP first.
+    ///
+    /// `DELETE /api/v2/load-balancers/{loadBalancerId}`
+    pub async fn delete_load_balancer(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+    ) -> Result<LoadBalancer, ApiOpError<DeleteLoadBalancerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteLoadBalancerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteLoadBalancerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a load balancer listener
+    ///
+    /// Deletes the listener, its health check, and its backend target registrations.
+    ///
+    /// `DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}`
+    pub async fn delete_load_balancer_listener(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+    ) -> Result<LoadBalancerListener, ApiOpError<DeleteLoadBalancerListenerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteLoadBalancerListenerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteLoadBalancerListenerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Remove a backend target from a listener
+    ///
+    /// `DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}`
+    pub async fn delete_load_balancer_target(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        target_id: impl AsRef<str>,
+    ) -> Result<LoadBalancerTarget, ApiOpError<DeleteLoadBalancerTargetApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}/targets/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref()),
+                __pct_encode_path_segment(target_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteLoadBalancerTargetApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteLoadBalancerTargetApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a NAT gateway
+    ///
+    /// Disables outbound SNAT on the virtual private cloud and releases any dedicated public IPv4 address held by this NAT gateway. Existing elastic IP associations and IPv6 connectivity on the virtual private cloud are preserved.
+    ///
+    /// Refused while managed by another platform service (`NAT_GATEWAY_LEASED`) or while a purchase awaits checkout or payment (`COMPUTE_PURCHASE_PENDING`). When subscription items in `release_set` pay for a dedicated NAT gateway, deleting it immediately starts a Billing cancellation and returns `cancellation_id`.
+    ///
+    /// `DELETE /api/v2/nat-gateways/{natGatewayId}`
+    pub async fn delete_nat_gateway(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+    ) -> Result<DeleteNatGatewayResponseBody, ApiOpError<DeleteNatGatewayApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteNatGatewayApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteNatGatewayApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -5997,6 +7102,254 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetLaunchTemplateVersionApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve a load balancer
+    ///
+    /// `GET /api/v2/load-balancers/{loadBalancerId}`
+    pub async fn get_load_balancer(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+    ) -> Result<LoadBalancer, ApiOpError<GetLoadBalancerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLoadBalancerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLoadBalancerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve a load balancer listener
+    ///
+    /// `GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}`
+    pub async fn get_load_balancer_listener(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+    ) -> Result<LoadBalancerListener, ApiOpError<GetLoadBalancerListenerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetLoadBalancerListenerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetLoadBalancerListenerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve a NAT gateway
+    ///
+    /// `GET /api/v2/nat-gateways/{natGatewayId}`
+    pub async fn get_nat_gateway(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+    ) -> Result<NatGateway, ApiOpError<GetNatGatewayApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetNatGatewayApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetNatGatewayApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -8792,6 +10145,540 @@ impl HttpClient {
             }))
         }
     }
+    /// List listeners of a load balancer
+    ///
+    /// `GET /api/v2/load-balancers/{loadBalancerId}/listeners`
+    pub async fn list_load_balancer_listeners(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<LoadBalancerListenerListResponseBody, ApiOpError<ListLoadBalancerListenersApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners",
+                __pct_encode_path_segment(load_balancer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLoadBalancerListenersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLoadBalancerListenersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List targets of a load balancer listener
+    ///
+    /// `GET /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets`
+    pub async fn list_load_balancer_targets(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<LoadBalancerTargetListResponseBody, ApiOpError<ListLoadBalancerTargetsApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}/targets",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLoadBalancerTargetsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLoadBalancerTargetsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List load balancers
+    ///
+    /// Lists load balancers in this project.
+    ///
+    /// `GET /api/v2/load-balancers`
+    pub async fn list_load_balancers(
+        &self,
+        region_id: Option<impl AsRef<str>>,
+        virtual_private_cloud_id: Option<impl AsRef<str>>,
+        subnet_id: Option<impl AsRef<str>>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<LoadBalancerListResponseBody, ApiOpError<ListLoadBalancersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/load-balancers");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = region_id {
+                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = virtual_private_cloud_id {
+                query_params.push((
+                    "virtual_private_cloud_id".to_string(),
+                    v.as_ref().to_string(),
+                ));
+            }
+            if let Some(v) = subnet_id {
+                query_params.push(("subnet_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListLoadBalancersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListLoadBalancersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List the traffic a dedicated NAT gateway sent
+    ///
+    /// The bytes and packets a dedicated NAT gateway's public IPv4 address sent to the internet while held, summed by hour or by day in UTC over `[start_time, end_time)`. Only intervals with traffic are listed. Inbound traffic is not measured.
+    ///
+    /// Refused for shared NAT gateways (`NAT_GATEWAY_NOT_DEDICATED`). A span longer than 31 days by hour, or 366 days by day, is refused with `TRAFFIC_USAGE_QUERY_INVALID`.
+    ///
+    /// `GET /api/v2/nat-gateways/{natGatewayId}/traffic-usage`
+    pub async fn list_nat_gateway_traffic_usage(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+        interval: Option<ListNatGatewayTrafficUsageInterval>,
+        start_time: impl AsRef<str>,
+        end_time: impl AsRef<str>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<TrafficUsageListResponseBody, ApiOpError<ListNatGatewayTrafficUsageApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}/traffic-usage",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = interval {
+                query_params.push(("interval".to_string(), v.to_string()));
+            }
+            query_params.push(("start_time".to_string(), start_time.as_ref().to_string()));
+            query_params.push(("end_time".to_string(), end_time.as_ref().to_string()));
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListNatGatewayTrafficUsageApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListNatGatewayTrafficUsageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List NAT gateways
+    ///
+    /// Lists NAT gateways in this project. Filter by region or virtual private cloud when needed.
+    ///
+    /// `GET /api/v2/nat-gateways`
+    pub async fn list_nat_gateways(
+        &self,
+        region_id: Option<impl AsRef<str>>,
+        virtual_private_cloud_id: Option<impl AsRef<str>>,
+        subscription_ids: Option<Vec<String>>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<NatGatewayListResponseBody, ApiOpError<ListNatGatewaysApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/nat-gateways");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = region_id {
+                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = virtual_private_cloud_id {
+                query_params.push((
+                    "virtual_private_cloud_id".to_string(),
+                    v.as_ref().to_string(),
+                ));
+            }
+            if let Some(v) = subscription_ids {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "subscription_ids"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "subscription_ids",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("subscription_ids".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListNatGatewaysApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListNatGatewaysApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List network interfaces
     ///
     /// `GET /api/v2/network-interfaces`
@@ -10816,6 +12703,96 @@ impl HttpClient {
             }))
         }
     }
+    /// Replace all backend targets of a listener
+    ///
+    /// Declaratively replaces the full set of backend targets on this listener. Targets omitted from `targets` are removed; new targets are added.
+    ///
+    /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets`
+    pub async fn replace_load_balancer_listener_targets(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        request: ReplaceLoadBalancerListenerTargetsRequestBody,
+    ) -> Result<LoadBalancerListener, ApiOpError<ReplaceLoadBalancerListenerTargetsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}:replaceTargets",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<ReplaceLoadBalancerListenerTargetsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ReplaceLoadBalancerListenerTargetsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Replace the security groups of a network interface
     ///
     /// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual private cloud; groups left out are removed. It applies to traffic of the running instance as soon as it is in place, and the network interface is `updating_security_groups` until then.
@@ -12068,6 +14045,272 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateLaunchTemplateApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a load balancer
+    ///
+    /// Changes descriptive fields (`name` and `description`) only. Refused while managed by another platform service (`LOAD_BALANCER_LEASED`).
+    ///
+    /// `PATCH /api/v2/load-balancers/{loadBalancerId}`
+    pub async fn update_load_balancer(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        request: UpdateLoadBalancerRequestBody,
+    ) -> Result<LoadBalancer, ApiOpError<UpdateLoadBalancerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateLoadBalancerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateLoadBalancerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a load balancer listener
+    ///
+    /// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or `admin_state_up`, use `:configure`.
+    ///
+    /// `PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}`
+    pub async fn update_load_balancer_listener(
+        &self,
+        load_balancer_id: impl AsRef<str>,
+        listener_id: impl AsRef<str>,
+        request: UpdateLoadBalancerListenerRequestBody,
+    ) -> Result<LoadBalancerListener, ApiOpError<UpdateLoadBalancerListenerApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/load-balancers/{}/listeners/{}",
+                __pct_encode_path_segment(load_balancer_id.as_ref()),
+                __pct_encode_path_segment(listener_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateLoadBalancerListenerApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateLoadBalancerListenerApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a NAT gateway
+    ///
+    /// Changes descriptive fields (`name` and `description`) only. Refused while managed by another platform service (`NAT_GATEWAY_LEASED`).
+    ///
+    /// `PATCH /api/v2/nat-gateways/{natGatewayId}`
+    pub async fn update_nat_gateway(
+        &self,
+        nat_gateway_id: impl AsRef<str>,
+        request: UpdateNatGatewayRequestBody,
+    ) -> Result<NatGateway, ApiOpError<UpdateNatGatewayApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/nat-gateways/{}",
+                __pct_encode_path_segment(nat_gateway_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateNatGatewayApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateNatGatewayApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
