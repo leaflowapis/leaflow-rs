@@ -234,6 +234,9 @@ pub struct Sandbox {
     pub e2b_api_url: url::Url,
     pub egress_policy: EgressPolicy,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///TCP ports exposed on this sandbox's public hostname (https://<port>-<sandbox_id>.<sandbox_domain>), snapshotted from the template at creation time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exposed_ports: Option<Vec<i32>>,
     ///Constraint: pattern=`^sbx-[0-9a-hjkmnp-tv-z]{26}$`
     pub id: String,
     ///Constraint: minimum=60
@@ -1045,6 +1048,10 @@ pub struct ExecSandboxRequest {
     ///Constraint: minimum=1, maximum=60
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout_seconds: Option<i32>,
+    ///Optional POSIX username to execute the command as (e.g., user or root). Defaults to user when omitted.
+    ///Constraint: maxLength=32, pattern=`^[a-z_][a-z0-9_-]{0,31}$`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user: Option<String>,
 }
 impl ExecSandboxRequest {
     /// Construct this request with every required wire field.
@@ -1053,6 +1060,7 @@ impl ExecSandboxRequest {
             command,
             cwd: None,
             timeout_seconds: None,
+            user: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -1083,6 +1091,12 @@ impl ExecSandboxRequestBuilder {
     #[must_use]
     pub fn timeout_seconds(mut self, timeout_seconds: i32) -> Self {
         self.value.timeout_seconds = Some(timeout_seconds);
+        self
+    }
+    #[doc = concat!("Set the optional `", "user", "` request field.")]
+    #[must_use]
+    pub fn user(mut self, user: String) -> Self {
+        self.value.user = Some(user);
         self
     }
     /// Finish building the request model.
