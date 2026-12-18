@@ -185,7 +185,7 @@ pub struct VirtualPrivateCloudRouteResource {
     ///The peering that wrote the route, null for a tenant route.
     pub virtual_private_cloud_peering_id: Option<VirtualPrivateCloudPeeringId>,
 }
-///Who put the route there. A `tenant` route is created and deleted by the project; a `peering` route is installed by an active peering and removed with it.
+///Who put the route there. A `tenant` route is created and deleted by the project; a `peering` route is installed by an active peering and removed with it; a `platform_lease` route is installed by a platform network interface prefix lease (such as a VPC-native Kubernetes Pod CIDR) and removed with it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum VirtualPrivateCloudRouteType {
     #[default]
@@ -193,12 +193,15 @@ pub enum VirtualPrivateCloudRouteType {
     Tenant,
     #[serde(rename = "peering")]
     Peering,
+    #[serde(rename = "platform_lease")]
+    PlatformLease,
 }
 impl VirtualPrivateCloudRouteType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Tenant => "tenant",
             Self::Peering => "peering",
+            Self::PlatformLease => "platform_lease",
         }
     }
 }

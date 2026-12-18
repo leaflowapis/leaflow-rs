@@ -961,12 +961,92 @@ pub struct CreateSSHKeyRequestBody {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ExchangeServiceAccountTokenRequestBody {
-    ///Compact EdDSA JWS signed with an active key of the service account
+    ///Compact EdDSA JWS signed with an active key of the service account (required for `jwt-bearer`)
     ///Constraint: minLength=1, maxLength=8192
-    pub assertion: String,
-    ///Must be `urn:ietf:params:oauth:grant-type:jwt-bearer`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assertion: Option<String>,
+    ///Either `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 key assertion) or `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 OIDC workload identity).
     ///Constraint: minLength=1, maxLength=128
     pub grant_type: String,
+    ///Target Leaflow project UUID (required for `token-exchange`)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_id: Option<uuid::Uuid>,
+    ///Target IAM ServiceAccount UUID bound by a federated trust policy (required for `token-exchange`)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_account_id: Option<uuid::Uuid>,
+    ///Compact OIDC JWT issued by a trusted Workload Identity Provider (required for `token-exchange`)
+    ///Constraint: minLength=1, maxLength=8192
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject_token: Option<String>,
+    ///Must be `urn:ietf:params:oauth:token-type:jwt` (required for `token-exchange`)
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject_token_type: Option<String>,
+}
+impl ExchangeServiceAccountTokenRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(grant_type: String) -> Self {
+        Self {
+            grant_type,
+            assertion: None,
+            project_id: None,
+            service_account_id: None,
+            subject_token: None,
+            subject_token_type: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(grant_type: String) -> ExchangeServiceAccountTokenRequestBodyBuilder {
+        ExchangeServiceAccountTokenRequestBodyBuilder::new(grant_type)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct ExchangeServiceAccountTokenRequestBodyBuilder {
+    value: ExchangeServiceAccountTokenRequestBody,
+}
+impl ExchangeServiceAccountTokenRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(grant_type: String) -> Self {
+        Self {
+            value: ExchangeServiceAccountTokenRequestBody::new(grant_type),
+        }
+    }
+    #[doc = concat!("Set the optional `", "assertion", "` request field.")]
+    #[must_use]
+    pub fn assertion(mut self, assertion: String) -> Self {
+        self.value.assertion = Some(assertion);
+        self
+    }
+    #[doc = concat!("Set the optional `", "project_id", "` request field.")]
+    #[must_use]
+    pub fn project_id(mut self, project_id: uuid::Uuid) -> Self {
+        self.value.project_id = Some(project_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "service_account_id", "` request field.")]
+    #[must_use]
+    pub fn service_account_id(mut self, service_account_id: uuid::Uuid) -> Self {
+        self.value.service_account_id = Some(service_account_id);
+        self
+    }
+    #[doc = concat!("Set the optional `", "subject_token", "` request field.")]
+    #[must_use]
+    pub fn subject_token(mut self, subject_token: String) -> Self {
+        self.value.subject_token = Some(subject_token);
+        self
+    }
+    #[doc = concat!("Set the optional `", "subject_token_type", "` request field.")]
+    #[must_use]
+    pub fn subject_token_type(mut self, subject_token_type: String) -> Self {
+        self.value.subject_token_type = Some(subject_token_type);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> ExchangeServiceAccountTokenRequestBody {
+        self.value
+    }
 }
 ///What an invitation states before it is accepted. It carries neither the invitation id nor the full recipient address; the invitations listed against the current account are returned by `list-invitations`
 #[derive(Debug, Clone, Deserialize, Serialize)]
