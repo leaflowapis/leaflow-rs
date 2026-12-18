@@ -511,6 +511,11 @@ pub enum AcceptTicketApiError {
 pub enum AckEventsApiError {
     Default(Error),
 }
+///Typed error responses for `adjust-backfill`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum AdjustBackfillApiError {
+    Default(Error),
+}
 ///Typed error responses for `assign-match`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum AssignMatchApiError {
@@ -944,6 +949,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(AckEventsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Incrementally adjust backfill open slots
+    ///
+    /// Applies signed per-team open-slot deltas (such as +1 when a player leaves a live match) without requiring full snapshot replacement or optimistic version retries. Transitions `on_full=standby` backfills seamlessly between `standby` and `open`.
+    ///
+    /// `POST /api/v1/backfills/{backfillId}:adjust`
+    pub async fn adjust_backfill(
+        &self,
+        backfill_id: impl AsRef<str>,
+        request: AdjustBackfillRequest,
+    ) -> Result<Backfill, ApiOpError<AdjustBackfillApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/backfills/{}:adjust",
+                __pct_encode_path_segment(backfill_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<AdjustBackfillApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(AdjustBackfillApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3138,12 +3231,13 @@ impl HttpClient {
     }
     /// Heartbeat a backfill request
     ///
-    /// Refreshes the liveness timestamp of an open backfill request.
+    /// Refreshes the liveness timestamp of an active backfill request and optionally slides its expiration deadline forward.
     ///
     /// `POST /api/v1/backfills/{backfillId}:heartbeat`
     pub async fn heartbeat_backfill(
         &self,
         backfill_id: impl AsRef<str>,
+        request: Option<HeartbeatBackfillRequest>,
     ) -> Result<Backfill, ApiOpError<HeartbeatBackfillApiError>> {
         let request_url = format!(
             "{}{}",
@@ -3154,7 +3248,13 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(request) = request {
+            req = req
+                .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+                .header("content-type", "application/json");
+        } else {
+            req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -3221,9 +3321,9 @@ impl HttpClient {
             }))
         }
     }
-    /// List open backfills
+    /// List active backfills
     ///
-    /// Lists currently open backfill requests for a queue, optionally filtered by partition key, game session ID, or mode.
+    /// Lists currently open backfill requests for a queue (and optionally backfills in standby), filtered by partition key, game session ID, or mode.
     ///
     /// `GET /api/v1/backfills`
     pub async fn list_backfills(
@@ -3232,6 +3332,7 @@ impl HttpClient {
         partition_key: Option<impl AsRef<str>>,
         session_id: Option<impl AsRef<str>>,
         mode: Option<BackfillMode>,
+        include_standby: Option<bool>,
         limit: Option<i64>,
     ) -> Result<BackfillList, ApiOpError<ListBackfillsApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/backfills");
@@ -3247,6 +3348,9 @@ impl HttpClient {
             }
             if let Some(v) = mode {
                 query_params.push(("mode".to_string(), v.to_string()));
+            }
+            if let Some(v) = include_standby {
+                query_params.push(("include_standby".to_string(), v.to_string()));
             }
             if let Some(v) = limit {
                 query_params.push(("limit".to_string(), v.to_string()));

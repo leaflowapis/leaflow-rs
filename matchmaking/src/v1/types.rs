@@ -170,6 +170,9 @@ pub struct Ticket {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attributes: Option<AttributeMap>,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Game session IDs excluded from backfill matching for this ticket.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_session_ids: Option<Vec<String>>,
     pub expires_at: chrono::DateTime<chrono::Utc>,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -355,6 +358,9 @@ impl SimulateProfileRequestBuilder {
 pub struct SimulationTicket {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attributes: Option<AttributeMap>,
+    ///Constraint: maxItems=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_session_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub members: Option<Vec<Member>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -389,6 +395,9 @@ pub struct SimulationBackfill {
     pub session_id: Option<String>,
     ///Constraint: minItems=1
     pub teams: Vec<BackfillTeam>,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wait_seconds: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RuleTemplateList {
@@ -720,6 +729,9 @@ pub struct Match {
     pub resolved_attributes: Option<AttributeMap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_region: Option<String>,
+    ///Target game session ID for backfill patches or assigned matches.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
     pub state: MatchState,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub team_avg_deltas: Option<MatchTeamAvgDeltas>,
@@ -1079,6 +1091,10 @@ pub struct DeleteEnablementResponse {
 pub struct CreateTicketRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attributes: Option<AttributeMap>,
+    ///Optional list of game session IDs that this ticket must not be backfilled into (for example, a room the player just left).
+    ///Constraint: maxItems=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_session_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub members: Option<Vec<Member>>,
     ///Constraint: maxLength=128
@@ -1106,6 +1122,7 @@ impl CreateTicketRequest {
         Self {
             queue_ids,
             attributes: None,
+            exclude_session_ids: None,
             members: None,
             partition_key: None,
             payload: None,
@@ -1137,6 +1154,12 @@ impl CreateTicketRequestBuilder {
     #[must_use]
     pub fn attributes(mut self, attributes: AttributeMap) -> Self {
         self.value.attributes = Some(attributes);
+        self
+    }
+    #[doc = concat!("Set the optional `", "exclude_session_ids", "` request field.")]
+    #[must_use]
+    pub fn exclude_session_ids(mut self, exclude_session_ids: Vec<String>) -> Self {
+        self.value.exclude_session_ids = Some(exclude_session_ids);
         self
     }
     #[doc = concat!("Set the optional `", "members", "` request field.")]
@@ -2263,6 +2286,8 @@ pub struct CreateBackfillRequest {
     pub heartbeat_timeout_seconds: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<JsonObject>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub on_full: Option<BackfillOnFull>,
     ///Constraint: maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub partition_key: Option<String>,
@@ -2289,6 +2314,7 @@ impl CreateBackfillRequest {
             backfill_id: None,
             heartbeat_timeout_seconds: None,
             metadata: None,
+            on_full: None,
             partition_key: None,
             region: None,
             ttl_seconds: None,
@@ -2342,6 +2368,12 @@ impl CreateBackfillRequestBuilder {
         self.value.metadata = Some(metadata);
         self
     }
+    #[doc = concat!("Set the optional `", "on_full", "` request field.")]
+    #[must_use]
+    pub fn on_full(mut self, on_full: BackfillOnFull) -> Self {
+        self.value.on_full = Some(on_full);
+        self
+    }
     #[doc = concat!("Set the optional `", "partition_key", "` request field.")]
     #[must_use]
     pub fn partition_key(mut self, partition_key: String) -> Self {
@@ -2368,15 +2400,21 @@ impl CreateBackfillRequestBuilder {
 ///Configures automatic or manual backfill behavior for matches produced by a profile.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BackfillPolicy {
+    ///Optional heartbeat liveness timeout in seconds inherited by automatically created backfill sessions.
+    ///Constraint: minimum=5, maximum=600
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_heartbeat_timeout_seconds: Option<i32>,
     ///Lifetime in seconds for automatically created backfill sessions.
-    ///Constraint: minimum=5, maximum=3600
+    ///Constraint: minimum=5, maximum=7200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_ttl_seconds: Option<i32>,
-    ///Minimum open slots required in a partial match to trigger automatic backfill.
-    ///Constraint: minimum=1
+    ///Minimum open slots required in a new match to trigger automatic backfill (defaults to 1 when on_full is fulfill, 0 when standby).
+    ///Constraint: minimum=0
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_open_slots: Option<i32>,
     pub mode: BackfillMode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub on_full: Option<BackfillOnFull>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<BackfillPriority>,
 }
@@ -2425,10 +2463,26 @@ pub struct Backfill {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heartbeat_timeout_seconds: Option<i32>,
     pub initial_open_slots: i32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_applied_match_id: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub last_filled_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     pub last_heartbeat_at: chrono::DateTime<chrono::Utc>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<JsonObject>,
     pub mode: BackfillMode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub on_full: Option<BackfillOnFull>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub opened_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     pub partition_key: String,
     pub project_id: String,
     pub queue_id: String,
@@ -2479,10 +2533,11 @@ pub struct BackfillTeamRoleCounts {
     pub additional_properties: std::collections::BTreeMap<String, i32>,
 }
 /**Backfill session lifecycle state:
-- `pending_activation` — Created automatically for a partial match and waiting for game-server assignment before opening.
+- `pending_activation` — Created automatically for a match and waiting for game-server assignment before opening.
 - `open` — Actively accepting matching tickets into open slots.
 - `locked` — Temporarily reserved while a backfill patch is being finalized.
-- `fulfilled` — All open slots have been filled.
+- `standby` — Non-terminal full state when `on_full` is `standby`; keeps liveness via heartbeats and reopens via `PATCH` or `:adjust` when slots open.
+- `fulfilled` — Terminal state when `on_full` is `fulfill` after all open slots have been filled.
 - `closed` — Explicitly stopped by the game server (`DELETE /api/v1/backfills/{backfillId}`).
 - `expired` — Closed automatically after exceeding `expires_at` or `heartbeat_timeout_seconds`.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -2494,6 +2549,8 @@ pub enum BackfillState {
     Open,
     #[serde(rename = "locked")]
     Locked,
+    #[serde(rename = "standby")]
+    Standby,
     #[serde(rename = "fulfilled")]
     Fulfilled,
     #[serde(rename = "closed")]
@@ -2507,6 +2564,7 @@ impl BackfillState {
             Self::PendingActivation => "pending_activation",
             Self::Open => "open",
             Self::Locked => "locked",
+            Self::Standby => "standby",
             Self::Fulfilled => "fulfilled",
             Self::Closed => "closed",
             Self::Expired => "expired",
@@ -2519,6 +2577,35 @@ impl ::std::fmt::Display for BackfillState {
     }
 }
 impl AsRef<str> for BackfillState {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/**Behavior when all open slots reach 0:
+- `fulfill` — Enters terminal `fulfilled` state once all open slots are filled (default).
+- `standby` — Enters non-terminal `standby` state so drop-in/drop-out game sessions stay alive via heartbeats and reopen via `PATCH` or `:adjust` whenever players leave.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum BackfillOnFull {
+    #[default]
+    #[serde(rename = "fulfill")]
+    Fulfill,
+    #[serde(rename = "standby")]
+    Standby,
+}
+impl BackfillOnFull {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Fulfill => "fulfill",
+            Self::Standby => "standby",
+        }
+    }
+}
+impl ::std::fmt::Display for BackfillOnFull {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for BackfillOnFull {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -2726,6 +2813,59 @@ pub struct JsonObject {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AdjustBackfillRequest {
+    ///Optional idempotency token preventing duplicate application on retries.
+    ///Constraint: pattern=`^[A-Za-z0-9._-]{1,128}$`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
+    ///Constraint: minItems=1
+    pub teams: Vec<BackfillTeamDelta>,
+}
+impl AdjustBackfillRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(teams: Vec<BackfillTeamDelta>) -> Self {
+        Self {
+            teams,
+            request_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(teams: Vec<BackfillTeamDelta>) -> AdjustBackfillRequestBuilder {
+        AdjustBackfillRequestBuilder::new(teams)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct AdjustBackfillRequestBuilder {
+    value: AdjustBackfillRequest,
+}
+impl AdjustBackfillRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(teams: Vec<BackfillTeamDelta>) -> Self {
+        Self {
+            value: AdjustBackfillRequest::new(teams),
+        }
+    }
+    #[doc = concat!("Set the optional `", "request_id", "` request field.")]
+    #[must_use]
+    pub fn request_id(mut self, request_id: String) -> Self {
+        self.value.request_id = Some(request_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> AdjustBackfillRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BackfillTeamDelta {
+    ///Constraint: minLength=1
+    pub name: String,
+    ///Signed delta applied to `open_slots` (for example, +1 when a player leaves or -1 on out-of-band join); `occupied` adjusts inversely within `[0, capacity]`.
+    pub open_slots_delta: i32,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AcceptTicketRequest {
     pub decision: AcceptDecision,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2799,6 +2939,10 @@ pub struct AbortMatchRequest {
     ///Constraint: maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failed_region: Option<String>,
+    ///Optional game session ID to add to requeued tickets' exclude_session_ids so they are not immediately matched back into the same session.
+    ///Constraint: maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failed_session_id: Option<String>,
     ///Constraint: maxLength=128
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
@@ -2951,6 +3095,13 @@ impl AsRef<str> for EnablementFailureReason {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct HeartbeatBackfillRequest {
+    ///Optional sliding TTL window in seconds; when set, monotonically extends `expires_at` to at least `now + extend_ttl_seconds`.
+    ///Constraint: minimum=5, maximum=7200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extend_ttl_seconds: Option<i32>,
 }
 ///Aggregated matchmaking funnel, wait latency, match quality (`avg_quality_score` on 0–100, `avg_fill_rate` on 0–1), acceptance, backfill efficiency, and metered usage (`entity_packages`, `compute_us`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
