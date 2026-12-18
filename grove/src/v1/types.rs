@@ -25,25 +25,17 @@ mod tri_state_serde {
 pub struct WorkloadIdentityListResponseBody {
     pub items: Vec<WorkloadIdentityBindingResource>,
     pub oidc_issuer_url: Option<String>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub provider_id: Option<Option<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkloadIdentityBindingResource {
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub description: String,
     pub iam_service_account_id: uuid::Uuid,
+    pub iam_service_account_name: String,
     pub id: uuid::Uuid,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub namespace: Option<String>,
-    pub provider_id: uuid::Uuid,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub service_account_name: Option<String>,
-    pub subject: String,
+    pub namespace: String,
+    pub service_account_name: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateNodePoolRequestBody {
@@ -2030,6 +2022,14 @@ pub struct DrainNodeRequestBody {
 pub struct ScaleNodePoolRequestBody {
     ///Constraint: minimum=0, maximum=500
     pub desired_count: i64,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateWorkloadIdentityRequestBody {
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub iam_service_account_id: Option<uuid::Uuid>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpgradeClusterRequestBody {

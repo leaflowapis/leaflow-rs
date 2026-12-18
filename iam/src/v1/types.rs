@@ -21,6 +21,82 @@ mod tri_state_serde {
         T::deserialize(de).map(Some)
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateOIDCProviderRequestBody {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_audiences: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claim_conditions: Option<ClaimConditionsMap>,
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Set inline RFC 7517 JWKS JSON or `null` to clear it. Mutually exclusive with `jwks_uri`.
+    ///Constraint: maxLength=65536
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub jwks_json: Option<Option<String>>,
+    ///Set an explicit JWKS URL or `null` to clear it. Mutually exclusive with `jwks_json`.
+    ///Constraint: maxLength=512
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub jwks_uri: Option<Option<String>>,
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<UpdateOIDCProviderRequestBodyStatus>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum UpdateOIDCProviderRequestBodyStatus {
+    #[default]
+    #[serde(rename = "ACTIVE")]
+    Active,
+    #[serde(rename = "DISABLED")]
+    Disabled,
+}
+impl UpdateOIDCProviderRequestBodyStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Active => "ACTIVE",
+            Self::Disabled => "DISABLED",
+        }
+    }
+}
+impl ::std::fmt::Display for UpdateOIDCProviderRequestBodyStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for UpdateOIDCProviderRequestBodyStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ServiceAccountFederationListResponseBody {
+    pub items: Vec<ServiceAccountFederationResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ServiceAccountFederationResource {
+    pub claim_conditions: ClaimConditionsMap,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_by: Option<String>,
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub name: String,
+    pub project_id: uuid::Uuid,
+    pub provider_id: uuid::Uuid,
+    pub service_account_id: uuid::Uuid,
+    pub subject: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RoleListResponseBody {
     pub items: Option<Vec<RoleResource>>,
@@ -119,6 +195,52 @@ pub struct PermissionResource {
 pub struct OwnershipTransferResponseBody {
     pub from: MemberResource,
     pub to: MemberResource,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OIDCProviderListResponseBody {
+    pub items: Vec<OIDCProviderResource>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OIDCProviderResource {
+    pub allowed_audiences: Vec<String>,
+    pub claim_conditions: ClaimConditionsMap,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_by: Option<String>,
+    pub description: String,
+    pub id: uuid::Uuid,
+    pub issuer_url: String,
+    pub jwks_json: Option<String>,
+    pub jwks_uri: Option<String>,
+    pub name: String,
+    pub project_id: uuid::Uuid,
+    pub status: OIDCProviderResourceStatus,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum OIDCProviderResourceStatus {
+    #[default]
+    #[serde(rename = "ACTIVE")]
+    Active,
+    #[serde(rename = "DISABLED")]
+    Disabled,
+}
+impl OIDCProviderResourceStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Active => "ACTIVE",
+            Self::Disabled => "DISABLED",
+        }
+    }
+}
+impl ::std::fmt::Display for OIDCProviderResourceStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for OIDCProviderResourceStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MembershipResource {
@@ -716,6 +838,166 @@ impl AsRef<str> for CreateServiceAccountKeyRequestBodyOrigin {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateServiceAccountFederationRequestBody {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claim_conditions: Option<ClaimConditionsMap>,
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    pub provider_id: uuid::Uuid,
+    ///Exact external JWT `sub` or a restricted trailing `*` prefix pattern.
+    ///Constraint: minLength=1, maxLength=512
+    pub subject: String,
+}
+impl CreateServiceAccountFederationRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String, provider_id: uuid::Uuid, subject: String) -> Self {
+        Self {
+            name,
+            provider_id,
+            subject,
+            claim_conditions: None,
+            description: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        name: String,
+        provider_id: uuid::Uuid,
+        subject: String,
+    ) -> CreateServiceAccountFederationRequestBodyBuilder {
+        CreateServiceAccountFederationRequestBodyBuilder::new(name, provider_id, subject)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateServiceAccountFederationRequestBodyBuilder {
+    value: CreateServiceAccountFederationRequestBody,
+}
+impl CreateServiceAccountFederationRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String, provider_id: uuid::Uuid, subject: String) -> Self {
+        Self {
+            value: CreateServiceAccountFederationRequestBody::new(name, provider_id, subject),
+        }
+    }
+    #[doc = concat!("Set the optional `", "claim_conditions", "` request field.")]
+    #[must_use]
+    pub fn claim_conditions(mut self, claim_conditions: ClaimConditionsMap) -> Self {
+        self.value.claim_conditions = Some(claim_conditions);
+        self
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateServiceAccountFederationRequestBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateOIDCProviderRequestBody {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_audiences: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claim_conditions: Option<ClaimConditionsMap>,
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=512
+    pub issuer_url: String,
+    ///Optional inline RFC 7517 JWKS JSON for private issuers without a public discovery endpoint. Mutually exclusive with `jwks_uri`.
+    ///Constraint: minLength=1, maxLength=65536
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub jwks_json: Option<String>,
+    ///Optional explicit HTTPS JWKS URL overriding OIDC discovery. Mutually exclusive with `jwks_json`.
+    ///Constraint: minLength=1, maxLength=512
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub jwks_uri: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+}
+impl CreateOIDCProviderRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(issuer_url: String, name: String) -> Self {
+        Self {
+            issuer_url,
+            name,
+            allowed_audiences: None,
+            claim_conditions: None,
+            description: None,
+            jwks_json: None,
+            jwks_uri: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(issuer_url: String, name: String) -> CreateOIDCProviderRequestBodyBuilder {
+        CreateOIDCProviderRequestBodyBuilder::new(issuer_url, name)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreateOIDCProviderRequestBodyBuilder {
+    value: CreateOIDCProviderRequestBody,
+}
+impl CreateOIDCProviderRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(issuer_url: String, name: String) -> Self {
+        Self {
+            value: CreateOIDCProviderRequestBody::new(issuer_url, name),
+        }
+    }
+    #[doc = concat!("Set the optional `", "allowed_audiences", "` request field.")]
+    #[must_use]
+    pub fn allowed_audiences(mut self, allowed_audiences: Vec<String>) -> Self {
+        self.value.allowed_audiences = Some(allowed_audiences);
+        self
+    }
+    #[doc = concat!("Set the optional `", "claim_conditions", "` request field.")]
+    #[must_use]
+    pub fn claim_conditions(mut self, claim_conditions: ClaimConditionsMap) -> Self {
+        self.value.claim_conditions = Some(claim_conditions);
+        self
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "jwks_json", "` request field.")]
+    #[must_use]
+    pub fn jwks_json(mut self, jwks_json: String) -> Self {
+        self.value.jwks_json = Some(jwks_json);
+        self
+    }
+    #[doc = concat!("Set the optional `", "jwks_uri", "` request field.")]
+    #[must_use]
+    pub fn jwks_uri(mut self, jwks_uri: String) -> Self {
+        self.value.jwks_uri = Some(jwks_uri);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreateOIDCProviderRequestBody {
+        self.value
+    }
+}
+///Map of external JWT claim name to allowed values. Conditions across keys are evaluated with logical AND; values within a key are evaluated with logical OR (exact match or single trailing `*` prefix).
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ClaimConditionsMap {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateMemberPermissionRequestBody {

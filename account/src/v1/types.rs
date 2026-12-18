@@ -965,7 +965,7 @@ pub struct ExchangeServiceAccountTokenRequestBody {
     ///Constraint: minLength=1, maxLength=8192
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assertion: Option<String>,
-    ///Either `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 key assertion) or `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 OIDC workload identity).
+    ///Either `urn:ietf:params:oauth:grant-type:jwt-bearer` (RFC 7523 key assertion) or `urn:ietf:params:oauth:grant-type:token-exchange` (RFC 8693 external OIDC federation).
     ///Constraint: minLength=1, maxLength=128
     pub grant_type: String,
     ///Target Leaflow project UUID (required for `token-exchange`)
@@ -974,7 +974,7 @@ pub struct ExchangeServiceAccountTokenRequestBody {
     ///Target IAM ServiceAccount UUID bound by a federated trust policy (required for `token-exchange`)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub service_account_id: Option<uuid::Uuid>,
-    ///Compact OIDC JWT issued by a trusted Workload Identity Provider (required for `token-exchange`)
+    ///Compact OIDC JWT issued by a registered external OIDC provider (required for `token-exchange`)
     ///Constraint: minLength=1, maxLength=8192
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subject_token: Option<String>,
@@ -1074,6 +1074,9 @@ pub struct OAuthTokenResponseBody {
     pub expires_at: chrono::DateTime<chrono::Utc>,
     ///Seconds remaining before expiry
     pub expires_in: i64,
+    ///RFC 8693 issued token type identifier (present for `token-exchange` responses)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub issued_token_type: Option<String>,
     ///Always `Bearer`
     pub token_type: String,
 }

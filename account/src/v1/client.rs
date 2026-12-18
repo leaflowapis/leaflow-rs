@@ -1142,13 +1142,14 @@ impl HttpClient {
             }))
         }
     }
-    /// Exchange a service account JWT assertion for a scoped token
+    /// Exchange a service account assertion or external OIDC JWT for a scoped token
     ///
-    /// No bearer token required. Authenticates a service account using an RFC 7523 JWT bearer assertion signed with an active Ed25519 key registered on that service account, and returns a standard scoped token for the owning project.
+    /// No bearer token required. Authenticates a service account and returns a standard short-lived scoped token for its owning project via either:
     ///
-    /// Accepts either `application/json` or `application/x-www-form-urlencoded`. The assertion must be a compact `EdDSA` JWS whose `kid` header names an active, unexpired key of the service account, whose `iss` and `sub` equal the service account id, whose `aud` exactly matches this token endpoint URL, and whose lifetime (`exp - iat`) does not exceed 300 seconds.
+    /// - **RFC 7523 JWT-Bearer (`urn:ietf:params:oauth:grant-type:jwt-bearer`)**: supply `assertion`, a compact `EdDSA` JWS signed with an active key of the service account (`iss` and `sub` equal the service account id, `aud` equals this endpoint URL, lifetime <= 300s).
+    /// - **RFC 8693 OIDC Token Exchange (`urn:ietf:params:oauth:grant-type:token-exchange`)**: supply `subject_token`, `subject_token_type` (`urn:ietf:params:oauth:token-type:jwt`), `project_id`, and `service_account_id` for a registered external OIDC provider and matching federated trust policy.
     ///
-    /// Any verification or account-state failure answers 401 `INVALID_GRANT`. Excess requests per key or service account answer 429.
+    /// Accepts either `application/json` or `application/x-www-form-urlencoded`. Any verification, policy, or account-state failure answers 401 `INVALID_GRANT`. Excess requests answer 429.
     ///
     /// `POST /api/v1/oauth/token`
     pub async fn exchange_service_account_token(

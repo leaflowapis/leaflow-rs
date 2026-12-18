@@ -365,6 +365,11 @@ pub enum CreateApplicationApiError {
 pub enum CreateMemberPermissionApiError {
     Default(Error),
 }
+///Typed error responses for `create-oidc-provider`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateOidcProviderApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-role`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateRoleApiError {
@@ -373,6 +378,11 @@ pub enum CreateRoleApiError {
 ///Typed error responses for `create-service-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateServiceAccountApiError {
+    Default(Error),
+}
+///Typed error responses for `create-service-account-federation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreateServiceAccountFederationApiError {
     Default(Error),
 }
 ///Typed error responses for `create-service-account-key`. One variant per declared non-2xx response.
@@ -400,6 +410,11 @@ pub enum DeleteApplicationApiError {
 pub enum DeleteMemberPermissionApiError {
     Default(Error),
 }
+///Typed error responses for `delete-oidc-provider`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteOidcProviderApiError {
+    Default(Error),
+}
 ///Typed error responses for `delete-project`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteProjectApiError {
@@ -415,6 +430,11 @@ pub enum DeleteRoleApiError {
 pub enum DeleteServiceAccountApiError {
     Default(Error),
 }
+///Typed error responses for `delete-service-account-federation`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeleteServiceAccountFederationApiError {
+    Default(Error),
+}
 ///Typed error responses for `disable-service-account`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DisableServiceAccountApiError {
@@ -428,6 +448,11 @@ pub enum EnableServiceAccountApiError {
 ///Typed error responses for `get-application`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetApplicationApiError {
+    Default(Error),
+}
+///Typed error responses for `get-oidc-provider`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetOidcProviderApiError {
     Default(Error),
 }
 ///Typed error responses for `get-project`. One variant per declared non-2xx response.
@@ -480,6 +505,11 @@ pub enum ListMemberPermissionsApiError {
 pub enum ListMembersApiError {
     Default(Error),
 }
+///Typed error responses for `list-oidc-providers`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListOidcProvidersApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-permissions`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListPermissionsApiError {
@@ -493,6 +523,11 @@ pub enum ListQuotasApiError {
 ///Typed error responses for `list-roles`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListRolesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-service-account-federations`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListServiceAccountFederationsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-service-account-keys`. One variant per declared non-2xx response.
@@ -568,6 +603,11 @@ pub enum TransferProjectOwnershipApiError {
 ///Typed error responses for `update-application`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateApplicationApiError {
+    Default(Error),
+}
+///Typed error responses for `update-oidc-provider`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateOidcProviderApiError {
     Default(Error),
 }
 ///Typed error responses for `update-project`. One variant per declared non-2xx response.
@@ -859,6 +899,90 @@ impl HttpClient {
             }))
         }
     }
+    /// Register an external OIDC provider
+    ///
+    /// Registers a trusted external OIDC issuer (such as GitHub Actions, GitLab CI, or an external Kubernetes cluster) for RFC 8693 service account token exchange.
+    ///
+    /// By default, signing keys are discovered via `/.well-known/openid-configuration`. Supply either `jwks_uri` (explicit remote JWKS URL) or `jwks_json` (inline RFC 7517 JWKS for private issuers), never both.
+    ///
+    /// Requires `iam:service_accounts.manage`.
+    ///
+    /// `POST /api/v1/oidc-providers`
+    pub async fn create_oidc_provider(
+        &self,
+        request: CreateOIDCProviderRequestBody,
+    ) -> Result<OIDCProviderResource, ApiOpError<CreateOidcProviderApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/oidc-providers");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateOidcProviderApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateOidcProviderApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Create a role
     ///
     /// `POST /api/v1/roles`
@@ -1001,6 +1125,95 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(CreateServiceAccountApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Create a federated trust policy on a service account
+    ///
+    /// Authorizes an external OIDC subject (and optional claim conditions) issued by a registered OIDC provider to exchange JWTs for this service account. Requires `iam:service_accounts.manage`; binding an `ADMIN` service account additionally requires `OWNER` or `ADMIN`.
+    ///
+    /// `POST /api/v1/service-accounts/{serviceAccountId}/federations`
+    pub async fn create_service_account_federation(
+        &self,
+        service_account_id: impl AsRef<str>,
+        request: CreateServiceAccountFederationRequestBody,
+    ) -> Result<ServiceAccountFederationResource, ApiOpError<CreateServiceAccountFederationApiError>>
+    {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/service-accounts/{}/federations",
+                __pct_encode_path_segment(service_account_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 201u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "201",
+                )),
+            }))
+        } else {
+            let typed: Option<CreateServiceAccountFederationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreateServiceAccountFederationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1443,6 +1656,80 @@ impl HttpClient {
             }))
         }
     }
+    /// Delete an external OIDC provider
+    ///
+    /// Disables and soft-deletes the provider together with all federated trust policies referencing it. Requires `iam:service_accounts.manage`.
+    ///
+    /// `DELETE /api/v1/oidc-providers/{providerId}`
+    pub async fn delete_oidc_provider(
+        &self,
+        provider_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteOidcProviderApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/oidc-providers/{}",
+                __pct_encode_path_segment(provider_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteOidcProviderApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteOidcProviderApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Delete a project
     ///
     /// Only the owner can do this, and it cannot be undone. The project enters DELETING and each service begins removing the resources under it. The project itself remains readable afterwards, answering that it is gone rather than 404.
@@ -1658,6 +1945,82 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeleteServiceAccountApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a federated trust policy of a service account
+    ///
+    /// Revokes and soft-deletes the federated trust policy immediately. Requires `iam:service_accounts.manage`.
+    ///
+    /// `DELETE /api/v1/service-accounts/{serviceAccountId}/federations/{federationId}`
+    pub async fn delete_service_account_federation(
+        &self,
+        service_account_id: impl AsRef<str>,
+        federation_id: impl AsRef<str>,
+    ) -> Result<(), ApiOpError<DeleteServiceAccountFederationApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/service-accounts/{}/federations/{}",
+                __pct_encode_path_segment(service_account_id.as_ref()),
+                __pct_encode_path_segment(federation_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            req = req.header(name, value);
+        }
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "204",
+                )),
+            }))
+        } else {
+            let typed: Option<DeleteServiceAccountFederationApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeleteServiceAccountFederationApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1912,6 +2275,90 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetApplicationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Get an external OIDC provider
+    ///
+    /// Visible to any project member.
+    ///
+    /// `GET /api/v1/oidc-providers/{providerId}`
+    pub async fn get_oidc_provider(
+        &self,
+        provider_id: impl AsRef<str>,
+    ) -> Result<OIDCProviderResource, ApiOpError<GetOidcProviderApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/oidc-providers/{}",
+                __pct_encode_path_segment(provider_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetOidcProviderApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetOidcProviderApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2776,6 +3223,82 @@ impl HttpClient {
             }))
         }
     }
+    /// List external OIDC providers in the current project
+    ///
+    /// Lists active external OIDC identity providers registered for federated service account authentication. Visible to any project member.
+    ///
+    /// `GET /api/v1/oidc-providers`
+    pub async fn list_oidc_providers(
+        &self,
+    ) -> Result<OIDCProviderListResponseBody, ApiOpError<ListOidcProvidersApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/oidc-providers");
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListOidcProvidersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListOidcProvidersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// List every permission the platform can grant
     ///
     /// Each service registers the permissions it enforces with IAM at start-up, so this is the platform-wide list rather than the permissions of IAM alone. **IAM does not decide anything with it** — each service decides using the caller's grant together with the permissions compiled into its own binary, and this list only serves to render the choices. A service that has never started does not appear here.
@@ -2982,6 +3505,103 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListRolesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List federated trust policies of a service account
+    ///
+    /// Lists active external OIDC trust policies bound to this service account. Visible to any project member.
+    ///
+    /// `GET /api/v1/service-accounts/{serviceAccountId}/federations`
+    pub async fn list_service_account_federations(
+        &self,
+        service_account_id: impl AsRef<str>,
+        provider_id: Option<impl AsRef<str>>,
+    ) -> Result<
+        ServiceAccountFederationListResponseBody,
+        ApiOpError<ListServiceAccountFederationsApiError>,
+    > {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/service-accounts/{}/federations",
+                __pct_encode_path_segment(service_account_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = provider_id {
+                query_params.push(("provider_id".to_string(), v.as_ref().to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListServiceAccountFederationsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListServiceAccountFederationsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4311,6 +4931,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateApplicationApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update an external OIDC provider
+    ///
+    /// Updates provider metadata, allowed audiences, JWKS configuration, claim conditions, or active status. The `issuer_url` cannot be changed after creation. Requires `iam:service_accounts.manage`.
+    ///
+    /// `PATCH /api/v1/oidc-providers/{providerId}`
+    pub async fn update_oidc_provider(
+        &self,
+        provider_id: impl AsRef<str>,
+        request: UpdateOIDCProviderRequestBody,
+    ) -> Result<OIDCProviderResource, ApiOpError<UpdateOidcProviderApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/oidc-providers/{}",
+                __pct_encode_path_segment(provider_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateOidcProviderApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateOidcProviderApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
