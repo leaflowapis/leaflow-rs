@@ -1061,8 +1061,6 @@ pub struct LoadBalancerTarget {
     pub subnet_id: SubnetId,
     pub target_type: LoadBalancerTargetType,
     pub updated_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=0, maximum=256
-    pub weight: i32,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum LoadBalancerTargetType {
@@ -1122,6 +1120,7 @@ pub struct LoadBalancerListResponseBody {
     pub items: Vec<LoadBalancer>,
     pub pagination: OffsetPagination,
 }
+///Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LoadBalancer {
     pub admin_state_up: bool,
@@ -3247,9 +3246,6 @@ pub struct NetworkInterfaceAddressLoadBalancerTargetInput {
     pub network_interface_address_id: NetworkInterfaceAddressId,
     ///Constraint: minimum=1, maximum=65535
     pub protocol_port: i32,
-    ///Constraint: minimum=0, maximum=256
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub weight: Option<i32>,
 }
 ///A backend target referenced by an explicit private IPv4 address in a subnet of the same virtual private cloud.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -3264,9 +3260,6 @@ pub struct IpAddressLoadBalancerTargetInput {
     ///Constraint: minimum=1, maximum=65535
     pub protocol_port: i32,
     pub subnet_id: SubnetId,
-    ///Constraint: minimum=0, maximum=256
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub weight: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateLoadBalancerRequestBody {
@@ -3340,7 +3333,7 @@ impl CreateLoadBalancerRequestBodyBuilder {
         self.value
     }
 }
-///Layer-4 network load balancer supporting TCP, UDP, and SCTP listeners.
+///Layer-4 Network Load Balancer (NLB) supporting TCP, UDP, and SCTP listeners.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum LoadBalancerType {
     #[default]
@@ -3501,7 +3494,7 @@ impl AsRef<str> for LoadBalancerProtocol {
         self.as_str()
     }
 }
-///Load distribution algorithm across healthy targets (`source_ip_port` uses 5-tuple hash affinity).
+///Load distribution algorithm across healthy targets (`source_ip_port` uses equal-cost 5-tuple hash affinity).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum LoadBalancerAlgorithm {
     #[default]
