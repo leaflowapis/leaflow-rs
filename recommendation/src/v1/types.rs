@@ -728,6 +728,170 @@ pub struct PatchUserFollowingRequest {
     pub remove: Option<FollowingSet>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MatchItemUsersResponse {
+    ///Audience scopes on the item; when non-empty, callers must enforce audience membership before delivery.
+    pub audiences: Vec<String>,
+    pub degraded: Vec<MatchDegradedReason>,
+    pub generated_at: chrono::DateTime<chrono::Utc>,
+    ///Constraint: minLength=1, maxLength=200
+    pub item_id: String,
+    pub languages: Vec<String>,
+    ///Restriction labels on the item; when non-empty, callers must enforce user entitlements before delivery.
+    pub restrictions: Vec<String>,
+    pub status: ItemStatus,
+    pub users: Vec<MatchedUser>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MatchedUser {
+    ///Timestamp of the user's most recent recorded activity, or null if only explicit follows/preferences exist.
+    pub last_active_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///1-based rank position in the returned list.
+    ///Constraint: minimum=1
+    pub rank: i64,
+    ///Match signals that qualified and boosted this user.
+    pub reasons: Vec<MatchUserReason>,
+    ///Calibrated relevance score in `[0, 1]`.
+    ///Constraint: minimum=0, maximum=1
+    pub score: f64,
+    ///Constraint: minLength=1, maxLength=200
+    pub user_id: String,
+}
+///Signal contributing to a user match.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MatchUserReason {
+    #[default]
+    #[serde(rename = "followed_author")]
+    FollowedAuthor,
+    #[serde(rename = "followed_topic")]
+    FollowedTopic,
+    #[serde(rename = "followed_tag")]
+    FollowedTag,
+    #[serde(rename = "semantic")]
+    Semantic,
+    #[serde(rename = "preferred_topic")]
+    PreferredTopic,
+    #[serde(rename = "preferred_tag")]
+    PreferredTag,
+    #[serde(rename = "collaborative")]
+    Collaborative,
+}
+impl MatchUserReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::FollowedAuthor => "followed_author",
+            Self::FollowedTopic => "followed_topic",
+            Self::FollowedTag => "followed_tag",
+            Self::Semantic => "semantic",
+            Self::PreferredTopic => "preferred_topic",
+            Self::PreferredTag => "preferred_tag",
+            Self::Collaborative => "collaborative",
+        }
+    }
+}
+impl ::std::fmt::Display for MatchUserReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MatchUserReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Partial degradation indicator explaining which retrieval source was pending or unavailable.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MatchDegradedReason {
+    #[default]
+    #[serde(rename = "semantic_pending")]
+    SemanticPending,
+    #[serde(rename = "semantic_unavailable")]
+    SemanticUnavailable,
+    #[serde(rename = "following_unavailable")]
+    FollowingUnavailable,
+    #[serde(rename = "preferences_unavailable")]
+    PreferencesUnavailable,
+}
+impl MatchDegradedReason {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::SemanticPending => "semantic_pending",
+            Self::SemanticUnavailable => "semantic_unavailable",
+            Self::FollowingUnavailable => "following_unavailable",
+            Self::PreferencesUnavailable => "preferences_unavailable",
+        }
+    }
+}
+impl ::std::fmt::Display for MatchDegradedReason {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MatchDegradedReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct MatchItemUsersRequest {
+    ///Only include users active within the last N days (1-90). Defaults to 30.
+    ///Constraint: minimum=1, maximum=90
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_within_days: Option<i64>,
+    ///Optional caller-supplied pool of up to 500 unique user identifiers to score and filter instead of dataset-wide retrieval.
+    ///Constraint: minItems=1, maxItems=500, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub candidate_user_ids: Option<Vec<String>>,
+    ///When `true` (default), excludes users who have already viewed or interacted with the item.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_interacted: Option<bool>,
+    ///Optional list of up to 1000 unique user identifiers to exclude from results.
+    ///Constraint: minItems=1, maxItems=1000, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_user_ids: Option<Vec<String>>,
+    ///Maximum number of matched users to return (1-500). Defaults to 50.
+    ///Constraint: minimum=1, maximum=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    ///Minimum calibrated relevance score in `[0, 1]`. Defaults to 0.
+    ///Constraint: minimum=0, maximum=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_score: Option<f64>,
+    ///Optional subset of retrieval sources to query. Omitting enables all eligible sources.
+    ///Constraint: minItems=1, maxItems=3, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sources: Option<Vec<MatchUserSource>>,
+}
+///Candidate retrieval source for item-to-user matching.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum MatchUserSource {
+    #[default]
+    #[serde(rename = "semantic")]
+    Semantic,
+    #[serde(rename = "following")]
+    Following,
+    #[serde(rename = "preferences")]
+    Preferences,
+}
+impl MatchUserSource {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Semantic => "semantic",
+            Self::Following => "following",
+            Self::Preferences => "preferences",
+        }
+    }
+}
+impl ::std::fmt::Display for MatchUserSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for MatchUserSource {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ItemStats {
     ///Average reported dwell duration in milliseconds across events carrying `dwell_ms > 0`.
     ///Constraint: minimum=0
@@ -1818,6 +1982,10 @@ pub struct ServingPolicy {
     ///Dampen repeated items from the same author within a single page.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub author_diversity: Option<bool>,
+    ///Minimum 24-hour reader target for recently published items (<24h) to receive relevance-gated home exploration guarantee (0 disables cold-start guarantee; requires `fresh_every > 0`).
+    ///Constraint: minimum=0, maximum=5000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cold_start_target_readers: Option<i64>,
     ///Reserve every Nth home position for a recently published item. Zero disables exploration.
     ///Constraint: minimum=0, maximum=50
     #[serde(skip_serializing_if = "Option::is_none")]

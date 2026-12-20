@@ -428,6 +428,11 @@ pub enum ListUserInteractionsApiError {
 pub enum ListUsersApiError {
     Default(Error),
 }
+///Typed error responses for `match-item-users`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum MatchItemUsersApiError {
+    Default(Error),
+}
 ///Typed error responses for `merge-users`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum MergeUsersApiError {
@@ -2983,6 +2988,114 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListUsersApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Match candidate users for an item
+    ///
+    /// Returns a ranked list of users most likely to be interested in a specific item, combining
+    /// content semantics, follower graphs, explicit topic/tag preferences, and collaborative signals
+    /// without mutating session state or recording impressions. Pass `{}` to use defaults.
+    ///
+    /// Eligibility and fail-closed safety:
+    /// - Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the item does not exist, is `withdrawn`,
+    ///   is expired, or is scheduled in the future (`published_at > now`).
+    /// - For `unlisted` items, matching is strictly restricted to direct author followers
+    ///   (`followed_author`); topic/tag followers, explicit preferences, and semantic discovery are
+    ///   excluded.
+    /// - If the response contains non-empty `restrictions` or `audiences`, callers MUST supply a
+    ///   pre-authorized `candidate_user_ids` list or enforce entitlement checks on the returned
+    ///   users before delivering notifications.
+    /// - If semantic indexing for a newly published item has not completed yet, the call still
+    ///   succeeds with social and preference matches and includes `"semantic_pending"` in
+    ///   `degraded`.
+    ///
+    /// `QUERY /api/v1/datasets/{datasetId}/items/{itemId}:matchUsers`
+    pub async fn match_item_users(
+        &self,
+        dataset_id: impl AsRef<str>,
+        item_id: impl AsRef<str>,
+        request: MatchItemUsersRequest,
+    ) -> Result<MatchItemUsersResponse, ApiOpError<MatchItemUsersApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/datasets/{}/items/{}:matchUsers",
+                __pct_encode_path_segment(dataset_id.as_ref()),
+                __pct_encode_path_segment(item_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.request(
+            reqwest::Method::from_bytes("QUERY".as_bytes()).expect("invalid HTTP method"),
+            request_url,
+        );
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<MatchItemUsersApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(MatchItemUsersApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
