@@ -591,6 +591,26 @@ pub struct MatchProfileList {
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OffsetPagination {
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    pub total_count: i64,
+}
+///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OffsetPagination2 {
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_count: Option<i64>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct MatchProfile {
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -884,73 +904,6 @@ impl ::std::fmt::Display for AcceptOutcome {
     }
 }
 impl AsRef<str> for AcceptOutcome {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct EventSinkWithSecret {
-    ///Generated HMAC-SHA256 signing secret returned once; store securely to verify `X-Leaflow-Signature`.
-    pub signing_secret: String,
-    pub sink: EventSink,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct EventSinkList {
-    pub items: Vec<EventSink>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OffsetPagination {
-    ///Constraint: minimum=1
-    pub page: i64,
-    ///Constraint: minimum=1
-    pub page_size: i64,
-    ///Constraint: minimum=0
-    pub total_count: i64,
-}
-///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OffsetPagination2 {
-    ///Constraint: minimum=1
-    pub page: i64,
-    ///Constraint: minimum=1
-    pub page_size: i64,
-    ///Constraint: minimum=0
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_count: Option<i64>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct EventSink {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub enabled: bool,
-    pub endpoint: String,
-    pub event_types: Vec<String>,
-    pub id: uuid::Uuid,
-    pub name: String,
-    pub project_id: uuid::Uuid,
-    pub queue_ids: Vec<String>,
-    pub r#type: EventSinkType,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum EventSinkType {
-    #[default]
-    #[serde(rename = "webhook")]
-    Webhook,
-}
-impl EventSinkType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Webhook => "webhook",
-        }
-    }
-}
-impl ::std::fmt::Display for EventSinkType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for EventSinkType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -3000,69 +2953,6 @@ pub struct CancelTicketRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateEventSinkRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    ///Constraint: maxLength=1024
-    pub endpoint: String,
-    ///Constraint: minItems=1
-    pub event_types: Vec<String>,
-    ///Constraint: minLength=1, maxLength=64
-    pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub queue_ids: Option<Vec<String>>,
-}
-impl CreateEventSinkRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(endpoint: String, event_types: Vec<String>, name: String) -> Self {
-        Self {
-            endpoint,
-            event_types,
-            name,
-            enabled: None,
-            queue_ids: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        endpoint: String,
-        event_types: Vec<String>,
-        name: String,
-    ) -> CreateEventSinkRequestBuilder {
-        CreateEventSinkRequestBuilder::new(endpoint, event_types, name)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateEventSinkRequestBuilder {
-    value: CreateEventSinkRequest,
-}
-impl CreateEventSinkRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(endpoint: String, event_types: Vec<String>, name: String) -> Self {
-        Self {
-            value: CreateEventSinkRequest::new(endpoint, event_types, name),
-        }
-    }
-    #[doc = concat!("Set the optional `", "enabled", "` request field.")]
-    #[must_use]
-    pub fn enabled(mut self, enabled: bool) -> Self {
-        self.value.enabled = Some(enabled);
-        self
-    }
-    #[doc = concat!("Set the optional `", "queue_ids", "` request field.")]
-    #[must_use]
-    pub fn queue_ids(mut self, queue_ids: Vec<String>) -> Self {
-        self.value.queue_ids = Some(queue_ids);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateEventSinkRequest {
-        self.value
-    }
-}
 ///Machine-readable cause when enablement enters `failed`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum EnablementFailureReason {
@@ -3158,14 +3048,6 @@ pub struct MetricsSummary {
     pub timed_out_entities: i64,
     pub timed_out_tickets: i64,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TestEventSinkResponse {
-    pub delivered: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-    pub latency_ms: i64,
-    pub status_code: i32,
-}
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum TimeGranularity {
     #[default]
@@ -3197,20 +3079,4 @@ impl AsRef<str> for TimeGranularity {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateEventSinkRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    ///Constraint: maxLength=1024
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub endpoint: Option<String>,
-    ///Constraint: minItems=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub event_types: Option<Vec<String>>,
-    ///Constraint: minLength=1, maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub queue_ids: Option<Vec<String>>,
 }

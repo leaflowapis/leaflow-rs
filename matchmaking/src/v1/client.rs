@@ -541,11 +541,6 @@ pub enum CreateBackfillApiError {
 pub enum CreateEnablementApiError {
     Default(Error),
 }
-///Typed error responses for `create-event-sink`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum CreateEventSinkApiError {
-    Default(Error),
-}
 ///Typed error responses for `create-profile`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateProfileApiError {
@@ -571,11 +566,6 @@ pub enum DeleteBackfillApiError {
 pub enum DeleteEnablementApiError {
     Default(Error),
 }
-///Typed error responses for `delete-event-sink`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum DeleteEventSinkApiError {
-    Default(Error),
-}
 ///Typed error responses for `delete-queue`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeleteQueueApiError {
@@ -589,11 +579,6 @@ pub enum GetBackfillApiError {
 ///Typed error responses for `get-enablement`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetEnablementApiError {
-    Default(Error),
-}
-///Typed error responses for `get-event-sink`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum GetEventSinkApiError {
     Default(Error),
 }
 ///Typed error responses for `get-match`. One variant per declared non-2xx response.
@@ -651,11 +636,6 @@ pub enum HeartbeatBackfillApiError {
 pub enum ListBackfillsApiError {
     Default(Error),
 }
-///Typed error responses for `list-event-sinks`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListEventSinksApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-match-history`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListMatchHistoryApiError {
@@ -681,29 +661,14 @@ pub enum ListRuleTemplatesApiError {
 pub enum ListTicketHistoryApiError {
     Default(Error),
 }
-///Typed error responses for `rotate-event-sink-secret`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum RotateEventSinkSecretApiError {
-    Default(Error),
-}
 ///Typed error responses for `simulate-profile`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum SimulateProfileApiError {
     Default(Error),
 }
-///Typed error responses for `test-event-sink`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum TestEventSinkApiError {
-    Default(Error),
-}
 ///Typed error responses for `update-backfill`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdateBackfillApiError {
-    Default(Error),
-}
-///Typed error responses for `update-event-sink`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum UpdateEventSinkApiError {
     Default(Error),
 }
 ///Typed error responses for `update-queue`. One variant per declared non-2xx response.
@@ -1475,86 +1440,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Create an event sink
-    ///
-    /// Creates a webhook event sink and generates a unique HMAC-SHA256 signing secret returned once in the response.
-    ///
-    /// `POST /api/v1/event-sinks`
-    pub async fn create_event_sink(
-        &self,
-        request: CreateEventSinkRequest,
-    ) -> Result<EventSinkWithSecret, ApiOpError<CreateEventSinkApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/event-sinks");
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 201u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "201",
-                )),
-            }))
-        } else {
-            let typed: Option<CreateEventSinkApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(CreateEventSinkApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Create a new match profile version
     ///
     /// Publishes an immutable new version for the given profile name with an atomically incremented version number.
@@ -1947,80 +1832,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Delete an event sink
-    ///
-    /// Permanently removes a webhook event sink and stops further deliveries to its endpoint.
-    ///
-    /// `DELETE /api/v1/event-sinks/{sinkId}`
-    pub async fn delete_event_sink(
-        &self,
-        sink_id: impl AsRef<str>,
-    ) -> Result<(), ApiOpError<DeleteEventSinkApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/event-sinks/{}",
-                __pct_encode_path_segment(sink_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.delete(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            req = req.header(name, value);
-        }
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 204u16 {
-            let _ = body_text;
-            let _ = raw_body;
-            let _ = headers;
-            Ok(())
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "204",
-                )),
-            }))
-        } else {
-            let typed: Option<DeleteEventSinkApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(DeleteEventSinkApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Delete a queue
     ///
     /// Deletes a queue that has no active tickets, in-transition matches, or open backfills. Returns 409 `MATCHMAKING_QUEUE_NOT_EMPTY` while traffic is still active.
@@ -2235,90 +2046,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetEnablementApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Get an event sink
-    ///
-    /// Returns metadata and event filters for a single webhook event sink without exposing its signing secret.
-    ///
-    /// `GET /api/v1/event-sinks/{sinkId}`
-    pub async fn get_event_sink(
-        &self,
-        sink_id: impl AsRef<str>,
-    ) -> Result<EventSink, ApiOpError<GetEventSinkApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/event-sinks/{}",
-                __pct_encode_path_segment(sink_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.get(request_url);
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<GetEventSinkApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(GetEventSinkApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -3425,96 +3152,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List event sinks
-    ///
-    /// Lists configured outbound webhook event sinks in the current project. Signing secrets are never returned by list or get operations.
-    ///
-    /// `GET /api/v1/event-sinks`
-    pub async fn list_event_sinks(
-        &self,
-        page: Option<i64>,
-        page_size: Option<i64>,
-    ) -> Result<EventSinkList, ApiOpError<ListEventSinksApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/event-sinks");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = page {
-                query_params.push(("page".to_string(), v.to_string()));
-            }
-            if let Some(v) = page_size {
-                query_params.push(("page_size".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListEventSinksApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListEventSinksApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Search historical match audit records
     ///
     /// Queries up to 90 days of match lifecycle history (max 31 days per request) using cursor pagination.
@@ -4043,91 +3680,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Rotate an event sink signing secret
-    ///
-    /// Replaces the HMAC-SHA256 signing secret for this webhook immediately. The new secret is returned once and cannot be retrieved again.
-    ///
-    /// `POST /api/v1/event-sinks/{sinkId}:rotateSecret`
-    pub async fn rotate_event_sink_secret(
-        &self,
-        sink_id: impl AsRef<str>,
-    ) -> Result<EventSinkWithSecret, ApiOpError<RotateEventSinkSecretApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/event-sinks/{}:rotateSecret",
-                __pct_encode_path_segment(sink_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<RotateEventSinkSecretApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(RotateEventSinkSecretApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Simulate a RuleSet offline
     ///
     /// Executes a deterministic dry-run matchmaking evaluation against sample tickets and backfills, returning proposed matches, rule diagnostics, and compute time without mutating live queue state.
@@ -4190,91 +3742,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(SimulateProfileApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Send a test webhook delivery
-    ///
-    /// Sends a signed synthetic `sink.test` event to the configured endpoint and reports HTTP status and latency.
-    ///
-    /// `POST /api/v1/event-sinks/{sinkId}:test`
-    pub async fn test_event_sink(
-        &self,
-        sink_id: impl AsRef<str>,
-    ) -> Result<TestEventSinkResponse, ApiOpError<TestEventSinkApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/event-sinks/{}:test",
-                __pct_encode_path_segment(sink_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<TestEventSinkApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(TestEventSinkApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -4363,94 +3830,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdateBackfillApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Update an event sink
-    ///
-    /// Updates the name, subscribed queues, target URL, event type filters, or enabled state of an existing webhook event sink.
-    ///
-    /// `PATCH /api/v1/event-sinks/{sinkId}`
-    pub async fn update_event_sink(
-        &self,
-        sink_id: impl AsRef<str>,
-        request: UpdateEventSinkRequest,
-    ) -> Result<EventSink, ApiOpError<UpdateEventSinkApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/event-sinks/{}",
-                __pct_encode_path_segment(sink_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.patch(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<UpdateEventSinkApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(UpdateEventSinkApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
