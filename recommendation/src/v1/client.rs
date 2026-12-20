@@ -1137,15 +1137,19 @@ impl HttpClient {
     }
     /// Delete an item
     ///
-    /// Permanently deletes an item from the dataset catalog, similarity index, and serving pool.
-    /// Idempotent: deleting an absent item succeeds with `204 No Content`. Use `sync-item` with
-    /// `public: false` instead when you want to keep draft or withdrawn revision history.
+    /// Permanently deletes an item from the dataset catalog, similarity index, and serving pool while
+    /// retaining a monotonic revision tombstone to block stale out-of-order replays.
+    /// Idempotent: deleting an absent item succeeds with `204 No Content`. Optional `revision` enforces
+    /// a monotonic source high-watermark (`revision >= current_revision`, failing with `409
+    /// RECOMMENDATION_REVISION_CONFLICT` if a higher revision already exists). Use `sync-item` with
+    /// `status: "withdrawn"` instead when you want to keep item records or analytics queryable.
     ///
     /// `DELETE /api/v1/datasets/{datasetId}/items/{itemId}`
     pub async fn delete_item(
         &self,
         dataset_id: impl AsRef<str>,
         item_id: impl AsRef<str>,
+        revision: Option<i64>,
     ) -> Result<(), ApiOpError<DeleteItemApiError>> {
         let request_url = format!(
             "{}{}",
@@ -1157,6 +1161,15 @@ impl HttpClient {
             )
         );
         let mut req = self.http_client.delete(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = revision {
+                query_params.push(("revision".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -1638,7 +1651,7 @@ impl HttpClient {
     }
     /// Get an item
     ///
-    /// Returns the current state for a single item, including non-public items.
+    /// Returns the current state for a single item, including unlisted and withdrawn items.
     ///
     /// `GET /api/v1/datasets/{datasetId}/items/{itemId}`
     pub async fn get_item(
@@ -1725,7 +1738,7 @@ impl HttpClient {
     /// Get item performance metrics
     ///
     /// Returns engagement metrics for a single item over the requested window together with its
-    /// rolling 24-hour reader counts and growth velocity. Succeeds for withdrawn (`public: false`) items
+    /// rolling 24-hour reader counts and growth velocity. Succeeds for unlisted and withdrawn items
     /// and returns `404 RECOMMENDATION_ITEM_NOT_FOUND` only when the item does not exist.
     ///
     /// `GET /api/v1/datasets/{datasetId}/items/{itemId}/stats`
@@ -1822,10 +1835,13 @@ impl HttpClient {
     }
     /// Get site-wide trending items
     ///
-    /// Returns the public site-wide (or topic/tag-scoped) leaderboard for the dataset without requiring a
-    /// user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth velocity
-    /// relative to the prior 24-hour window). Non-public and future-dated items are strictly excluded.
-    /// When `topic` or `tag` is supplied, results are filtered from the dataset's top 500 trending pool.
+    /// Returns the listed site-wide (or topic/tag/language-scoped) leaderboard for the dataset without
+    /// requiring a user session. Supports `hot` (rolling 24-hour unique readers) and `rising` (growth
+    /// velocity relative to the prior 24-hour window). Unlisted, withdrawn, future-dated, expired, and
+    /// unauthorized restricted or audience-scoped items are strictly excluded. Items with
+    /// `ranking_weight < 1.0` are proportionally demoted in ordering while displaying true reader counts;
+    /// weights above `1.0` are capped at `1.0` on trending leaderboards. Note: query parameters on GET
+    /// requests may appear in HTTP access logs.
     ///
     /// `GET /api/v1/datasets/{datasetId}/trending`
     pub async fn get_trending(
@@ -1835,6 +1851,10 @@ impl HttpClient {
         topic: Option<impl AsRef<str>>,
         tag: Option<impl AsRef<str>>,
         limit: Option<i64>,
+        allowed_restrictions: Option<Vec<String>>,
+        allowed_audiences: Option<Vec<String>>,
+        languages: Option<Vec<String>>,
+        exclude_undetermined_language: Option<bool>,
     ) -> Result<TrendingList, ApiOpError<GetTrendingApiError>> {
         let request_url = format!(
             "{}{}",
@@ -1858,6 +1878,78 @@ impl HttpClient {
             }
             if let Some(v) = limit {
                 query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if let Some(v) = allowed_restrictions {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "allowed_restrictions"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "allowed_restrictions",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("allowed_restrictions".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = allowed_audiences {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "allowed_audiences"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "allowed_audiences",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("allowed_audiences".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = languages {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "languages"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "languages",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("languages".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = exclude_undetermined_language {
+                query_params.push(("exclude_undetermined_language".to_string(), v.to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -2298,7 +2390,7 @@ impl HttpClient {
     }
     /// List items
     ///
-    /// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending, including non-public items.
+    /// Lists items in the dataset, ordered by `published_at` descending then `item_id` descending, including unlisted and withdrawn items.
     ///
     /// `GET /api/v1/datasets/{datasetId}/items`
     pub async fn list_items(
@@ -2396,10 +2488,12 @@ impl HttpClient {
     }
     /// List similar items
     ///
-    /// Returns stateless, cacheable similar public items for a seed item without requiring a user
-    /// or session. Strictly excludes non-public and future-dated items. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND`
-    /// if the seed item does not exist or is not public. For user-personalized, session-deduplicated
-    /// next-item feeds, use `recommend` with `scene: "next"`.
+    /// Returns stateless, cacheable similar listed items for a seed item without requiring a user
+    /// or session. Excludes unlisted, withdrawn, future-dated, expired, and unauthorized restricted or
+    /// audience-scoped candidates. Returns `404 RECOMMENDATION_ITEM_NOT_FOUND` if the seed item does not
+    /// exist, is withdrawn, is expired, or fails `allowed_restrictions`/`allowed_audiences` checks.
+    /// Note: query parameters on GET requests may appear in HTTP access logs. For user-personalized,
+    /// session-deduplicated next-item feeds, use `recommend` with `scene: "next"`.
     ///
     /// `GET /api/v1/datasets/{datasetId}/items/{itemId}/similar`
     pub async fn list_similar_items(
@@ -2410,6 +2504,10 @@ impl HttpClient {
         topic: Option<impl AsRef<str>>,
         tag: Option<impl AsRef<str>>,
         min_score: Option<f64>,
+        allowed_restrictions: Option<Vec<String>>,
+        allowed_audiences: Option<Vec<String>>,
+        languages: Option<Vec<String>>,
+        exclude_undetermined_language: Option<bool>,
     ) -> Result<SimilarItemList, ApiOpError<ListSimilarItemsApiError>> {
         let request_url = format!(
             "{}{}",
@@ -2434,6 +2532,78 @@ impl HttpClient {
             }
             if let Some(v) = min_score {
                 query_params.push(("min_score".to_string(), v.to_string()));
+            }
+            if let Some(v) = allowed_restrictions {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "allowed_restrictions"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "allowed_restrictions",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("allowed_restrictions".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = allowed_audiences {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "allowed_audiences"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "allowed_audiences",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("allowed_audiences".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = languages {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "languages"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "languages",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("languages".to_string(), parts.join(",")));
+                }
+            }
+            if let Some(v) = exclude_undetermined_language {
+                query_params.push(("exclude_undetermined_language".to_string(), v.to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -3222,9 +3392,10 @@ impl HttpClient {
     ///
     /// Scores and orders a caller-supplied list of up to 200 unique `item_ids` for a user (for example,
     /// personalizing search results, following timelines, or curated collections). Does not require a
-    /// session and does not mutate main-feed pagination deduplication. Non-public, future-dated, or
-    /// blocked-author items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the bottom
-    /// with `score: 0` and `revision: 0` rather than failing the request.
+    /// session and does not mutate main-feed pagination deduplication. Both `listed` and `unlisted` items
+    /// are eligible. Withdrawn, future-dated, expired, blocked-author, or unauthorized restricted /
+    /// audience-scoped items are omitted; unknown or not-yet-indexed `item_ids` are preserved at the
+    /// bottom with `score: 0` and `revision: 0` rather than failing the request.
     ///
     /// `POST /api/v1/datasets/{datasetId}/rank`
     pub async fn rank_items(
@@ -3675,9 +3846,11 @@ impl HttpClient {
     }
     /// Synchronize an item
     ///
-    /// Upserts an item. Replaying the same revision with identical fields is idempotent.
+    /// Upserts an item projection. Replaying the same revision with identical fields is idempotent.
     /// Sending a stale revision or differing content for the same revision fails with
-    /// `RECOMMENDATION_REVISION_CONFLICT`. Set `public` to `false` with a higher revision to withdraw.
+    /// `RECOMMENDATION_REVISION_CONFLICT`. Use `status` (`listed`, `unlisted`, or `withdrawn`; defaults
+    /// to `listed`) to control catalog distribution. Set `status: "withdrawn"` with a higher revision to
+    /// withdraw while preserving revision history (omitting `published_at` is allowed when withdrawing).
     ///
     /// `PUT /api/v1/datasets/{datasetId}/items/{itemId}`
     pub async fn sync_item(

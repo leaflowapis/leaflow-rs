@@ -48,6 +48,8 @@ pub struct UserPreferences {
     pub blocked_authors: Option<Vec<String>>,
     pub blocked_tags: Vec<String>,
     pub blocked_topics: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_languages: Option<Vec<String>>,
     pub preferred_tags: Vec<String>,
     pub preferred_topics: Vec<String>,
     pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -298,6 +300,198 @@ impl AsRef<str> for TrendingType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SyncItemRequest {
+    ///Optional fail-closed OR audience scopes (`^[a-z0-9][a-z0-9._:/-]{0,63}$`). Empty means globally visible; non-empty requires at least one matching scope in `allowed_audiences`. Combine with `restrictions` for AND+OR rules (for example `restrictions: ["tier:vip"]` with `audiences: ["region:us", "region:jp"]`).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audiences: Option<Vec<String>>,
+    ///Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
+    ///Constraint: maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_id: Option<String>,
+    ///Optional UTC expiration timestamp strictly after `published_at`. Omit or pass null for no expiration.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///Optional BCP-47 language codes (for example `["zh"]`, `["zh", "en"]`, `["zh-hant"]`, or `["und"]`). Empty means language-agnostic.
+    ///Constraint: maxItems=4, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
+    ///Required when `status` is `listed` or `unlisted`; optional when `status` is `withdrawn`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Optional post-scoring ranking multiplier in `[0.1, 3.0]`. Defaults to `1.0`. Values below `1.0` demote across feeds and trending; values above `1.0` boost personalized feeds and `rank-items` only.
+    ///Constraint: minimum=0.1, maximum=3
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranking_weight: Option<f64>,
+    ///Optional fail-closed AND gate labels (`^[a-z0-9][a-z0-9._:/-]{0,63}$`). Every label must be allowed by the request (`allowed_restrictions`) to serve this item.
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restrictions: Option<Vec<String>>,
+    ///Constraint: minimum=1
+    pub revision: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<ItemStatus>,
+    ///Constraint: maxItems=32, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    ///Optional bounded text summary retained solely for semantic indexing, model training, and recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
+    ///Constraint: maxLength=4000
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    ///Optional display title.
+    ///Constraint: maxLength=200
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    ///Constraint: maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topic: Option<String>,
+    ///Optional canonical http(s) URL.
+    ///Constraint: maxLength=1024
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+impl SyncItemRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(revision: i64) -> Self {
+        Self {
+            revision,
+            audiences: None,
+            author_id: None,
+            expires_at: None,
+            languages: None,
+            published_at: None,
+            ranking_weight: None,
+            restrictions: None,
+            status: None,
+            tags: None,
+            text: None,
+            title: None,
+            topic: None,
+            url: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(revision: i64) -> SyncItemRequestBuilder {
+        SyncItemRequestBuilder::new(revision)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct SyncItemRequestBuilder {
+    value: SyncItemRequest,
+}
+impl SyncItemRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(revision: i64) -> Self {
+        Self {
+            value: SyncItemRequest::new(revision),
+        }
+    }
+    #[doc = concat!("Set the optional `", "audiences", "` request field.")]
+    #[must_use]
+    pub fn audiences(mut self, audiences: Vec<String>) -> Self {
+        self.value.audiences = Some(audiences);
+        self
+    }
+    #[doc = concat!("Set the optional `", "author_id", "` request field.")]
+    #[must_use]
+    pub fn author_id(mut self, author_id: String) -> Self {
+        self.value.author_id = Some(author_id);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn expires_at(mut self, expires_at: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.expires_at = Some(Some(expires_at));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "expires_at", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn expires_at_null(mut self) -> Self {
+        self.value.expires_at = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "expires_at", "` request field.")]
+    #[must_use]
+    pub fn expires_at_absent(mut self) -> Self {
+        self.value.expires_at = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "languages", "` request field.")]
+    #[must_use]
+    pub fn languages(mut self, languages: Vec<String>) -> Self {
+        self.value.languages = Some(languages);
+        self
+    }
+    #[doc = concat!("Set the optional `", "published_at", "` request field.")]
+    #[must_use]
+    pub fn published_at(mut self, published_at: chrono::DateTime<chrono::Utc>) -> Self {
+        self.value.published_at = Some(published_at);
+        self
+    }
+    #[doc = concat!("Set the optional `", "ranking_weight", "` request field.")]
+    #[must_use]
+    pub fn ranking_weight(mut self, ranking_weight: f64) -> Self {
+        self.value.ranking_weight = Some(ranking_weight);
+        self
+    }
+    #[doc = concat!("Set the optional `", "restrictions", "` request field.")]
+    #[must_use]
+    pub fn restrictions(mut self, restrictions: Vec<String>) -> Self {
+        self.value.restrictions = Some(restrictions);
+        self
+    }
+    #[doc = concat!("Set the optional `", "status", "` request field.")]
+    #[must_use]
+    pub fn status(mut self, status: ItemStatus) -> Self {
+        self.value.status = Some(status);
+        self
+    }
+    #[doc = concat!("Set the optional `", "tags", "` request field.")]
+    #[must_use]
+    pub fn tags(mut self, tags: Vec<String>) -> Self {
+        self.value.tags = Some(tags);
+        self
+    }
+    #[doc = concat!("Set the optional `", "text", "` request field.")]
+    #[must_use]
+    pub fn text(mut self, text: String) -> Self {
+        self.value.text = Some(text);
+        self
+    }
+    #[doc = concat!("Set the optional `", "title", "` request field.")]
+    #[must_use]
+    pub fn title(mut self, title: String) -> Self {
+        self.value.title = Some(title);
+        self
+    }
+    #[doc = concat!("Set the optional `", "topic", "` request field.")]
+    #[must_use]
+    pub fn topic(mut self, topic: String) -> Self {
+        self.value.topic = Some(topic);
+        self
+    }
+    #[doc = concat!("Set the optional `", "url", "` request field.")]
+    #[must_use]
+    pub fn url(mut self, url: String) -> Self {
+        self.value.url = Some(url);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> SyncItemRequest {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct StatList {
     pub items: Vec<Statistic>,
     pub window_end: chrono::DateTime<chrono::Utc>,
@@ -381,6 +575,14 @@ pub struct RankedItem {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RankRequest {
+    ///Optional fail-closed audience scopes permitted for this request (omitted or empty omits all audience-scoped items).
+    ///Constraint: maxItems=64, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_audiences: Option<Vec<String>>,
+    ///Optional fail-closed restriction labels explicitly permitted for this request (omitted or empty omits all restricted items).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_restrictions: Option<Vec<String>>,
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocked_author_ids: Option<Vec<String>>,
@@ -388,6 +590,9 @@ pub struct RankRequest {
     ///Constraint: minLength=1, maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub context_item_id: Option<String>,
+    ///When `true` and `languages` is non-empty, omits items with empty or undetermined (`und`) language codes. Defaults to `false`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_undetermined_language: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub following: Option<FollowingSet>,
     ///Optional inline followed author IDs. Mutually exclusive with `following`.
@@ -396,6 +601,10 @@ pub struct RankRequest {
     pub following_author_ids: Option<Vec<String>>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     pub item_ids: Vec<String>,
+    ///Optional explicit BCP-47 language filter for `rank-items` (omitted does not filter by language).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
     ///Optional cap on returned items after scoring. Defaults to all eligible candidates.
     ///Constraint: minimum=1, maximum=200
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -414,10 +623,14 @@ impl RankRequest {
         Self {
             item_ids,
             user_id,
+            allowed_audiences: None,
+            allowed_restrictions: None,
             blocked_author_ids: None,
             context_item_id: None,
+            exclude_undetermined_language: None,
             following: None,
             following_author_ids: None,
+            languages: None,
             limit: None,
             session_id: None,
         }
@@ -440,6 +653,18 @@ impl RankRequestBuilder {
             value: RankRequest::new(item_ids, user_id),
         }
     }
+    #[doc = concat!("Set the optional `", "allowed_audiences", "` request field.")]
+    #[must_use]
+    pub fn allowed_audiences(mut self, allowed_audiences: Vec<String>) -> Self {
+        self.value.allowed_audiences = Some(allowed_audiences);
+        self
+    }
+    #[doc = concat!("Set the optional `", "allowed_restrictions", "` request field.")]
+    #[must_use]
+    pub fn allowed_restrictions(mut self, allowed_restrictions: Vec<String>) -> Self {
+        self.value.allowed_restrictions = Some(allowed_restrictions);
+        self
+    }
     #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
     #[must_use]
     pub fn blocked_author_ids(mut self, blocked_author_ids: Vec<String>) -> Self {
@@ -452,6 +677,14 @@ impl RankRequestBuilder {
         self.value.context_item_id = Some(context_item_id);
         self
     }
+    #[doc = concat!(
+        "Set the optional `", "exclude_undetermined_language", "` request field."
+    )]
+    #[must_use]
+    pub fn exclude_undetermined_language(mut self, exclude_undetermined_language: bool) -> Self {
+        self.value.exclude_undetermined_language = Some(exclude_undetermined_language);
+        self
+    }
     #[doc = concat!("Set the optional `", "following", "` request field.")]
     #[must_use]
     pub fn following(mut self, following: FollowingSet) -> Self {
@@ -462,6 +695,12 @@ impl RankRequestBuilder {
     #[must_use]
     pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
         self.value.following_author_ids = Some(following_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "languages", "` request field.")]
+    #[must_use]
+    pub fn languages(mut self, languages: Vec<String>) -> Self {
+        self.value.languages = Some(languages);
         self
     }
     #[doc = concat!("Set the optional `", "limit", "` request field.")]
@@ -571,21 +810,37 @@ impl AsRef<str> for StatsWindow {
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct ItemQuery {
+    ///Matches items carrying any of the listed audience scopes.
+    ///Constraint: minItems=1, maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audiences: Option<Vec<String>>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub author_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<TimestampRange>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<TimestampRange>,
     ///Constraint: minItems=1, maxItems=200, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub item_ids: Option<Vec<String>>,
+    ///Matches items tagged with any of the listed BCP-47 language codes.
+    ///Constraint: minItems=1, maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
     ///Constraint: minItems=1, maxItems=3
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order_by: Option<Vec<ItemSort>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub public: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub published_at: Option<TimestampRange>,
+    ///Matches items carrying any of the listed restriction labels.
+    ///Constraint: minItems=1, maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restrictions: Option<Vec<String>>,
+    ///Matches items in any of the specified distribution statuses.
+    ///Constraint: minItems=1, maxItems=3, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub statuses: Option<Vec<ItemStatus>>,
     ///Matches items carrying any of the listed tags.
     ///Constraint: minItems=1, maxItems=32, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -645,16 +900,35 @@ pub struct ItemList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Item {
+    ///Fail-closed OR audience scopes (empty means globally visible; non-empty requires at least one matching scope in the request). Isolated from personalization interest profiles.
+    ///Constraint: maxItems=16
+    pub audiences: Vec<String>,
     ///Optional content creator, publisher, or owner identifier (empty string when unattributed).
     ///Constraint: maxLength=200
     pub author_id: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    ///Optional UTC expiration timestamp after which the item stops serving automatically.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
-    pub public: bool,
+    ///Normalized lowercase BCP-47 language codes for this item (empty means language-agnostic). Supports multi-language items.
+    ///Constraint: maxItems=4
+    pub languages: Vec<String>,
     pub published_at: chrono::DateTime<chrono::Utc>,
+    ///Post-scoring ranking multiplier in `[0.1, 3.0]` (`1.0` neutral; `< 1.0` downranks; `> 1.0` boosts personalized feeds only).
+    ///Constraint: minimum=0.1, maximum=3
+    pub ranking_weight: f64,
+    ///Fail-closed AND gate labels (all listed labels must be explicitly allowed by the caller to serve this item). Isolated from personalization interest profiles.
+    ///Constraint: maxItems=16
+    pub restrictions: Vec<String>,
     ///Constraint: minimum=1
     pub revision: i64,
+    pub status: ItemStatus,
     ///Constraint: maxItems=32
     pub tags: Vec<String>,
     ///Constraint: maxLength=200
@@ -667,6 +941,14 @@ pub struct Item {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FeedRequest {
+    ///Optional fail-closed audience scopes permitted for this request (omitted or empty permits only global items without audience scopes).
+    ///Constraint: maxItems=64, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_audiences: Option<Vec<String>>,
+    ///Optional fail-closed restriction labels explicitly permitted for this request (omitted or empty permits only unrestricted items).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_restrictions: Option<Vec<String>>,
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocked_author_ids: Option<Vec<String>>,
@@ -690,12 +972,19 @@ pub struct FeedRequest {
     ///Constraint: maxItems=50, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exclude_topics: Option<Vec<String>>,
+    ///When `true` and language filtering is active, excludes items with empty or undetermined (`und`) language codes. Defaults to `false`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exclude_undetermined_language: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub following: Option<FollowingSet>,
     ///Optional inline followed author IDs. Mutually exclusive with `following`.
     ///Constraint: maxItems=5000
     #[serde(skip_serializing_if = "Option::is_none")]
     pub following_author_ids: Option<Vec<String>>,
+    ///Optional BCP-47 language codes to filter candidates. On `home`, `next`, and `hot`, omitting this field inherits `UserPreferences.preferred_languages`; passing an explicit empty array `[]` disables language filtering for this request. On `following`, language filtering applies only when explicitly supplied.
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
     ///Constraint: minimum=1, maximum=50
     pub limit: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -731,14 +1020,18 @@ impl FeedRequest {
             scene,
             session_id,
             user_id,
+            allowed_audiences: None,
+            allowed_restrictions: None,
             blocked_author_ids: None,
             current_item_id: None,
             cursor: None,
             exclude_item_ids: None,
             exclude_tags: None,
             exclude_topics: None,
+            exclude_undetermined_language: None,
             following: None,
             following_author_ids: None,
+            languages: None,
             order: None,
             published_after: None,
             tags: None,
@@ -768,6 +1061,18 @@ impl FeedRequestBuilder {
         Self {
             value: FeedRequest::new(limit, scene, session_id, user_id),
         }
+    }
+    #[doc = concat!("Set the optional `", "allowed_audiences", "` request field.")]
+    #[must_use]
+    pub fn allowed_audiences(mut self, allowed_audiences: Vec<String>) -> Self {
+        self.value.allowed_audiences = Some(allowed_audiences);
+        self
+    }
+    #[doc = concat!("Set the optional `", "allowed_restrictions", "` request field.")]
+    #[must_use]
+    pub fn allowed_restrictions(mut self, allowed_restrictions: Vec<String>) -> Self {
+        self.value.allowed_restrictions = Some(allowed_restrictions);
+        self
     }
     #[doc = concat!("Set the optional `", "blocked_author_ids", "` request field.")]
     #[must_use]
@@ -805,6 +1110,14 @@ impl FeedRequestBuilder {
         self.value.exclude_topics = Some(exclude_topics);
         self
     }
+    #[doc = concat!(
+        "Set the optional `", "exclude_undetermined_language", "` request field."
+    )]
+    #[must_use]
+    pub fn exclude_undetermined_language(mut self, exclude_undetermined_language: bool) -> Self {
+        self.value.exclude_undetermined_language = Some(exclude_undetermined_language);
+        self
+    }
     #[doc = concat!("Set the optional `", "following", "` request field.")]
     #[must_use]
     pub fn following(mut self, following: FollowingSet) -> Self {
@@ -815,6 +1128,12 @@ impl FeedRequestBuilder {
     #[must_use]
     pub fn following_author_ids(mut self, following_author_ids: Vec<String>) -> Self {
         self.value.following_author_ids = Some(following_author_ids);
+        self
+    }
+    #[doc = concat!("Set the optional `", "languages", "` request field.")]
+    #[must_use]
+    pub fn languages(mut self, languages: Vec<String>) -> Self {
+        self.value.languages = Some(languages);
         self
     }
     #[doc = concat!("Set the optional `", "order", "` request field.")]
@@ -1162,14 +1481,18 @@ pub struct DatasetStatus {
     pub items: i64,
     pub last_trained_at: Option<chrono::DateTime<chrono::Utc>>,
     pub latest_item_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Constraint: minimum=0
+    pub listed_items: i64,
     pub metrics: DashboardMetrics,
     pub name: String,
     pub personalization_status: PersonalizationStatus,
-    ///Constraint: minimum=0
-    pub public_items: i64,
     ///Constraint: minimum=1
     pub revision: i64,
     pub top_trending: Vec<TrendingItem>,
+    ///Constraint: minimum=0
+    pub unlisted_items: i64,
+    ///Constraint: minimum=0
+    pub withdrawn_items: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct TrendingItem {
@@ -1263,9 +1586,13 @@ pub struct DashboardSummary {
     pub datasets: i64,
     ///Constraint: minimum=0
     pub items: i64,
+    ///Constraint: minimum=0
+    pub listed_items: i64,
     pub metrics: DashboardMetrics,
     ///Constraint: minimum=0
-    pub public_items: i64,
+    pub unlisted_items: i64,
+    ///Constraint: minimum=0
+    pub withdrawn_items: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DashboardMetrics {
@@ -1570,16 +1897,42 @@ pub struct BatchSyncItemsRequest {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchSyncItemEntry {
+    ///Optional fail-closed OR audience scopes (`^[a-z0-9][a-z0-9._:/-]{0,63}$`).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audiences: Option<Vec<String>>,
     ///Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
     ///Constraint: maxLength=200
     #[serde(skip_serializing_if = "Option::is_none")]
     pub author_id: Option<String>,
+    ///Optional UTC expiration timestamp strictly after `published_at`. Omit or pass null for no expiration.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     ///Constraint: minLength=1, maxLength=200
     pub item_id: String,
-    pub public: bool,
-    pub published_at: chrono::DateTime<chrono::Utc>,
+    ///Optional BCP-47 language codes. Empty means language-agnostic.
+    ///Constraint: maxItems=4, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
+    ///Required when `status` is `listed` or `unlisted`; optional when `status` is `withdrawn`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<chrono::DateTime<chrono::Utc>>,
+    ///Optional post-scoring ranking multiplier in `[0.1, 3.0]`. Defaults to `1.0`.
+    ///Constraint: minimum=0.1, maximum=3
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranking_weight: Option<f64>,
+    ///Optional fail-closed AND gate labels (`^[a-z0-9][a-z0-9._:/-]{0,63}$`).
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restrictions: Option<Vec<String>>,
     ///Constraint: minimum=1
     pub revision: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<ItemStatus>,
     ///Constraint: maxItems=32, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
@@ -1598,6 +1951,39 @@ pub struct BatchSyncItemEntry {
     ///Constraint: maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+}
+/**Distribution status of an item:
+- `listed`: eligible for all discovery surfaces (`home`, `next`, `hot`, `trending`, `similar`), `following`, and `rank-items`.
+- `unlisted`: excluded from out-of-network discovery and leaderboards, while remaining eligible for `following`, `rank-items`, and similarity seeds.
+- `withdrawn`: excluded from all serving surfaces while preserving the item record and revision history.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ItemStatus {
+    #[default]
+    #[serde(rename = "listed")]
+    Listed,
+    #[serde(rename = "unlisted")]
+    Unlisted,
+    #[serde(rename = "withdrawn")]
+    Withdrawn,
+}
+impl ItemStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Listed => "listed",
+            Self::Unlisted => "unlisted",
+            Self::Withdrawn => "withdrawn",
+        }
+    }
+}
+impl ::std::fmt::Display for ItemStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ItemStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BatchRecordFeedbackRequest {
@@ -1881,119 +2267,16 @@ pub struct SetUserPreferencesRequest {
     ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocked_topics: Option<Vec<String>>,
+    ///Optional preferred BCP-47 language codes automatically applied to `home`, `next`, and `hot` feeds when the request omits `languages`.
+    ///Constraint: maxItems=16, uniqueItems=true
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preferred_languages: Option<Vec<String>>,
     ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_tags: Option<Vec<String>>,
     ///Constraint: maxItems=100, uniqueItems=true
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_topics: Option<Vec<String>>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SyncItemRequest {
-    ///Optional content creator, publisher, or owner identifier. Omit for unattributed catalog items.
-    ///Constraint: maxLength=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub author_id: Option<String>,
-    pub public: bool,
-    pub published_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minimum=1
-    pub revision: i64,
-    ///Constraint: maxItems=32, uniqueItems=true
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<String>>,
-    ///Optional bounded text summary retained solely for semantic indexing, model training, and recommendation quality improvements; never returned on read APIs and cleared when withdrawn.
-    ///Constraint: maxLength=4000
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-    ///Optional display title.
-    ///Constraint: maxLength=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub topic: Option<String>,
-    ///Optional canonical http(s) URL.
-    ///Constraint: maxLength=1024
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
-}
-impl SyncItemRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(public: bool, published_at: chrono::DateTime<chrono::Utc>, revision: i64) -> Self {
-        Self {
-            public,
-            published_at,
-            revision,
-            author_id: None,
-            tags: None,
-            text: None,
-            title: None,
-            topic: None,
-            url: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        public: bool,
-        published_at: chrono::DateTime<chrono::Utc>,
-        revision: i64,
-    ) -> SyncItemRequestBuilder {
-        SyncItemRequestBuilder::new(public, published_at, revision)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct SyncItemRequestBuilder {
-    value: SyncItemRequest,
-}
-impl SyncItemRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(public: bool, published_at: chrono::DateTime<chrono::Utc>, revision: i64) -> Self {
-        Self {
-            value: SyncItemRequest::new(public, published_at, revision),
-        }
-    }
-    #[doc = concat!("Set the optional `", "author_id", "` request field.")]
-    #[must_use]
-    pub fn author_id(mut self, author_id: String) -> Self {
-        self.value.author_id = Some(author_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "tags", "` request field.")]
-    #[must_use]
-    pub fn tags(mut self, tags: Vec<String>) -> Self {
-        self.value.tags = Some(tags);
-        self
-    }
-    #[doc = concat!("Set the optional `", "text", "` request field.")]
-    #[must_use]
-    pub fn text(mut self, text: String) -> Self {
-        self.value.text = Some(text);
-        self
-    }
-    #[doc = concat!("Set the optional `", "title", "` request field.")]
-    #[must_use]
-    pub fn title(mut self, title: String) -> Self {
-        self.value.title = Some(title);
-        self
-    }
-    #[doc = concat!("Set the optional `", "topic", "` request field.")]
-    #[must_use]
-    pub fn topic(mut self, topic: String) -> Self {
-        self.value.topic = Some(topic);
-        self
-    }
-    #[doc = concat!("Set the optional `", "url", "` request field.")]
-    #[must_use]
-    pub fn url(mut self, url: String) -> Self {
-        self.value.url = Some(url);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> SyncItemRequest {
-        self.value
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UserFollowing {
