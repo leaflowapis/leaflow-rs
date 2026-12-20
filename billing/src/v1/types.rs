@@ -4405,6 +4405,8 @@ pub struct CreditGrant {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub billing_account_id: Option<i64>,
     pub currency: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub estimated_reserved_amount: Option<Money>,
     ///Restricted to your first purchase of anything it applies to.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_purchase_only: Option<bool>,
