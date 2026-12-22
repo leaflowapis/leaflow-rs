@@ -496,6 +496,11 @@ pub enum CreateNetworkInterfaceAddressApiError {
 pub enum CreatePrivateImageApiError {
     Default(Error),
 }
+///Typed error responses for `create-private-link-endpoint`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum CreatePrivateLinkEndpointApiError {
+    Default(Error),
+}
 ///Typed error responses for `create-security-group`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum CreateSecurityGroupApiError {
@@ -604,6 +609,11 @@ pub enum DeleteNetworkInterfaceAddressApiError {
 ///Typed error responses for `delete-private-image`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum DeletePrivateImageApiError {
+    Default(Error),
+}
+///Typed error responses for `delete-private-link-endpoint`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum DeletePrivateLinkEndpointApiError {
     Default(Error),
 }
 ///Typed error responses for `delete-security-group`. One variant per declared non-2xx response.
@@ -759,6 +769,16 @@ pub enum GetNetworkInterfaceApiError {
 ///Typed error responses for `get-private-image`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetPrivateImageApiError {
+    Default(Error),
+}
+///Typed error responses for `get-private-link-endpoint`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPrivateLinkEndpointApiError {
+    Default(Error),
+}
+///Typed error responses for `get-private-link-service`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPrivateLinkServiceApiError {
     Default(Error),
 }
 ///Typed error responses for `get-public-image`. One variant per declared non-2xx response.
@@ -939,6 +959,16 @@ pub enum ListNetworkInterfacesApiError {
 ///Typed error responses for `list-private-images`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListPrivateImagesApiError {
+    Default(Error),
+}
+///Typed error responses for `list-private-link-endpoints`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListPrivateLinkEndpointsApiError {
+    Default(Error),
+}
+///Typed error responses for `list-private-link-services`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListPrivateLinkServicesApiError {
     Default(Error),
 }
 ///Typed error responses for `list-public-images`. One variant per declared non-2xx response.
@@ -1134,6 +1164,11 @@ pub enum UpdateNetworkInterfaceApiError {
 ///Typed error responses for `update-private-image`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UpdatePrivateImageApiError {
+    Default(Error),
+}
+///Typed error responses for `update-private-link-endpoint`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdatePrivateLinkEndpointApiError {
     Default(Error),
 }
 ///Typed error responses for `update-security-group`. One variant per declared non-2xx response.
@@ -3318,6 +3353,88 @@ impl HttpClient {
             }))
         }
     }
+    /// Create a PrivateLink endpoint
+    ///
+    /// Creates a PrivateLink endpoint inside a virtual private cloud subnet connected to a PrivateLink service in the same region.
+    ///
+    /// The endpoint allocates a dedicated private IPv4 address (`address`) within `subnet_id` and exposes the target service's TCP ports privately inside the virtual private cloud without traversing the public internet.
+    ///
+    /// `POST /api/v2/private-link-endpoints`
+    pub async fn create_private_link_endpoint(
+        &self,
+        request: CreatePrivateLinkEndpointRequestBody,
+    ) -> Result<PrivateLinkEndpoint, ApiOpError<CreatePrivateLinkEndpointApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/private-link-endpoints");
+        let mut req = self.http_client.post(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<CreatePrivateLinkEndpointApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(CreatePrivateLinkEndpointApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Create a security group
     ///
     /// A new security group admits all outbound traffic and denies inbound traffic, except ICMP fragmentation-needed (IPv4) and Packet Too Big (IPv6). Without those two, path MTU discovery fails, which shows as connections that establish and then stall on large packets. All of these are ordinary rules and can be deleted.
@@ -5186,6 +5303,92 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(DeletePrivateImageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Delete a PrivateLink endpoint
+    ///
+    /// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
+    ///
+    /// Refused while managed by another platform service (`PRIVATE_LINK_ENDPOINT_LEASED`) or while another operation runs (`PRIVATE_LINK_ENDPOINT_BUSY` / `COMPUTE_RESOURCE_BUSY`).
+    ///
+    /// `DELETE /api/v2/private-link-endpoints/{endpointId}`
+    pub async fn delete_private_link_endpoint(
+        &self,
+        endpoint_id: impl AsRef<str>,
+    ) -> Result<PrivateLinkEndpoint, ApiOpError<DeletePrivateLinkEndpointApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/private-link-endpoints/{}",
+                __pct_encode_path_segment(endpoint_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.delete(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<DeletePrivateLinkEndpointApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(DeletePrivateLinkEndpointApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -7796,6 +7999,174 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetPrivateImageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve a PrivateLink endpoint
+    ///
+    /// Returns a PrivateLink endpoint in this project.
+    ///
+    /// `GET /api/v2/private-link-endpoints/{endpointId}`
+    pub async fn get_private_link_endpoint(
+        &self,
+        endpoint_id: impl AsRef<str>,
+    ) -> Result<PrivateLinkEndpoint, ApiOpError<GetPrivateLinkEndpointApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/private-link-endpoints/{}",
+                __pct_encode_path_segment(endpoint_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPrivateLinkEndpointApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPrivateLinkEndpointApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Retrieve an available PrivateLink service
+    ///
+    /// Returns an available PrivateLink service accessible to this project.
+    ///
+    /// `GET /api/v2/private-link-services/{serviceId}`
+    pub async fn get_private_link_service(
+        &self,
+        service_id: impl AsRef<str>,
+    ) -> Result<PrivateLinkService, ApiOpError<GetPrivateLinkServiceApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/private-link-services/{}",
+                __pct_encode_path_segment(service_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPrivateLinkServiceApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPrivateLinkServiceApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -11265,6 +11636,215 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListPrivateImagesApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List PrivateLink endpoints
+    ///
+    /// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only endpoints managed by platform services (`lease != null`).
+    ///
+    /// `GET /api/v2/private-link-endpoints`
+    pub async fn list_private_link_endpoints(
+        &self,
+        region_id: Option<impl AsRef<str>>,
+        virtual_private_cloud_id: Option<impl AsRef<str>>,
+        subnet_id: Option<impl AsRef<str>>,
+        service_id: Option<impl AsRef<str>>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<PrivateLinkEndpointListResponseBody, ApiOpError<ListPrivateLinkEndpointsApiError>>
+    {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/private-link-endpoints");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = region_id {
+                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = virtual_private_cloud_id {
+                query_params.push((
+                    "virtual_private_cloud_id".to_string(),
+                    v.as_ref().to_string(),
+                ));
+            }
+            if let Some(v) = subnet_id {
+                query_params.push(("subnet_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = service_id {
+                query_params.push(("service_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListPrivateLinkEndpointsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListPrivateLinkEndpointsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List available PrivateLink services
+    ///
+    /// Lists platform services available for private connectivity in this project. Only active services available in enabled regions and accessible to this project are returned.
+    ///
+    /// `GET /api/v2/private-link-services`
+    pub async fn list_private_link_services(
+        &self,
+        region_id: Option<impl AsRef<str>>,
+        owner_service: Option<impl AsRef<str>>,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<PrivateLinkServiceListResponseBody, ApiOpError<ListPrivateLinkServicesApiError>>
+    {
+        let request_url = format!("{}{}", self.base_url, "/api/v2/private-link-services");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = region_id {
+                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = owner_service {
+                query_params.push(("owner_service".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListPrivateLinkServicesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListPrivateLinkServicesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -14973,6 +15553,94 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UpdatePrivateImageApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a PrivateLink endpoint
+    ///
+    /// Changes descriptive fields (`name` and `description`) only. Refused while managed by another platform service (`PRIVATE_LINK_ENDPOINT_LEASED`).
+    ///
+    /// `PATCH /api/v2/private-link-endpoints/{endpointId}`
+    pub async fn update_private_link_endpoint(
+        &self,
+        endpoint_id: impl AsRef<str>,
+        request: UpdatePrivateLinkEndpointRequestBody,
+    ) -> Result<PrivateLinkEndpoint, ApiOpError<UpdatePrivateLinkEndpointApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v2/private-link-endpoints/{}",
+                __pct_encode_path_segment(endpoint_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdatePrivateLinkEndpointApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdatePrivateLinkEndpointApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
