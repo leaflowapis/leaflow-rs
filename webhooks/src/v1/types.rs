@@ -26,15 +26,9 @@ pub struct UpdateEndpointRequestBody {
     ///Constraint: maxLength=256
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    ///Constraint: minimum=1, maximum=32
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_concurrency: Option<i32>,
     ///Constraint: minLength=1, maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    ///Constraint: minimum=1, maximum=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rate_limit_rps: Option<i32>,
     ///Constraint: minItems=1, maxItems=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subscriptions: Option<Vec<SubscriptionRule>>,
@@ -359,11 +353,12 @@ pub struct EndpointResource {
     pub first_failing_at: Option<chrono::DateTime<chrono::Utc>>,
     pub has_previous_secret: bool,
     pub id: uuid::Uuid,
-    pub max_concurrency: i32,
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub previous_secret_expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub rate_limit_rps: i32,
+    ///Estimated timestamp when a continuously failing enabled endpoint will be automatically disabled if no delivery succeeds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_disable_at: Option<chrono::DateTime<chrono::Utc>>,
     pub status: EndpointStatus,
     pub subscriptions: Vec<SubscriptionRule>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -432,14 +427,8 @@ pub struct CreateEndpointRequestBody {
     ///Constraint: maxLength=256
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    ///Constraint: minimum=1, maximum=32
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_concurrency: Option<i32>,
     ///Constraint: minLength=1, maxLength=64
     pub name: String,
-    ///Constraint: minimum=1, maximum=200
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rate_limit_rps: Option<i32>,
     ///Constraint: minItems=1, maxItems=64
     pub subscriptions: Vec<SubscriptionRule>,
     ///HTTPS destination URL without userinfo, fragment, or raw IP literals.
@@ -454,8 +443,6 @@ impl CreateEndpointRequestBody {
             subscriptions,
             url,
             description: None,
-            max_concurrency: None,
-            rate_limit_rps: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -484,18 +471,6 @@ impl CreateEndpointRequestBodyBuilder {
     #[must_use]
     pub fn description(mut self, description: String) -> Self {
         self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "max_concurrency", "` request field.")]
-    #[must_use]
-    pub fn max_concurrency(mut self, max_concurrency: i32) -> Self {
-        self.value.max_concurrency = Some(max_concurrency);
-        self
-    }
-    #[doc = concat!("Set the optional `", "rate_limit_rps", "` request field.")]
-    #[must_use]
-    pub fn rate_limit_rps(mut self, rate_limit_rps: i32) -> Self {
-        self.value.rate_limit_rps = Some(rate_limit_rps);
         self
     }
     /// Finish building the request model.

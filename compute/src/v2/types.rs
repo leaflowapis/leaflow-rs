@@ -335,13 +335,20 @@ pub struct VirtualIp {
     pub id: VirtualIpId,
     ///The most recent operation started on the virtual IP; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
-    ///Platform service currently managing this virtual IP; absent or null when user-managed.
+    ///Deprecated; use `managed_by` instead. Platform service currently managing this virtual IP; absent or null when user-managed.
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub lease: Option<Option<ResourceLease>>,
+    ///Platform service managing this virtual IP; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub region_id: RegionId,
     ///`pending` until created, then `available`. `error` means creation failed; delete it and create another. `deleting` is shown while deletion runs.
@@ -839,9 +846,16 @@ pub struct PrivateLinkEndpoint {
     pub id: PrivateLinkEndpointId,
     ///Most recent operation started on this endpoint; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
-    ///Platform service currently managing this endpoint; null when user-managed.
+    ///Deprecated; use `managed_by` instead. Platform service currently managing this endpoint; null when user-managed.
     pub lease: Option<ResourceLease>,
     pub listeners: Vec<PrivateLinkEndpointListener>,
+    ///Platform service managing this endpoint; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub region_id: RegionId,
     ///Target PrivateLink service identifier; null for dedicated platform-managed endpoints.
@@ -955,7 +969,7 @@ pub struct NetworkInterface {
     pub id: NetworkInterfaceId,
     ///The most recent operation started on the network interface; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
-    ///Platform service currently using this network interface; absent or null when not managed by another service.
+    ///Deprecated; use `managed_by` instead. Platform service currently using this network interface; absent or null when not managed by another service.
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -963,6 +977,13 @@ pub struct NetworkInterface {
     )]
     pub lease: Option<Option<ResourceLease>>,
     pub mac_address: Option<String>,
+    ///Platform service managing this network interface; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     ///The security groups the network interface holds.
     pub security_group_ids: Vec<SecurityGroupId>,
@@ -1294,8 +1315,15 @@ pub struct LoadBalancer {
     pub id: LoadBalancerId,
     ///Most recent operation started on this load balancer; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
-    ///Platform service currently managing this load balancer; null when user-managed.
+    ///Deprecated; use `managed_by` instead. Platform service currently managing this load balancer; null when user-managed.
     pub lease: Option<ResourceLease>,
+    ///Platform service managing this load balancer; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub operating_status: LoadBalancerOperatingStatus,
     ///Public IPv4 address of the associated elastic IP; null when internal-only.
@@ -1859,6 +1887,13 @@ pub struct VolumeSnapshotResource {
     pub id: VolumeSnapshotId,
     ///The most recent operation started on the snapshot; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
+    ///Platform service managing this snapshot; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     ///The Billing order that bought this resource; null until checkout completes.
     pub order_id: Option<uuid::Uuid>,
@@ -1988,6 +2023,13 @@ pub struct VolumeResource {
     pub id: VolumeId,
     ///The most recent operation started on the volume; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
+    ///Platform service managing this volume; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub order_id: Option<uuid::Uuid>,
     ///The Billing order item for this resource.
@@ -3044,9 +3086,16 @@ pub struct NatGateway {
     pub internet_subscription_item_id: Option<uuid::Uuid>,
     ///Most recent operation started on this NAT gateway; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
-    ///Platform service currently managing this NAT gateway; null when user-managed.
+    ///Deprecated; use `managed_by` instead. Platform service currently managing this NAT gateway; null when user-managed.
     pub lease: Option<ResourceLease>,
     pub line_id: InternetLineId,
+    ///Platform service managing this NAT gateway; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub order_id: Option<uuid::Uuid>,
     pub region_id: RegionId,
@@ -3060,7 +3109,7 @@ pub struct NatGateway {
     pub updated_at: chrono::DateTime<chrono::Utc>,
     pub virtual_private_cloud_id: VirtualPrivateCloudId,
 }
-///Read-only reference to the platform service currently using this Compute resource.
+///Read-only reference to the platform service currently using this Compute resource. Deprecated: superseded by ManagedBy (managed_by). Retained for backward compatibility.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ResourceLease {
     pub leased_at: chrono::DateTime<chrono::Utc>,
@@ -4008,9 +4057,9 @@ pub struct Instance {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub image: Option<Option<ImageSummary>>,
-    ///Non-empty when the instance was created from an image, public or private. `image_type` says which collection holds it
+    ///Non-empty when the instance was created from an image (public, private, or platform). `image_type` says which collection holds it
     pub image_id: Option<ImageId>,
-    ///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`. Null when the instance boots from a volume and therefore has no image
+    ///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`, and `platform` means a platform-managed image used by managed instances. Null when the instance boots from a volume and therefore has no image
     pub image_type: Option<InstanceImageType>,
     pub instance_type_id: InstanceTypeId,
     ///IPv6 address of the primary network interface; null when no IPv6 address is assigned. Assigned automatically to both existing and newly created interfaces when an IPv6 CIDR block is associated with the virtual private cloud. Disassociating the block removes this address and preserves the IPv4 configuration. The guest operating system must support IPv6 automatic configuration to use it.
@@ -4028,6 +4077,13 @@ pub struct Instance {
     ///The account to log in as over SSH. The password set at creation belongs to this account
     ///Constraint: maxLength=32
     pub login_username: String,
+    ///Platform service managing this instance; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
     pub order_id: Option<uuid::Uuid>,
     ///The Billing order item for this resource.
@@ -4225,7 +4281,7 @@ pub struct InstanceLabels {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
-///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`. Null when the instance boots from a volume and therefore has no image
+///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`, and `platform` means a platform-managed image used by managed instances. Null when the instance boots from a volume and therefore has no image
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum InstanceImageType {
     #[default]
@@ -4233,6 +4289,8 @@ pub enum InstanceImageType {
     Public,
     #[serde(rename = "private")]
     Private,
+    #[serde(rename = "platform")]
+    Platform,
     #[serde(rename = "null")]
     NullValue,
 }
@@ -4241,6 +4299,7 @@ impl InstanceImageType {
         match self {
             Self::Public => "public",
             Self::Private => "private",
+            Self::Platform => "platform",
             Self::NullValue => "null",
         }
     }
@@ -4346,16 +4405,16 @@ pub struct ImageSummary {
     pub name: String,
     pub os_family: String,
     pub os_version: String,
-    ///Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+    ///Sale status of a public image (`on_sale` or `off_sale`). Null for private and platform images.
     pub sale_status: Option<ImageSummarySaleStatus>,
     ///Whether instances created from this image can join Leaflow Fleet (`join_fleet`).
     pub supports_fleet: bool,
     ///False means a new password can only be set by rebuilding an instance created from this image.
     pub supports_password_reset: bool,
-    ///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`.
+    ///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`, and `platform` means a platform-managed image used by managed instances (such as Kubernetes nodes or container runtimes; not directly selectable when launching standalone instances).
     pub r#type: ImageSummaryType,
 }
-///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`.
+///Which collection the image belongs to. `public` means `/public-images`, `private` means `/private-images`, and `platform` means a platform-managed image used by managed instances (such as Kubernetes nodes or container runtimes; not directly selectable when launching standalone instances).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ImageSummaryType {
     #[default]
@@ -4363,12 +4422,15 @@ pub enum ImageSummaryType {
     Public,
     #[serde(rename = "private")]
     Private,
+    #[serde(rename = "platform")]
+    Platform,
 }
 impl ImageSummaryType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Public => "public",
             Self::Private => "private",
+            Self::Platform => "platform",
         }
     }
 }
@@ -4382,7 +4444,7 @@ impl AsRef<str> for ImageSummaryType {
         self.as_str()
     }
 }
-///Sale status of a public image (`on_sale` or `off_sale`). Null for private images.
+///Sale status of a public image (`on_sale` or `off_sale`). Null for private and platform images.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ImageSummarySaleStatus {
     #[default]
@@ -5381,6 +5443,13 @@ pub struct ElasticIp {
     ///The most recent operation started on the elastic IP; null when none has been recorded.
     pub latest_operation: Option<LatestOperation>,
     pub line_id: InternetLineId,
+    ///Platform service managing this elastic IP; absent or null when user-managed.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub managed_by: Option<Option<ManagedBy>>,
     pub order_id: Option<uuid::Uuid>,
     ///Number of active port forwarding rules configured on this elastic IP.
     ///Constraint: minimum=0
@@ -6743,6 +6812,16 @@ impl AsRef<str> for ElasticIpReleaseResourceType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///Read-only reference to the platform service managing this Compute resource.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ManagedBy {
+    ///Timestamp when the platform service began managing this resource.
+    pub managed_at: chrono::DateTime<chrono::Utc>,
+    ///Identifier of the owning resource in the managing platform service.
+    pub resource_id: String,
+    ///Platform service managing this resource (for example, `grove`).
+    pub service: String,
 }
 ///`pending` until the address is created, with no address allocated before the order is accepted; then `available`. `failed` means no address was allocated; `failure_reason` states why. A value naming an operation in progress (`associating`, `disassociating`, `updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the elastic IP refuses another operation until it ends.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]

@@ -1301,7 +1301,7 @@ impl HttpClient {
     ///
     /// The target becomes what the elastic IP points at. Repeating the request for the target it already points at changes nothing; an elastic IP associated with another target is refused with `ELASTIC_IP_ALREADY_ASSOCIATED` (409), and is moved by disassociating it first, so that the moment traffic stops reaching the old target is one the caller chose. The elastic IP is `associating` until the association is confirmed, and with an instance as the target that instance is `associating_elastic_ip` as well, so the instance must not have another operation in progress. An instance still being created after its order was accepted can be the target: the association is accepted and made once the instance is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if the instance's creation fails. An instance whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
     ///
-    /// The elastic IP must be in the same region as the target. With an instance as the target, the elastic IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together with the internet lines already in use in the target's virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409 `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`.
+    /// The elastic IP must be in the same region as the target. With an instance as the target, the elastic IP's `bandwidth_mbps` must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. An elastic IP whose line cannot be used together with the internet lines already in use in the target's virtual private cloud is refused with 409 `INTERNET_LINE_MISMATCH`. An elastic IP that has active port forwardings is refused with 409 `ELASTIC_IP_HAS_PORT_FORWARDINGS`, and a private IPv4 address referenced by active port forwardings is refused with 409 `ELASTIC_IP_PRIVATE_ADDRESS_HAS_PORT_FORWARDINGS`. Refused with 409 `ELASTIC_IP_LEASED` while the elastic IP is managed by another platform service, or with 409 `INSTANCE_LEASED`, `NETWORK_INTERFACE_LEASED`, or `LOAD_BALANCER_LEASED` if the target resource is managed by another platform service.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}:associate`
     pub async fn associate_elastic_ip(
@@ -1490,7 +1490,7 @@ impl HttpClient {
     }
     /// Attach a network interface
     ///
-    /// Returns the network interface; the instance is `attaching_network_interface` and the interface is `attaching` until the attachment is confirmed. The instance has to be running or stopped; if refused with 409 `INSTANCE_SHELVED`, start the instance once first. A network interface still being created can be attached right away, so an interface can be created and attached in two consecutive requests. The attachment is accepted and goes ahead once the interface is created, and fails with `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created is refused with `INSTANCE_STILL_PENDING`.
+    /// Returns the network interface; the instance is `attaching_network_interface` and the interface is `attaching` until the attachment is confirmed. The instance has to be running or stopped; if refused with 409 `INSTANCE_SHELVED`, start the instance once first. A network interface still being created can be attached right away, so an interface can be created and attached in two consecutive requests. The attachment is accepted and goes ahead once the interface is created, and fails with `NETWORK_INTERFACE_UNAVAILABLE` if the interface's creation fails. An instance still being created is refused with `INSTANCE_STILL_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}/network-interfaces`
     pub async fn attach_instance_network_interface(
@@ -1578,7 +1578,7 @@ impl HttpClient {
     }
     /// Attach a volume
     ///
-    /// The volume must be in the same region and availability zone as the instance. Returns the volume; the instance is `attaching_volume` and the volume is `attaching` until the attachment is confirmed. Partition the volume and mount the file system inside the instance once it is attached. A volume still being created after its order was accepted can be attached right away; the attachment is accepted and goes ahead once the volume is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
+    /// The volume must be in the same region and availability zone as the instance. Returns the volume; the instance is `attaching_volume` and the volume is `attaching` until the attachment is confirmed. Partition the volume and mount the file system inside the instance once it is attached. A volume still being created after its order was accepted can be attached right away; the attachment is accepted and goes ahead once the volume is created, and fails with `COMPUTE_RESOURCE_CREATION_FAILED` if the volume's creation fails. A volume whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if the volume is managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}/volumes`
     pub async fn attach_instance_volume(
@@ -1669,6 +1669,8 @@ impl HttpClient {
     /// Atomically moves this virtual IP onto the target network interface in the same subnet. If it was bound to another network interface, it is removed from the previous interface before being enabled on the new one.
     ///
     /// Pass `expected_generation` for optimistic concurrency control during automated failover (`VIRTUAL_IP_GENERATION_CONFLICT` on mismatch).
+    ///
+    /// Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`), or if the target network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
     ///
     /// `POST /api/v2/virtual-ips/{virtualIpId}:bind`
     pub async fn bind_virtual_ip(
@@ -1763,7 +1765,7 @@ impl HttpClient {
     ///
     /// The elastic IP is `updating_bandwidth` until the change is applied or ends, so other operations and a second change are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. The current limit stays in effect until the change is applied.
     ///
-    /// While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of an address that is not associated is checked when the address is associated with an instance.
+    /// While the address is associated with an instance, the limit must not exceed the `max_bandwidth_mbps` of that instance's type; a higher limit is refused with `INSTANCE_BANDWIDTH_CEILING`. The limit of an address that is not associated is checked when the address is associated with an instance. Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}:changeBandwidth`
     pub async fn change_elastic_ip_bandwidth(
@@ -1853,7 +1855,7 @@ impl HttpClient {
     ///
     /// Moves a pay-as-you-go elastic IP between charging for its bandwidth and charging for its traffic, within the same network item and without checkout. A prepaid network item has paid for its bandwidth and is refused with `ELASTIC_IP_CHARGE_TYPE_PREPAID`; `traffic` on a line whose `traffic_sale_status` is `off_sale` is refused with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`, the type already in effect with `ELASTIC_IP_CHARGE_TYPE_UNCHANGED`, and a type the currency of the network item does not offer on the line with HTTP 403 `ELASTIC_IP_CHARGE_TYPE_NOT_OFFERED`: prices are set per currency, and a currency without one there does not sell that type.
     ///
-    /// The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP is `updating_internet_charge_type` until the change is applied.
+    /// The change takes effect at the instant it is applied: bandwidth stops being metered then and traffic starts being, or the other way round. `bandwidth_mbps` stays the ceiling either way. The elastic IP is `updating_internet_charge_type` until the change is applied. Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}:changeChargeType`
     pub async fn change_elastic_ip_charge_type(
@@ -2121,7 +2123,7 @@ impl HttpClient {
     }
     /// Reconfigure a load balancer listener
     ///
-    /// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable health checking, or set `allowed_cidrs` to `[]` to allow all sources.
+    /// Updates data-plane settings of the listener (`allowed_cidrs`, `health_check`, and/or `admin_state_up`). Omit a field to keep its current value; set `health_check` to `null` to disable health checking, or set `allowed_cidrs` to `[]` to allow all sources. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:configure`
     pub async fn configure_load_balancer_listener(
@@ -2223,7 +2225,7 @@ impl HttpClient {
     ///
     /// An elastic IP bought on its own has a Billing subscription of its own, with two items: the address, always pay-as-you-go and charged while the address is not associated with anything, and the network, on the chosen terms.
     ///
-    /// **Buying for an instance.** With `instance_id`, the elastic IP is associated with the primary network interface of that instance of the project once created, and its two items join the instance's Billing subscription: a prepaid network item is charged up to the instance's term end, the rest of the current period in proportion to the time left, and from then on renews, renews automatically and expires with the instance. `billing.price_id` is required and identifies a price of this component's plan. Billing checks that it can join the existing subscription. An instance that cannot take another elastic IP, or whose type allows less bandwidth than `bandwidth_mbps`, is refused before anything is ordered, as associating would be. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was accepted; the elastic IP is associated once the instance is created, and is refunded if the instance's creation fails.
+    /// **Buying for an instance.** With `instance_id`, the elastic IP is associated with the primary network interface of that instance of the project once created, and its two items join the instance's Billing subscription: a prepaid network item is charged up to the instance's term end, the rest of the current period in proportion to the time left, and from then on renews, renews automatically and expires with the instance. `billing.price_id` is required and identifies a price of this component's plan. Billing checks that it can join the existing subscription. An instance that cannot take another elastic IP, or whose type allows less bandwidth than `bandwidth_mbps`, is refused before anything is ordered, as associating would be. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was accepted; the elastic IP is associated once the instance is created, and is refunded if the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform service.
     ///
     /// The elastic IP is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment.
     ///
@@ -2315,6 +2317,8 @@ impl HttpClient {
     ///
     /// Provide exactly one of `instance_id` (targets the primary IPv4 address of the instance's primary network interface) or
     /// `network_interface_address_id`. Omit `external_port_max` / `internal_port_max` for a single-port rule.
+    ///
+    /// Refused with 409 `ELASTIC_IP_LEASED` if the elastic IP is managed by another platform service, or with 409 `NETWORK_INTERFACE_LEASED` or `INSTANCE_LEASED` if the target network interface or instance is managed by another platform service.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}/port-forwardings`
     pub async fn create_elastic_ip_port_forwarding(
@@ -2408,7 +2412,7 @@ impl HttpClient {
     ///
     /// The instances are created in the availability zone of their instance type, and the volumes bought with them have to be of volume types of that zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`). The types have to have room for all of them, checked before anything is ordered: refused with 409 `INSTANCE_TYPE_SOLD_OUT` or `VOLUME_TYPE_SOLD_OUT` when a type takes no new orders for now, `INSTANCE_TYPE_CAPACITY_REACHED` or `VOLUME_TYPE_CAPACITY_REACHED` when what is sold of it is used up, `INSTANCE_TYPE_NO_HOST_ROOM` when no host of the zone can take the machine, `VOLUME_TYPE_NO_POOL_ROOM` when the storage of the zone cannot take the boot volume, and `INTERNET_LINE_EXHAUSTED` when the line of the new elastic IPs has fewer addresses left than instances. If capacity is full when the order is accepted, the instance is not created, ends `failed` with `provisioning_failed`, and its charge is refunded.
     ///
-    /// Choose an image or existing volume through boot_volume, and exactly one of network_interface_id or subnet_id. Existing network interfaces, boot volumes or elastic IPs require count=1. They are not held while the instance is pending; if one is no longer usable when the order is accepted, the instance ends `failed` with `provisioning_failed`. Any of them, and a private image, may still be being created after its own order was accepted: the instance is created once they exist, and if one of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the order is refunded. One whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Image boots require boot_volume; existing volumes retain their own subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes and elastic IP bought with it as items of it: they renew, renew automatically and expire with the machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns automatic renewal on for each machine.
+    /// Choose an image or existing volume through boot_volume, and exactly one of network_interface_id or subnet_id. Existing network interfaces, boot volumes or elastic IPs require count=1. They are not held while the instance is pending; if one is no longer usable when the order is accepted, the instance ends `failed` with `provisioning_failed`. Any of them, and a private image, may still be being created after its own order was accepted: the instance is created once they exist, and if one of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the order is refunded. One whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`, or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes and elastic IP bought with it as items of it: they renew, renew automatically and expire with the machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns automatic renewal on for each machine.
     ///
     /// Instances of one request succeed or fail individually. Each instance, with its boot volume, network interface and elastic IP, is created or fails as a whole. Instances that were created are kept; each failed instance ends `failed` with `provisioning_failed`, its part of the order is refunded, and the order then ends `partially_completed`. An instance is delivered whole or not at all: when the customer cancels any of its order items before the order is accepted, it is not created, its remaining items are canceled and refunded, and it ends `failed` with `order_canceled`. Each instance is named after this request with a number appended.
     ///
@@ -2497,6 +2501,8 @@ impl HttpClient {
     /// Issues an address for the instance's VNC console, operated from a browser through a noVNC client. It does not require the instance to be reachable over the network, which makes it usable when a network misconfiguration prevents login.
     ///
     /// The address is single-use and expires within minutes. Every request issues a new address, so request one before each use and do not cache the response.
+    ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}:createConsoleUrl`
     pub async fn create_instance_console_url(
@@ -2837,7 +2843,7 @@ impl HttpClient {
     ///
     /// Adds a protocol/port listener with optional health checks to this load balancer. `(protocol, protocol_port)` must be unique on the load balancer (409 `LOAD_BALANCER_LISTENER_CONFLICT`).
     ///
-    /// The load balancer enters `updating` until the listener is ready.
+    /// The load balancer enters `updating` until the listener is ready. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners`
     pub async fn create_load_balancer_listener(
@@ -2925,7 +2931,7 @@ impl HttpClient {
     }
     /// Add a backend target to a listener
     ///
-    /// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`.
+    /// Registers a backend IPv4 target in the same virtual private cloud to receive traffic from this listener on `protocol_port`. Specify either a managed `network_interface_address_id` or an explicit `(subnet_id, address)` pair. Duplicate `(address, protocol_port)` targets on the same listener are refused with 409 `LOAD_BALANCER_TARGET_CONFLICT`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets`
     pub async fn create_load_balancer_target(
@@ -3183,7 +3189,7 @@ impl HttpClient {
     ///
     /// **The operating system has to be configured to use it**: DHCP hands out only the primary address. Changing the addresses of a network interface in use may briefly interrupt its traffic.
     ///
-    /// A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface` IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`, a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`.
+    /// A network interface holds at most its instance's instance type's `max_ipv4_per_network_interface` IPv4 addresses while attached, and 50 otherwise (409 `NETWORK_INTERFACE_ADDRESS_CEILING`). An address already in use in the subnet is refused with 409 `NETWORK_INTERFACE_ADDRESS_ALREADY_TAKEN`, a full subnet with 409 `NETWORK_INTERFACE_SUBNET_EXHAUSTED`, and a network interface managed by another platform service with 409 `NETWORK_INTERFACE_LEASED`.
     ///
     /// `POST /api/v2/network-interfaces/{networkInterfaceId}/addresses`
     pub async fn create_network_interface_address(
@@ -3276,6 +3282,8 @@ impl HttpClient {
     /// It is metered on a subscription of its own and takes no billing choice. Each second the image is stored is reported under its region and its `billing_position`: its place among the project's stored private images in the region, counted from the oldest, which moves up whenever an older one is deleted. Billing prices each position, and a position it prices at zero costs nothing; that is how a number of images in each region are free. The image's size does not change what it costs. It is bought through a Billing Checkout Session: automatic checkout completes at once for metered pricing and the image is captured as soon as the order is accepted; with deferred checkout it stays `pending` until the customer completes checkout in Billing. The source and project quotas are checked before the Checkout Session is created, and a refused request creates nothing.
     ///
     /// The image is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with `COMPUTE_PURCHASE_PENDING`; once the capture runs, deletion is the one operation it accepts.
+    ///
+    /// Refused with 409 `INSTANCE_LEASED` if the source instance is managed by another platform service.
     ///
     /// `POST /api/v2/private-images`
     pub async fn create_private_image(
@@ -4044,7 +4052,7 @@ impl HttpClient {
     ///
     /// A volume bought on its own opens a Billing subscription of its own and accepts either a licensed or a metered price (`billing.price_id`). A volume created with an instance follows the machine's terms instead and may be licensed or metered.
     ///
-    /// **Buying for an instance.** With `instance_id`, the volume is attached to that instance of the project once created, and becomes an item of the instance's Billing subscription: it is charged up to the instance's term end, the rest of the current period in proportion to the time left, and from then on renews, renews automatically and expires with the instance. Its volume type has to be of the instance's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`). `billing.price_id` is required and identifies a price of this component's plan. Billing checks that it can join the existing subscription. An instance with no room for another volume is refused before anything is ordered, as attaching would be. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was accepted; the volume is attached once the instance is created, and is refunded if the instance's creation fails.
+    /// **Buying for an instance.** With `instance_id`, the volume is attached to that instance of the project once created, and becomes an item of the instance's Billing subscription: it is charged up to the instance's term end, the rest of the current period in proportion to the time left, and from then on renews, renews automatically and expires with the instance. Its volume type has to be of the instance's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`). `billing.price_id` is required and identifies a price of this component's plan. Billing checks that it can join the existing subscription. An instance with no room for another volume is refused before anything is ordered, as attaching would be. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The instance may still be being created after its order was accepted; the volume is attached once the instance is created, and is refunded if the instance's creation fails. Refused with 409 `INSTANCE_LEASED` if `instance_id` is managed by another platform service.
     ///
     /// The volume is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment.
     ///
@@ -4130,7 +4138,7 @@ impl HttpClient {
     ///
     /// It is metered by the hour on a subscription of its own and takes no billing choice. It is bought through a Billing Checkout Session: automatic checkout completes at once for metered pricing and the backup is taken as soon as the order is accepted; with deferred checkout it stays `pending` until the customer completes checkout in Billing. The source and project quotas are checked before the Checkout Session is created, and a refused request creates nothing. The volume may still be being created after its order was accepted: the backup is taken once the volume is created, and is refunded if the volume's creation fails. A volume whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
     ///
-    /// The backup is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment.
+    /// The backup is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform service.
     ///
     /// `POST /api/v2/volume-backups`
     pub async fn create_volume_backup(
@@ -4214,7 +4222,7 @@ impl HttpClient {
     ///
     /// It is metered by the hour on a subscription of its own and takes no billing choice. It is bought through a Billing Checkout Session: automatic checkout completes at once for metered pricing and the snapshot is taken as soon as the order is accepted; with deferred checkout it stays `pending` until the customer completes checkout in Billing. The source and project quotas are checked before the Checkout Session is created, and a refused request creates nothing. The volume may still be being created after its order was accepted: the snapshot is taken once the volume is created, and is refunded if the volume's creation fails. A volume whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`.
     ///
-    /// The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment.
+    /// The snapshot is `pending` from the moment its Checkout Session is created until it is delivered or its checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY` meanwhile, and its deletion with `COMPUTE_PURCHASE_PENDING` while its purchase awaits checkout or payment. Refused with 409 `VOLUME_LEASED` if the source volume is managed by another platform service.
     ///
     /// `POST /api/v2/volume-snapshots`
     pub async fn create_volume_snapshot(
@@ -4294,7 +4302,7 @@ impl HttpClient {
     }
     /// Release an elastic IP
     ///
-    /// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the release is complete. Deleting the association or replacing it alone does not release the address.
+    /// Immediately releases the elastic IP after disassociating it. The elastic IP is `deleting` until the release is complete. Deleting the association or replacing it alone does not release the address. Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
@@ -4382,7 +4390,7 @@ impl HttpClient {
     }
     /// Delete an elastic IP port forwarding
     ///
-    /// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's virtual private cloud lock is released and address metering returns to idle.
+    /// Removes a port forwarding rule from the elastic IP. When the last rule is removed, the elastic IP's virtual private cloud lock is released and address metering returns to idle. Refused with 409 `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target resource is managed by another platform service.
     ///
     /// `DELETE /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}`
     pub async fn delete_elastic_ip_port_forwarding(
@@ -4467,7 +4475,7 @@ impl HttpClient {
     /// with it, or detached and kept when an existing interface was supplied.
     ///
     /// An instance being captured as a private image cannot be released. Wait for the capture to finish, or delete
-    /// that image first.
+    /// that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment;
     /// `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created
@@ -4801,7 +4809,7 @@ impl HttpClient {
     }
     /// Delete a load balancer listener
     ///
-    /// Deletes the listener, its health check, and its backend target registrations.
+    /// Deletes the listener, its health check, and its backend target registrations. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}`
     pub async fn delete_load_balancer_listener(
@@ -4886,6 +4894,8 @@ impl HttpClient {
         }
     }
     /// Remove a backend target from a listener
+    ///
+    /// Removes a backend target registration from this listener. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `DELETE /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}/targets/{targetId}`
     pub async fn delete_load_balancer_target(
@@ -5059,7 +5069,7 @@ impl HttpClient {
     }
     /// Delete a network interface
     ///
-    /// The primary network interface cannot be deleted on its own, as it is released with the instance. A network interface still attached to an instance cannot be deleted either.
+    /// The primary network interface cannot be deleted on its own, as it is released with the instance. A network interface still attached to an instance cannot be deleted either. Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
     ///
     /// `DELETE /api/v2/network-interfaces/{networkInterfaceId}`
     pub async fn delete_network_interface(
@@ -5143,7 +5153,7 @@ impl HttpClient {
     }
     /// Remove a secondary IPv4 address
     ///
-    /// Removes a secondary IPv4 address and answers 202 with the network interface `removing_address` until it is gone. The primary address goes only with the network interface (409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`), and an address an elastic IP is associated with is refused until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`. IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their network interface is deleted.
+    /// Removes a secondary IPv4 address and answers 202 with the network interface `removing_address` until it is gone. The primary address goes only with the network interface (409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`), and an address an elastic IP is associated with is refused until it is disassociated (409 `NETWORK_INTERFACE_ADDRESS_ASSOCIATED`). This operation does not remove IPv6 addresses; an IPv6 address is rejected with 409 `NETWORK_INTERFACE_ADDRESS_PRIMARY`. IPv6 addresses are removed when their virtual private cloud CIDR block is disassociated or their network interface is deleted. Refused while the network interface is managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
     ///
     /// `DELETE /api/v2/network-interfaces/{networkInterfaceId}/addresses/{addressId}`
     pub async fn delete_network_interface_address(
@@ -5964,7 +5974,7 @@ impl HttpClient {
     }
     /// Delete a volume
     ///
-    /// Immediately deletes the volume. Deletion is rejected while the volume is attached, or while snapshots created from it still exist.
+    /// Immediately deletes the volume. Deletion is rejected while the volume is attached, while snapshots created from it still exist, or while managed by another platform service (409 `VOLUME_LEASED`).
     ///
     /// Refused with `COMPUTE_PURCHASE_PENDING` while the purchase that created it still awaits checkout or payment; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
@@ -6142,7 +6152,7 @@ impl HttpClient {
     }
     /// Delete a snapshot
     ///
-    /// Immediately deletes this snapshot. Quota capacity and storage metering are released only after cleanup is confirmed.
+    /// Immediately deletes this snapshot. Quota capacity and storage metering are released only after cleanup is confirmed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
     ///
     /// A resource whose purchase still awaits checkout or payment is refused with `COMPUTE_PURCHASE_PENDING`; `metadata.checkout_session_id` names its Checkout Session and `metadata.order_id` its order once checkout created one. Expire the session or cancel the order in Billing instead.
     ///
@@ -6234,6 +6244,8 @@ impl HttpClient {
     ///
     /// Returns the network interface; the instance is `detaching_network_interface` and the interface is `detaching` until it is detached.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `NETWORK_INTERFACE_LEASED` if the network interface is managed by another platform service.
+    ///
     /// `DELETE /api/v2/instances/{instanceId}/network-interfaces/{networkInterfaceId}`
     pub async fn detach_instance_network_interface(
         &self,
@@ -6324,6 +6336,8 @@ impl HttpClient {
     ///
     /// Returns the volume; the instance is `detaching_volume` and the volume is `detaching` until the volume is detached.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` if the instance is managed by another platform service, or 409 `VOLUME_LEASED` if the volume is managed by another platform service.
+    ///
     /// `DELETE /api/v2/instances/{instanceId}/volumes/{volumeId}`
     pub async fn detach_instance_volume(
         &self,
@@ -6408,7 +6422,7 @@ impl HttpClient {
     }
     /// Remove the association of an elastic IP
     ///
-    /// The address remains held by the project and simply no longer points at any network interface. The elastic IP is `disassociating` until the change is confirmed, and an instance whose primary interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`.
+    /// The address remains held by the project and simply no longer points at any network interface. The elastic IP is `disassociating` until the change is confirmed, and an instance whose primary interface it pointed at is `disassociating_elastic_ip`. Removing an association that does not exist is refused with 404 `ELASTIC_IP_NOT_ASSOCIATED`. Refused with 409 `ELASTIC_IP_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/elastic-ips/{elasticIpId}:disassociate`
     pub async fn disassociate_elastic_ip(
@@ -7091,7 +7105,7 @@ impl HttpClient {
     ///
     /// The raw text the instance wrote to its serial console during boot and from the kernel. Useful for diagnosing boot failures and `cloud-init` user-data output without logging in.
     ///
-    /// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, and 412 `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance.
+    /// Returns at most the trailing `lines` requested (200 by default, up to 1000) and truncates very large output to the most recent tail. Refused with 412 `INSTANCE_STILL_PENDING` while the instance is still being created, 412 `INSTANCE_SUSPENDED` while restricted or suspended, 412 `INSTANCE_CONSOLE_UNAVAILABLE` when console output is unavailable for the instance, and 409 `INSTANCE_LEASED` while managed by another platform service.
     ///
     /// `GET /api/v2/instances/{instanceId}/console-output`
     pub async fn get_instance_console_output(
@@ -10505,7 +10519,7 @@ impl HttpClient {
     }
     /// List instances
     ///
-    /// Every instance in the project, newest first.
+    /// Every instance in the project, newest first, including read-only instances managed by platform services (`managed_by != null`).
     ///
     /// `GET /api/v2/instances`
     pub async fn list_instances(
@@ -11656,7 +11670,7 @@ impl HttpClient {
     }
     /// List PrivateLink endpoints
     ///
-    /// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only endpoints managed by platform services (`lease != null`).
+    /// Lists PrivateLink endpoints in this project, including both user-managed endpoints and read-only endpoints managed by platform services (`managed_by != null`).
     ///
     /// `GET /api/v2/private-link-endpoints`
     pub async fn list_private_link_endpoints(
@@ -13277,7 +13291,7 @@ impl HttpClient {
     }
     /// List volumes
     ///
-    /// When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an instance at that location are returned.
+    /// Lists volumes in this project, including read-only volumes managed by platform services (`managed_by != null`). When both `region_id` and `availability_zone_id` are supplied, only volumes attachable to an instance at that location are returned; volumes managed by platform services are excluded from the attachable filter.
     ///
     /// `GET /api/v2/volumes`
     pub async fn list_volumes(
@@ -13409,6 +13423,8 @@ impl HttpClient {
     ///
     /// The instance is `rebooting` until the reboot has finished.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:reboot`
     pub async fn reboot_instance(
         &self,
@@ -13504,6 +13520,8 @@ impl HttpClient {
     /// A private image still being captured after its order was accepted can be named: the rebuild starts once the image is ready, and fails with `COMPUTE_RESOURCE_CREATION_FAILED`, the instance unchanged, if the capture fails.
     ///
     /// The instance is `rebuilding` until the rebuild has finished.
+    ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}:rebuild`
     pub async fn rebuild_instance(
@@ -13679,7 +13697,7 @@ impl HttpClient {
     }
     /// Replace all backend targets of a listener
     ///
-    /// Declaratively replaces the full set of backend targets on this listener. Targets omitted from `targets` are removed; new targets are added.
+    /// Declaratively replaces the full set of backend targets on this listener. Targets omitted from `targets` are removed; new targets are added. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `POST /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}:replaceTargets`
     pub async fn replace_load_balancer_listener_targets(
@@ -13769,7 +13787,7 @@ impl HttpClient {
     }
     /// Replace the security groups of a network interface
     ///
-    /// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual private cloud; groups left out are removed. It applies to traffic of the running instance as soon as it is in place, and the network interface is `updating_security_groups` until then.
+    /// `security_group_ids` is the complete new set, one to five groups of the network interface's virtual private cloud; groups left out are removed. It applies to traffic of the running instance as soon as it is in place, and the network interface is `updating_security_groups` until then. Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
     ///
     /// `POST /api/v2/network-interfaces/{networkInterfaceId}:replaceSecurityGroups`
     pub async fn replace_network_interface_security_groups(
@@ -13867,6 +13885,8 @@ impl HttpClient {
     ///
     /// The request does not name an image. The rescue image is the region's enabled rescue image for the architecture of the instance's boot volume. A region and architecture with no enabled rescue image is refused with `RESCUE_IMAGE_NOT_CONFIGURED` (409).
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:rescue`
     pub async fn rescue_instance(
         &self,
@@ -13956,6 +13976,8 @@ impl HttpClient {
     ///
     /// The request is also rejected when the image is marked as supported but the corresponding component has been removed or stopped inside the instance.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:resetPassword`
     pub async fn reset_instance_password(
         &self,
@@ -14044,7 +14066,7 @@ impl HttpClient {
     ///
     /// Changes the instance's type **cold**, through a change of its subscription item purchased in Billing: the instance has to be stopped, and is refused with 409 `INSTANCE_RESIZE_REQUIRES_STOP` otherwise. Its operating system is not booted for the change, and it is still stopped once the change is applied; start it when you are ready. If refused with 409 `INSTANCE_SHELVED`, start the instance once and stop it again. A target type that cannot hold what the instance already uses is refused before anything is ordered: fewer network interfaces than are attached with 409 `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409 `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns 202 with the instance and the Checkout Session for the change, including for metered terms. The instance keeps its usage type and period, priced with the target type's matching option; a target type without that option is refused with 409 `BILLING_OPTION_UNAVAILABLE`. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. The resize starts once Billing accepts the order. Do not submit the change again after paying. After an uncertain response, look the Checkout Session up in Billing before submitting again.
     ///
-    /// The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. It keeps its current type until the resize is applied; the new type takes effect, and is billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome. A completed resize is final and cannot be reverted; to return to the previous type, submit another resize.
+    /// The instance is `resizing` until the resize is applied, its Checkout Session expires or its order is canceled, so other operations and a second resize are refused with `COMPUTE_RESOURCE_BUSY` meanwhile. It keeps its current type until the resize is applied; the new type takes effect, and is billed from then on, when `instance_type_id` shows it. If checkout is not completed, the order is not accepted or the resize fails, the instance keeps its current type and Billing shows the outcome. A completed resize is final and cannot be reverted; to return to the previous type, submit another resize. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}:resize`
     pub async fn resize_instance(
@@ -14136,6 +14158,8 @@ impl HttpClient {
     ///
     /// An attached volume, including a boot volume, can be resized. The capacity is usable at once, and the volume's `performance` shows what its type gives the new size. **That performance applies from the volume's next attachment, or the next start of its stopped instance**: the storage reads a volume's limits only while connecting it. Until then the attachment's `performance` shows what is in effect.
     ///
+    /// Refused with 409 `VOLUME_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/volumes/{volumeId}:resize`
     pub async fn resize_volume(
         &self,
@@ -14222,7 +14246,7 @@ impl HttpClient {
     }
     /// Change the type of a volume
     ///
-    /// Moves the volume to another volume type at the same capacity, priced as that type, through a change of its subscription item purchased in Billing, and returns 202 with the volume and the Checkout Session for the change, which keeps the volume's usage type and period. The volume has to be detached (409 `VOLUME_RETYPE_ATTACHED`), so a boot volume cannot change its type. The target has to be on sale (`VOLUME_TYPE_OFF_SALE`), in the volume's region (422 `VOLUME_RETYPE_OTHER_REGION`), of the volume's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`) with room for the volume (409 `VOLUME_TYPE_SOLD_OUT`, `VOLUME_TYPE_CAPACITY_REACHED`, `VOLUME_TYPE_NO_POOL_ROOM`), admit the volume's capacity (422 `VOLUME_SIZE_OUT_OF_RANGE`, `VOLUME_SIZE_NOT_ON_STEP`) and differ from the current one (422 `VOLUME_RETYPE_SAME_TYPE`). The volume is `retyping` until the change is applied, its Checkout Session expires or its order is canceled. Some changes take effect at once; others copy the volume's data first, which takes longer the larger the volume is. The volume keeps its type until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that did not take effect leaves the volume as it was and is refunded. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`.
+    /// Moves the volume to another volume type at the same capacity, priced as that type, through a change of its subscription item purchased in Billing, and returns 202 with the volume and the Checkout Session for the change, which keeps the volume's usage type and period. The volume has to be detached (409 `VOLUME_RETYPE_ATTACHED`), so a boot volume cannot change its type. The target has to be on sale (`VOLUME_TYPE_OFF_SALE`), in the volume's region (422 `VOLUME_RETYPE_OTHER_REGION`), of the volume's availability zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`) with room for the volume (409 `VOLUME_TYPE_SOLD_OUT`, `VOLUME_TYPE_CAPACITY_REACHED`, `VOLUME_TYPE_NO_POOL_ROOM`), admit the volume's capacity (422 `VOLUME_SIZE_OUT_OF_RANGE`, `VOLUME_SIZE_NOT_ON_STEP`) and differ from the current one (422 `VOLUME_RETYPE_SAME_TYPE`). The volume is `retyping` until the change is applied, its Checkout Session expires or its order is canceled. Some changes take effect at once; others copy the volume's data first, which takes longer the larger the volume is. The volume keeps its type until `volume_type_id` shows the new one, and its `performance` follows from then on; a change that did not take effect leaves the volume as it was and is refunded. During a free trial that began with a trial grant, the subscription has to stay within the plans and quantities of the trial offer, otherwise Billing refuses with 422 `BILLING_TRIAL_OFFER_EXCEEDED`. Refused with 409 `VOLUME_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/volumes/{volumeId}:retype`
     pub async fn retype_volume(
@@ -14316,7 +14340,7 @@ impl HttpClient {
     ///
     /// A snapshot still being taken after its order was accepted can be named: the revert starts once the snapshot is ready, and fails, the volume unchanged, if the snapshot's creation fails.
     ///
-    /// The revert is a request of its own rather than a state of the volume: the response is the volume, which is `reverting` until the revert is complete.
+    /// The revert is a request of its own rather than a state of the volume: the response is the volume, which is `reverting` until the revert is complete. Refused with 409 `VOLUME_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/volumes/{volumeId}:revert`
     pub async fn revert_volume(
@@ -14422,6 +14446,8 @@ impl HttpClient {
     ///
     /// Each stream is capped at 1 MiB. Beyond that the rest is discarded and `truncated` is true.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:runCommand`
     pub async fn run_instance_command(
         &self,
@@ -14512,6 +14538,8 @@ impl HttpClient {
     ///
     /// When its boot volume grew since it was last connected, the start connects its volumes afresh so that the boot volume runs at the performance of its new size: the instance is taken off its host for that moment and placed again. Only then can the start find no room in the zone; it is refused with 409 `INSTANCE_START_NO_HOST_ROOM`, or ends with the instance still stopped, and can be tried again later.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:start`
     pub async fn start_instance(
         &self,
@@ -14599,6 +14627,8 @@ impl HttpClient {
     ///
     /// Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and have network interfaces and volumes attached and detached; rescuing it needs it running.
     ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
+    ///
     /// `POST /api/v2/instances/{instanceId}:stop`
     pub async fn stop_instance(
         &self,
@@ -14682,7 +14712,7 @@ impl HttpClient {
     }
     /// Unbind a virtual IP from its network interface
     ///
-    /// Detaches this virtual IP from its currently bound network interface. Idempotent when already unbound.
+    /// Detaches this virtual IP from its currently bound network interface. Idempotent when already unbound. Refused while managed by another platform service (409 `VIRTUAL_IP_LEASED`).
     ///
     /// `POST /api/v2/virtual-ips/{virtualIpId}:unbind`
     pub async fn unbind_virtual_ip(
@@ -14774,7 +14804,7 @@ impl HttpClient {
     }
     /// Take an instance out of rescue mode
     ///
-    /// Restores boot from the original boot volume. Completion is shown by the instance state, and the instance is `unrescuing` until then.
+    /// Restores boot from the original boot volume. Completion is shown by the instance state, and the instance is `unrescuing` until then. Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
     ///
     /// `POST /api/v2/instances/{instanceId}:unrescue`
     pub async fn unrescue_instance(
@@ -14859,7 +14889,7 @@ impl HttpClient {
     }
     /// Update an elastic IP port forwarding description
     ///
-    /// Updates the description of an active port forwarding rule. Ports, protocol, and target are immutable; create a new rule and delete the old one to change them.
+    /// Updates the description of an active port forwarding rule. Ports, protocol, and target are immutable; create a new rule and delete the old one to change them. Refused with 409 `ELASTIC_IP_LEASED`, `NETWORK_INTERFACE_LEASED`, or `INSTANCE_LEASED` if the elastic IP or target resource is managed by another platform service.
     ///
     /// `PATCH /api/v2/elastic-ips/{elasticIpId}/port-forwardings/{portForwardingId}`
     pub async fn update_elastic_ip_port_forwarding(
@@ -14954,6 +14984,8 @@ impl HttpClient {
     /// - `name` changes the display name only. The hostname inside the instance is unchanged; it equals the instance id.
     /// - `labels` records what this instance is for, as key-value pairs. Nothing on the platform reads them. **The whole set is replaced**: whatever is absent from the request is removed, and an empty object clears them all. Do not put credentials here.
     /// - `description` is a free-text note about this instance: what it runs, and what to be careful about before touching it. **The whole note is replaced**; send an empty string to clear it. Do not put credentials here.
+    ///
+    /// Refused with 409 `INSTANCE_LEASED` while managed by another platform service (`managed_by != null`).
     ///
     /// `PATCH /api/v2/instances/{instanceId}`
     pub async fn update_instance(
@@ -15217,7 +15249,7 @@ impl HttpClient {
     }
     /// Update a load balancer listener
     ///
-    /// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or `admin_state_up`, use `:configure`.
+    /// Changes descriptive metadata (`name`) only. To modify `allowed_cidrs`, `health_check`, or `admin_state_up`, use `:configure`. Refused with 409 `LOAD_BALANCER_LEASED` while the load balancer is managed by another platform service.
     ///
     /// `PATCH /api/v2/load-balancers/{loadBalancerId}/listeners/{listenerId}`
     pub async fn update_load_balancer_listener(
@@ -15398,6 +15430,8 @@ impl HttpClient {
     /// Changes the name. It is not an operation and is accepted at any time. Replacing the security groups is `:replaceSecurityGroups`.
     ///
     /// Secondary IPv4 addresses are added and removed under `/network-interfaces/{networkInterfaceId}/addresses`.
+    ///
+    /// Refused while managed by another platform service (409 `NETWORK_INTERFACE_LEASED`).
     ///
     /// `PATCH /api/v2/network-interfaces/{networkInterfaceId}`
     pub async fn update_network_interface(
@@ -15749,7 +15783,7 @@ impl HttpClient {
     }
     /// Update a virtual IP
     ///
-    /// Changes the display name. It is not an operation and is accepted at any time unless managed by another platform service.
+    /// Changes the display name. It is not an operation and is accepted at any time unless managed by another platform service (409 `VIRTUAL_IP_LEASED`).
     ///
     /// `PATCH /api/v2/virtual-ips/{virtualIpId}`
     pub async fn update_virtual_ip(
@@ -16016,7 +16050,7 @@ impl HttpClient {
     }
     /// Update a volume
     ///
-    /// Changes the name. It is not an operation and is accepted at any time. Growing the volume is `:resize` and moving it to another type is `:retype`.
+    /// Changes the name. It is not an operation and is accepted at any time unless managed by another platform service (409 `VOLUME_LEASED`). Growing the volume is `:resize` and moving it to another type is `:retype`.
     ///
     /// `PATCH /api/v2/volumes/{volumeId}`
     pub async fn update_volume(
@@ -16192,7 +16226,7 @@ impl HttpClient {
     }
     /// Update a snapshot
     ///
-    /// Changes the name only. A snapshot's source volume and capacity cannot be changed.
+    /// Changes the name only. A snapshot's source volume and capacity cannot be changed. Refused with 409 `VOLUME_SNAPSHOT_LEASED` while managed by another platform service.
     ///
     /// `PATCH /api/v2/volume-snapshots/{volumeSnapshotId}`
     pub async fn update_volume_snapshot(
