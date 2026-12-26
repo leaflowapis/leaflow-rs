@@ -2203,7 +2203,11 @@ pub struct Quote {
     pub discount_amount: Money,
     ///Account funding and metered admission evaluation; null without an account.
     pub funds: Option<Funds>,
-    pub product_id: ProductId,
+    ///The single service this quote covers, or null when items span multiple products.
+    pub product_id: Option<ProductId>,
+    ///Sorted distinct product IDs covered by this quote's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_ids: Option<Vec<ProductId>>,
     ///The promotion code evaluated for this quote; null without one.
     pub promotion_code: Option<String>,
     ///Immediate changes and items added to an existing subscription only; null otherwise. The instant they are priced from.
@@ -4578,6 +4582,16 @@ pub struct Order {
     ///How the order was paid. Absent until it is paid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub paid_with: Option<PaidWith>,
+    ///The single service orchestrating fulfillment of this order, or null when each product fulfills its own items.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub product_id: Option<Option<ProductId>>,
+    ///Sorted distinct product IDs covered by the order's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_ids: Option<Vec<ProductId>>,
     ///The project and its current name. Absent for an account-level purchase or when the project cannot be read; `project_id` still identifies it.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -4693,6 +4707,13 @@ pub struct OrderItem {
     ///`gross_amount` less `discount_amount`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount: Option<Money>,
+    ///For a settled modify line, when this item took the new terms.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub change_effective_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub configuration: Option<OrderItemConfiguration>,
     ///Cooling-off window unit frozen on the order item when bought.
@@ -5382,7 +5403,11 @@ pub struct CheckoutSession {
     pub id: uuid::Uuid,
     ///The order created when the session completed. Null otherwise.
     pub order_id: Option<uuid::Uuid>,
-    pub product_id: ProductId,
+    ///The single service orchestrating this session, or null for multi-product carts and cross-product renewals.
+    pub product_id: Option<ProductId>,
+    ///Sorted distinct product IDs covered by this session's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_ids: Option<Vec<ProductId>>,
     /**The project and its current name. Null when `project_id` is, or when the project cannot be read;
     `project_id` still identifies it.*/
     pub project: Option<NamedIdentity>,
@@ -6024,6 +6049,55 @@ impl AsRef<str> for CheckoutMode {
         self.as_str()
     }
 }
+/**Subscription items to preview canceling immediately together. Refused with 409
+`BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
+(`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason` `reclaim_requested`), or the item
+has a paid change waiting to switch (`metadata.order_id`).*/
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CancellationPreviewRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<ProductId>,
+    ///The subscription items to cancel together, including every item released with a resource.
+    ///Constraint: minItems=1, maxItems=50, uniqueItems=true
+    pub subscription_item_ids: Vec<String>,
+}
+impl CancellationPreviewRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(subscription_item_ids: Vec<String>) -> Self {
+        Self {
+            subscription_item_ids,
+            product_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(subscription_item_ids: Vec<String>) -> CancellationPreviewRequestBuilder {
+        CancellationPreviewRequestBuilder::new(subscription_item_ids)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CancellationPreviewRequestBuilder {
+    value: CancellationPreviewRequest,
+}
+impl CancellationPreviewRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(subscription_item_ids: Vec<String>) -> Self {
+        Self {
+            value: CancellationPreviewRequest::new(subscription_item_ids),
+        }
+    }
+    #[doc = concat!("Set the optional `", "product_id", "` request field.")]
+    #[must_use]
+    pub fn product_id(mut self, product_id: ProductId) -> Self {
+        self.value.product_id = Some(product_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CancellationPreviewRequest {
+        self.value
+    }
+}
 /**Stateless immediate-cancellation preview for the requested items as of `proration_date`. To cancel, delete or
 disable the resource through the service that owns it; to stop future renewals without canceling early, turn
 off `auto_renew` on the subscription.*/
@@ -6043,6 +6117,9 @@ pub struct CancellationPreview {
     pub currency: String,
     ///Details of each subscription item in the previewed set, in request order.
     pub items: Vec<CancellationPreviewItem>,
+    ///Sorted distinct product IDs covered by the previewed items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_ids: Option<Vec<ProductId>>,
     ///The second the preview and refund breakdown are computed as of.
     pub proration_date: chrono::DateTime<chrono::Utc>,
     ///Present when `cancelable` is true, or when `unavailable_reason` is `refund_quota_exceeded` or `cooling_off_quota_exceeded`.
@@ -6192,6 +6269,8 @@ pub struct CancellationPreviewItem {
     pub early_cancellation_policy: Option<EarlyCancellationPolicy>,
     pub plan_id: uuid::Uuid,
     pub plan_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<ProductId>,
     ///The project and its current name. Absent or null for an account-level purchase or when the project cannot be read.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -6345,7 +6424,11 @@ pub struct Cancellation {
     pub id: uuid::Uuid,
     pub items: Vec<CancellationItem>,
     pub origin: CancellationOrigin,
-    pub product_id: ProductId,
+    ///The single service driving this cancellation, or null for platform-level multi-product cancellations.
+    pub product_id: Option<ProductId>,
+    ///Sorted distinct product IDs covered by this cancellation's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_ids: Option<Vec<ProductId>>,
     ///The project and its current name. Null when `project_id` is, or when the project cannot be read.
     pub project: Option<NamedIdentity>,
     ///The project the items belong to, or null for an account-level subscription.
@@ -6462,6 +6545,8 @@ pub struct CancellationItem {
     pub plan_name: String,
     ///Constraint: minimum=0
     pub position: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub product_id: Option<ProductId>,
     pub status: CancellationStatus,
     ///The subscription the item belongs to.
     pub subscription_id: uuid::Uuid,
@@ -7333,16 +7418,6 @@ pub struct BillingAccountUpdate {
     ///Constraint: maxLength=255
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-}
-/**Subscription items to preview canceling immediately together. Refused with 409
-`BILLING_SUBSCRIPTION_OPERATION_PENDING` when an item already has an in-progress cancellation
-(`metadata.cancellation_id`), its subscription is being reclaimed (`metadata.reason` `reclaim_requested`), or the item
-has a paid change waiting to switch (`metadata.order_id`).*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CancellationPreviewRequest {
-    ///The subscription items to cancel together, all of one service, including every item released with a resource.
-    ///Constraint: minItems=1, maxItems=50, uniqueItems=true
-    pub subscription_item_ids: Vec<String>,
 }
 ///Give at least one choice. Saving a choice equal to the current one changes nothing.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
