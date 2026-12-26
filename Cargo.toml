@@ -7,10 +7,12 @@ members = [
     "audit",
     "auth",
     "billing",
+    "blockstorage",
     "canopy",
     "compute",
     "dns",
     "eventbus",
+    "fabric",
     "fleet",
     "grove",
     "iam",
@@ -36,7 +38,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.209.0"
+version = "1.210.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
