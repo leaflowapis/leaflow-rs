@@ -1103,6 +1103,8 @@ pub struct LoadBalancer {
     pub id: LoadBalancerId,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this load balancer; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     pub network_id: NetworkId,
     pub operating_status: LoadBalancerOperatingStatus,
@@ -1123,8 +1125,6 @@ pub enum LoadBalancerStatus {
     Pending,
     #[serde(rename = "available")]
     Available,
-    #[serde(rename = "suspended")]
-    Suspended,
     #[serde(rename = "updating")]
     Updating,
     #[serde(rename = "deleting")]
@@ -1139,7 +1139,6 @@ impl LoadBalancerStatus {
         match self {
             Self::Pending => "pending",
             Self::Available => "available",
-            Self::Suspended => "suspended",
             Self::Updating => "updating",
             Self::Deleting => "deleting",
             Self::Error => "error",
@@ -2015,7 +2014,7 @@ pub struct CreateNetworkPrefixResponseBody {
     pub prefix: NetworkPrefix,
 }
 /**Unified IPv4 or routable IPv6 CIDR prefix attached to a network. Billable IPv6 prefixes carry their inline
-Billing subscription identifier.*/
+Billing subscription identifier and active resource `locks`.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NetworkPrefix {
     ///Assigned IPv4 or IPv6 CIDR block; null while pending allocation.
@@ -2034,6 +2033,8 @@ pub struct NetworkPrefix {
     pub ip_version: i32,
     pub is_primary: bool,
     pub labels: Labels,
+    ///Active concurrency and access locks held on this prefix; empty when unlocked.
+    pub locks: ResourceLocks,
     pub network_id: NetworkId,
     pub source_type: NetworkPrefixSourceType,
     pub state: NetworkPrefixState,
@@ -2050,8 +2051,6 @@ pub enum NetworkPrefixState {
     Associating,
     #[serde(rename = "active")]
     Active,
-    #[serde(rename = "suspended")]
-    Suspended,
     #[serde(rename = "disassociating")]
     Disassociating,
     #[serde(rename = "failed")]
@@ -2063,7 +2062,6 @@ impl NetworkPrefixState {
             Self::Pending => "pending",
             Self::Associating => "associating",
             Self::Active => "active",
-            Self::Suspended => "suspended",
             Self::Disassociating => "disassociating",
             Self::Failed => "failed",
         }
@@ -2295,6 +2293,8 @@ pub struct NatGateway {
     pub internet_line_id: Option<InternetLineId>,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this NAT gateway; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     pub network_id: NetworkId,
     pub region_id: RegionId,
@@ -2310,8 +2310,6 @@ pub enum NatGatewayStatus {
     Pending,
     #[serde(rename = "available")]
     Available,
-    #[serde(rename = "suspended")]
-    Suspended,
     #[serde(rename = "updating_bandwidth")]
     UpdatingBandwidth,
     #[serde(rename = "updating_internet_charge_type")]
@@ -2334,7 +2332,6 @@ impl NatGatewayStatus {
         match self {
             Self::Pending => "pending",
             Self::Available => "available",
-            Self::Suspended => "suspended",
             Self::UpdatingBandwidth => "updating_bandwidth",
             Self::UpdatingInternetChargeType => "updating_internet_charge_type",
             Self::Suspending => "suspending",
@@ -3052,6 +3049,8 @@ pub struct FloatingIp {
     pub internet_line_id: Option<InternetLineId>,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this floating IP; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     ///Number of active port forwarding rules configured on this floating IP.
     ///Constraint: minimum=0
@@ -3063,6 +3062,55 @@ pub struct FloatingIp {
     ///Billing subscription UUID backing this floating IP; null when unbilled.
     pub subscription_id: Option<uuid::Uuid>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+///Ordered list of active locks held on a resource; empty array when unlocked.
+pub type ResourceLocks = Vec<ResourceLock>;
+///A single named lock held on a resource. At most one entry exists per `type`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ResourceLock {
+    ///Timestamp when this lock was first placed or its effect changed.
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub effect: LockEffect,
+    ///Optional human-readable explanation for why the lock is held.
+    ///Constraint: maxLength=512
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    ///Semantic lock type (unique merge key per resource, for example `payment_overdue`, `abuse`, `delete_protection`).
+    ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z][a-z0-9_]{0,63}$`
+    pub r#type: String,
+}
+/**Enforcement effect of a resource lock.
+- `suspend`: Suspends data-plane access and blocks control-plane mutations while permitting recovery or reclamation.
+- `read_only`: Preserves data-plane operation while blocking control-plane mutations and deletion.
+- `no_delete`: Allows normal operation and mutations while blocking deletion.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum LockEffect {
+    #[default]
+    #[serde(rename = "suspend")]
+    Suspend,
+    #[serde(rename = "read_only")]
+    ReadOnly,
+    #[serde(rename = "no_delete")]
+    NoDelete,
+}
+impl LockEffect {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Suspend => "suspend",
+            Self::ReadOnly => "read_only",
+            Self::NoDelete => "no_delete",
+        }
+    }
+}
+impl ::std::fmt::Display for LockEffect {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LockEffect {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///The most recent asynchronous operation started on a resource and its current state.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -3110,8 +3158,6 @@ pub enum FloatingIpStatus {
     Pending,
     #[serde(rename = "available")]
     Available,
-    #[serde(rename = "suspended")]
-    Suspended,
     #[serde(rename = "associating")]
     Associating,
     #[serde(rename = "disassociating")]
@@ -3138,7 +3184,6 @@ impl FloatingIpStatus {
         match self {
             Self::Pending => "pending",
             Self::Available => "available",
-            Self::Suspended => "suspended",
             Self::Associating => "associating",
             Self::Disassociating => "disassociating",
             Self::UpdatingBandwidth => "updating_bandwidth",
