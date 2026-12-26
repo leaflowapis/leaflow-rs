@@ -113,6 +113,18 @@ pub struct UpdateSecurityGroupRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }
+///Descriptive fields of a PrivateLink endpoint; at least one must be provided.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdatePrivateLinkEndpointRequestBody {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub labels: Option<Labels>,
+    ///Constraint: minLength=1, maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdatePortRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -417,6 +429,8 @@ pub enum QuotaResourceType {
     NatGateways,
     #[serde(rename = "load_balancers")]
     LoadBalancers,
+    #[serde(rename = "private_link_endpoints")]
+    PrivateLinkEndpoints,
     #[serde(rename = "security_groups")]
     SecurityGroups,
     #[serde(rename = "security_group_rules")]
@@ -431,6 +445,7 @@ impl QuotaResourceType {
             Self::FloatingIps => "floating_ips",
             Self::NatGateways => "nat_gateways",
             Self::LoadBalancers => "load_balancers",
+            Self::PrivateLinkEndpoints => "private_link_endpoints",
             Self::SecurityGroups => "security_groups",
             Self::SecurityGroupRules => "security_group_rules",
         }
@@ -446,6 +461,173 @@ impl AsRef<str> for QuotaResourceType {
         self.as_str()
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkServiceListResponseBody {
+    pub items: Vec<PrivateLinkService>,
+    pub pagination: OffsetPagination,
+}
+///A platform service available for private network connectivity within a region.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkService {
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub description: String,
+    pub id: PrivateLinkServiceId,
+    pub labels: Labels,
+    pub listeners: Vec<PrivateLinkServiceListener>,
+    pub name: String,
+    ///Platform service category providing this PrivateLink service.
+    pub owner_service: String,
+    pub region_id: RegionId,
+    pub status: PrivateLinkServiceStatus,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+///Availability state of a PrivateLink service.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PrivateLinkServiceStatus {
+    #[default]
+    #[serde(rename = "active")]
+    Active,
+}
+impl PrivateLinkServiceStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Active => "active",
+        }
+    }
+}
+impl ::std::fmt::Display for PrivateLinkServiceStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PrivateLinkServiceStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///One TCP port exposed by a PrivateLink service.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkServiceListener {
+    pub id: PrivateLinkServiceListenerId,
+    pub name: String,
+    ///Constraint: minimum=1, maximum=65535
+    pub port: i32,
+    pub protocol: PrivateLinkProtocol,
+}
+///Fabric PrivateLinkServiceListener TypeID. UUID text is not accepted.
+pub type PrivateLinkServiceListenerId = String;
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkEndpointListResponseBody {
+    pub items: Vec<PrivateLinkEndpoint>,
+    pub pagination: OffsetPagination,
+}
+///A private network endpoint connecting a subnet to a platform service over a private IPv4 address.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkEndpoint {
+    ///Private IPv4 address allocated in `subnet_id`; null until provisioned.
+    pub address: Option<Ipv4HostAddress>,
+    ///Platform controller resource identifier; null when user-controlled.
+    ///Constraint: maxLength=128
+    pub controller_id: Option<String>,
+    ///Platform controller kind stewarding this endpoint's lifecycle; null when user-controlled. Non-null blocks direct mutation with 409 `FABRIC_RESOURCE_CONTROLLED`.
+    ///Constraint: maxLength=64
+    pub controller_type: Option<String>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub description: String,
+    pub id: PrivateLinkEndpointId,
+    pub labels: Labels,
+    ///Most recent operation started on this endpoint; null when none has been recorded.
+    pub latest_operation: Option<LatestOperation>,
+    pub listeners: Vec<PrivateLinkEndpointListener>,
+    pub name: String,
+    pub network_id: NetworkId,
+    pub region_id: RegionId,
+    ///Target PrivateLink service identifier; null for dedicated platform-managed endpoints.
+    pub service_id: Option<PrivateLinkServiceId>,
+    pub status: PrivateLinkEndpointStatus,
+    pub subnet_id: SubnetId,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+/**`pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while an
+operation runs. `error` means provisioning failed; delete it and create another.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PrivateLinkEndpointStatus {
+    #[default]
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "creating")]
+    Creating,
+    #[serde(rename = "available")]
+    Available,
+    #[serde(rename = "updating")]
+    Updating,
+    #[serde(rename = "deleting")]
+    Deleting,
+    #[serde(rename = "error")]
+    Error,
+    #[serde(rename = "deleted")]
+    Deleted,
+}
+impl PrivateLinkEndpointStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Pending => "pending",
+            Self::Creating => "creating",
+            Self::Available => "available",
+            Self::Updating => "updating",
+            Self::Deleting => "deleting",
+            Self::Error => "error",
+            Self::Deleted => "deleted",
+        }
+    }
+}
+impl ::std::fmt::Display for PrivateLinkEndpointStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PrivateLinkEndpointStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///One TCP port exposed on a PrivateLink endpoint's private IPv4 address.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateLinkEndpointListener {
+    pub id: PrivateLinkEndpointListenerId,
+    pub name: String,
+    ///Constraint: minimum=1, maximum=65535
+    pub port: i32,
+    pub protocol: PrivateLinkProtocol,
+}
+///Transport protocol exposed by a PrivateLink listener.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PrivateLinkProtocol {
+    #[default]
+    #[serde(rename = "tcp")]
+    Tcp,
+}
+impl PrivateLinkProtocol {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Tcp => "tcp",
+        }
+    }
+}
+impl ::std::fmt::Display for PrivateLinkProtocol {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PrivateLinkProtocol {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Fabric PrivateLinkEndpointListener TypeID. UUID text is not accepted.
+pub type PrivateLinkEndpointListenerId = String;
+///Fabric PrivateLinkEndpoint TypeID. UUID text is not accepted.
+pub type PrivateLinkEndpointId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PortListResponseBody {
     pub items: Vec<Port>,
@@ -1540,6 +1722,76 @@ impl CreateSecurityGroupRequestBodyBuilder {
         self.value
     }
 }
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreatePrivateLinkEndpointRequestBody {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub labels: Option<Labels>,
+    ///Constraint: maxLength=128
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    pub service_id: PrivateLinkServiceId,
+    pub subnet_id: SubnetId,
+}
+impl CreatePrivateLinkEndpointRequestBody {
+    /// Construct this request with every required wire field.
+    pub fn new(service_id: PrivateLinkServiceId, subnet_id: SubnetId) -> Self {
+        Self {
+            service_id,
+            subnet_id,
+            description: None,
+            labels: None,
+            name: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        service_id: PrivateLinkServiceId,
+        subnet_id: SubnetId,
+    ) -> CreatePrivateLinkEndpointRequestBodyBuilder {
+        CreatePrivateLinkEndpointRequestBodyBuilder::new(service_id, subnet_id)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct CreatePrivateLinkEndpointRequestBodyBuilder {
+    value: CreatePrivateLinkEndpointRequestBody,
+}
+impl CreatePrivateLinkEndpointRequestBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(service_id: PrivateLinkServiceId, subnet_id: SubnetId) -> Self {
+        Self {
+            value: CreatePrivateLinkEndpointRequestBody::new(service_id, subnet_id),
+        }
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "labels", "` request field.")]
+    #[must_use]
+    pub fn labels(mut self, labels: Labels) -> Self {
+        self.value.labels = Some(labels);
+        self
+    }
+    #[doc = concat!("Set the optional `", "name", "` request field.")]
+    #[must_use]
+    pub fn name(mut self, name: String) -> Self {
+        self.value.name = Some(name);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> CreatePrivateLinkEndpointRequestBody {
+        self.value
+    }
+}
+///Fabric PrivateLinkService TypeID. UUID text is not accepted.
+pub type PrivateLinkServiceId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatePortRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]

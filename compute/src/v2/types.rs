@@ -22,376 +22,116 @@ mod tri_state_serde {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeTypeListResponseBody {
-    pub items: Vec<VolumeTypeResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeTypeResource {
-    pub availability_zone_id: AvailabilityZoneId,
-    ///The line a volume of this type is, whether bought on its own or as the boot volume or a data volume of an instance.
-    pub billing: BillingComponent,
-    pub id: VolumeTypeId,
-    pub max_size_gib: i64,
-    pub medium: VolumeTypeResourceMedium,
-    pub min_size_gib: i64,
-    pub name: String,
-    pub performance: VolumeTypePerformance,
-    pub region_id: RegionId,
-    ///`on_sale` accepts new orders. `sold_out` takes no new orders for now while the type stays listed. `off_sale` means the type was withdrawn: it is hidden from listing and takes no new orders, while volumes already on it keep working and can still be resized.
-    pub sale_status: VolumeTypeResourceSaleStatus,
-    pub size_step_gib: i64,
-}
-///`on_sale` accepts new orders. `sold_out` takes no new orders for now while the type stays listed. `off_sale` means the type was withdrawn: it is hidden from listing and takes no new orders, while volumes already on it keep working and can still be resized.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeTypeResourceSaleStatus {
-    #[default]
-    #[serde(rename = "on_sale")]
-    OnSale,
-    #[serde(rename = "sold_out")]
-    SoldOut,
-    #[serde(rename = "off_sale")]
-    OffSale,
-}
-impl VolumeTypeResourceSaleStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OnSale => "on_sale",
-            Self::SoldOut => "sold_out",
-            Self::OffSale => "off_sale",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeTypeResourceSaleStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeTypeResourceSaleStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeTypeResourceMedium {
-    #[default]
-    #[serde(rename = "ssd")]
-    Ssd,
-    #[serde(rename = "hdd")]
-    Hdd,
-    #[serde(rename = "nvme")]
-    Nvme,
-}
-impl VolumeTypeResourceMedium {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Ssd => "ssd",
-            Self::Hdd => "hdd",
-            Self::Nvme => "nvme",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeTypeResourceMedium {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeTypeResourceMedium {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**Performance limits for a volume of this type, calculated from its size. For example, a base of 1800 IOPS, an increase of 50 IOPS per GiB and a maximum of 50000 IOPS give `min(50000, 1800 + 50 × size_gib)`. A minimum of 3000 IOPS adds a floor: `max(3000, min(50000, 1800 + 50 × size_gib))`.
-
-A volume's own performance, computed from these for its size, is on the volume. Growing a volume raises it, and the new performance applies from the volume's next attachment or the next start of its stopped instance.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeTypePerformance {
-    pub iops: PerformanceFormula,
-    pub throughput_bytes_per_second: PerformanceFormula,
-}
-///One performance metric of a volume type for a volume of `size_gib`, `max(min, min(max, base + size_gib × per_gib))`. A `per_gib` of zero is a fixed performance, and a `min` of zero is no floor.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PerformanceFormula {
-    pub base: i64,
-    pub max: i64,
-    pub min: i64,
-    pub per_gib: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeSnapshotListResponseBody {
-    pub items: Vec<VolumeSnapshotResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeListResponseBody {
-    pub items: Vec<VolumeResource>,
-    pub pagination: OffsetPagination,
-}
-///The volume and the Checkout Session for its resize or type change. The volume keeps its current size and type until the change is applied.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeChangeResponseBody {
-    ///The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    pub volume: VolumeResource,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeBackupListResponseBody {
-    pub items: Vec<VolumeBackupResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeAttachmentList {
     pub items: Vec<VolumeAttachment>,
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudSubnetListResponseBody {
-    pub items: Vec<VirtualPrivateCloudSubnet>,
-    pub pagination: OffsetPagination,
+pub struct VolumeAttachment {
+    pub attached_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub detached_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub device: Option<String>,
+    pub id: InstanceVolumeId,
+    pub instance_id: InstanceId,
+    ///What releasing the instance does to this volume. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you.
+    pub on_instance_release: VolumeAttachmentOnInstanceRelease,
+    ///The volume's performance in effect on this attachment; null until attached.
+    pub performance: Option<VolumePerformance>,
+    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub role: VolumeAttachmentRole,
+    pub state: VolumeAttachmentState,
+    pub volume_id: VolumeId,
 }
+///Effective IOPS and throughput limits on a volume attachment.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudSubnet {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub id: SubnetId,
-    ///The subnet's IPv4 range.
-    pub ipv4_cidr: String,
-    ///The IPv4 gateway address of the subnet.
-    pub ipv4_gateway_address: Option<String>,
-    ///The subnet's /64 allocated from the virtual private cloud's IPv6 CIDR block; null when no IPv6 range is configured. Existing and newly created subnets receive their range automatically. Each existing and newly created network interface receives one IPv6 address from this range, in addition to its IPv4 addresses. Disassociating the block removes this range and its network interface IPv6 addresses while preserving IPv4 configuration.
-    pub ipv6_cidr: Option<String>,
-    ///The IPv6 gateway address of the subnet, the first address of its /64; null without IPv6.
-    pub ipv6_gateway_address: Option<String>,
-    pub name: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
+pub struct VolumePerformance {
+    pub iops: i64,
+    pub throughput_bytes_per_second: i64,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudRouteListResponseBody {
-    pub items: Vec<VirtualPrivateCloudRouteResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudRouteResource {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub destination_cidr: String,
-    pub id: VirtualPrivateCloudRouteId,
-    ///The private address traffic is sent to. Null for a peering route, whose next hop is the platform's side of the peering link.
-    pub next_hop_address: Option<String>,
-    pub r#type: VirtualPrivateCloudRouteType,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-    ///The peering that wrote the route, null for a tenant route.
-    pub virtual_private_cloud_peering_id: Option<VirtualPrivateCloudPeeringId>,
-}
-///Who put the route there. A `tenant` route is created and deleted by the project; a `peering` route is installed by an active peering and removed with it; a `platform_lease` route is installed by a platform network interface prefix lease (such as a VPC-native Kubernetes Pod CIDR) and removed with it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudRouteType {
+pub enum VolumeAttachmentState {
     #[default]
-    #[serde(rename = "tenant")]
-    Tenant,
-    #[serde(rename = "peering")]
-    Peering,
-    #[serde(rename = "platform_lease")]
-    PlatformLease,
+    #[serde(rename = "reserved")]
+    Reserved,
+    #[serde(rename = "attached")]
+    Attached,
+    #[serde(rename = "released")]
+    Released,
 }
-impl VirtualPrivateCloudRouteType {
+impl VolumeAttachmentState {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Tenant => "tenant",
-            Self::Peering => "peering",
-            Self::PlatformLease => "platform_lease",
+            Self::Reserved => "reserved",
+            Self::Attached => "attached",
+            Self::Released => "released",
         }
     }
 }
-impl ::std::fmt::Display for VirtualPrivateCloudRouteType {
+impl ::std::fmt::Display for VolumeAttachmentState {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for VirtualPrivateCloudRouteType {
+impl AsRef<str> for VolumeAttachmentState {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-///Compute VirtualPrivateCloudRoute TypeID. UUID text is not accepted.
-pub type VirtualPrivateCloudRouteId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudPeeringListResponseBody {
-    pub items: Vec<VirtualPrivateCloudPeeringResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudPeeringResource {
-    ///The accepter project's decision. `pending` until it decides; `accept-virtual-private-cloud-peering` and `reject-virtual-private-cloud-peering` make it `accepted` or `rejected`. A rejected peering is `deleted`.
-    pub acceptance: VirtualPrivateCloudPeeringResourceAcceptance,
-    pub accepter_project_id: uuid::Uuid,
-    pub accepter_virtual_private_cloud_id: VirtualPrivateCloudId,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why provisioning failed; null unless `status` is `failed`.
-    pub failure_reason: Option<String>,
-    pub id: VirtualPrivateCloudPeeringId,
-    ///The most recent operation started on the peering; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    pub name: String,
-    pub region_id: RegionId,
-    pub requester_project_id: uuid::Uuid,
-    pub requester_virtual_private_cloud_id: VirtualPrivateCloudId,
-    ///`pending` until the connectivity exists: while acceptance is pending, and after it is accepted while the link is built (`provisioning`). Then `active`. `failed` means the link could not be built; `failure_reason` states why. `deleted` once deleted or rejected. `deleting` runs until the link and its peer routes are gone.
-    pub status: VirtualPrivateCloudPeeringResourceStatus,
-}
-///`pending` until the connectivity exists: while acceptance is pending, and after it is accepted while the link is built (`provisioning`). Then `active`. `failed` means the link could not be built; `failure_reason` states why. `deleted` once deleted or rejected. `deleting` runs until the link and its peer routes are gone.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudPeeringResourceStatus {
+pub enum VolumeAttachmentRole {
     #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "provisioning")]
-    Provisioning,
-    #[serde(rename = "deleting")]
-    Deleting,
+    #[serde(rename = "boot")]
+    Boot,
+    #[serde(rename = "data")]
+    Data,
 }
-impl VirtualPrivateCloudPeeringResourceStatus {
+impl VolumeAttachmentRole {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Pending => "pending",
-            Self::Active => "active",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Provisioning => "provisioning",
-            Self::Deleting => "deleting",
+            Self::Boot => "boot",
+            Self::Data => "data",
         }
     }
 }
-impl ::std::fmt::Display for VirtualPrivateCloudPeeringResourceStatus {
+impl ::std::fmt::Display for VolumeAttachmentRole {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for VirtualPrivateCloudPeeringResourceStatus {
+impl AsRef<str> for VolumeAttachmentRole {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-///The accepter project's decision. `pending` until it decides; `accept-virtual-private-cloud-peering` and `reject-virtual-private-cloud-peering` make it `accepted` or `rejected`. A rejected peering is `deleted`.
+///What releasing the instance does to this volume. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudPeeringResourceAcceptance {
+pub enum VolumeAttachmentOnInstanceRelease {
     #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "accepted")]
-    Accepted,
-    #[serde(rename = "rejected")]
-    Rejected,
+    #[serde(rename = "delete")]
+    Delete,
+    #[serde(rename = "detach")]
+    Detach,
 }
-impl VirtualPrivateCloudPeeringResourceAcceptance {
+impl VolumeAttachmentOnInstanceRelease {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Pending => "pending",
-            Self::Accepted => "accepted",
-            Self::Rejected => "rejected",
+            Self::Delete => "delete",
+            Self::Detach => "detach",
         }
     }
 }
-impl ::std::fmt::Display for VirtualPrivateCloudPeeringResourceAcceptance {
+impl ::std::fmt::Display for VolumeAttachmentOnInstanceRelease {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for VirtualPrivateCloudPeeringResourceAcceptance {
+impl AsRef<str> for VolumeAttachmentOnInstanceRelease {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-///Compute VirtualPrivateCloudPeering TypeID. UUID text is not accepted.
-pub type VirtualPrivateCloudPeeringId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudListResponseBody {
-    pub items: Vec<VirtualPrivateCloud>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualIpListResponseBody {
-    pub items: Vec<VirtualIp>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualIp {
-    ///Reserved private IPv4 address; null until allocated.
-    pub address: Option<String>,
-    ///The network interface currently holding this virtual IP; null when unbound.
-    pub bound_network_interface_id: Option<NetworkInterfaceId>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Monotonically increasing binding generation incremented on every bind and unbind.
-    ///Constraint: minimum=1
-    pub generation: i64,
-    pub id: VirtualIpId,
-    ///The most recent operation started on the virtual IP; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Deprecated; use `managed_by` instead. Platform service currently managing this virtual IP; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub lease: Option<Option<ResourceLease>>,
-    ///Platform service managing this virtual IP; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    pub region_id: RegionId,
-    ///`pending` until created, then `available`. `error` means creation failed; delete it and create another. `deleting` is shown while deletion runs.
-    pub status: VirtualIpStatus,
-    pub subnet_id: SubnetId,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-///`pending` until created, then `available`. `error` means creation failed; delete it and create another. `deleting` is shown while deletion runs.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualIpStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl VirtualIpStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Error => "error",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for VirtualIpStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VirtualIpStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///The public vip resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type VirtualIpId = String;
+///Compute InstanceVolume TypeID. UUID text is not accepted.
+pub type InstanceVolumeId = String;
 ///The descriptive fields of an instance, all optional, at least one required.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateInstanceRequestBody {
@@ -414,69 +154,6 @@ pub struct UpdateInstanceRequestBodyLabels {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TrafficUsageListResponseBody {
-    pub items: Vec<TrafficUsage>,
-    pub pagination: OffsetPagination,
-}
-///The traffic sent to the internet in one interval.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct TrafficUsage {
-    ///Constraint: minimum=0
-    pub egress_bytes: i64,
-    ///Constraint: minimum=0
-    pub egress_packets: i64,
-    ///The start of the interval, in UTC.
-    pub start_time: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SecurityGroupRuleListResponseBody {
-    pub items: Vec<SecurityGroupRule>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SecurityGroupRule {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub direction: SecurityGroupRuleDirection,
-    pub id: SecurityGroupRuleId,
-    pub ip_version: i64,
-    ///The last port, or the ICMP code when the protocol is ICMP. Null for every port.
-    pub port_range_max: Option<i64>,
-    ///The first port, or the ICMP type when the protocol is ICMP. Null for every port.
-    pub port_range_min: Option<i64>,
-    ///Null for every protocol.
-    pub protocol: Option<String>,
-    ///Null for every address.
-    pub remote_cidr: Option<String>,
-    pub security_group_id: SecurityGroupId,
-}
-///Compute SecurityGroupRule TypeID. UUID text is not accepted.
-pub type SecurityGroupRuleId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SecurityGroupListResponseBody {
-    pub items: Vec<SecurityGroup>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct SecurityGroup {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub id: SecurityGroupId,
-    ///The default security group goes with its virtual private cloud and cannot be deleted on its own.
-    pub is_default: bool,
-    pub name: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RevertVolumeRequestBody {
-    pub volume_snapshot_id: VolumeSnapshotId,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RetypeVolumeRequestBody {
-    pub volume_type_id: VolumeTypeId,
-}
 /**The instance and the Checkout Session for the resize. The instance is still on its current type, keeps its
 ID, and its subscription item keeps its current terms until the resize is applied.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -498,40 +175,18 @@ pub struct RescueInstanceResponseBody {
     pub login_username: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ReplaceNetworkInterfaceSecurityGroupsRequestBody {
-    ///The complete new set of security groups, of the network interface's virtual private cloud.
-    ///Constraint: minItems=1, maxItems=5
-    pub security_group_ids: Vec<SecurityGroupId>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ReplaceLoadBalancerListenerTargetsRequestBody {
-    ///Complete new set of backend targets for this listener.
-    ///Constraint: maxItems=256
-    pub targets: Vec<CreateLoadBalancerTargetRequestBody>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RegionListResponseBody {
-    pub items: Vec<RegionResource>,
+pub struct RegionCapabilityListResponseBody {
+    pub items: Vec<RegionCapability>,
     pub pagination: OffsetPagination,
 }
+///Compute service availability, active availability zones, and private image Billing Component reference for one region.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RegionResource {
-    ///The region's code, the way the outside world names this place (hk-1). Stable and human-written; addressing is by id.
-    pub code: String,
-    ///ISO 3166-1 alpha-2 country this region sits in. Two letters, uppercase.
-    pub country_code: String,
-    pub id: RegionId,
-    ///Display name for this place, shown to tenants (Hong Kong). The stable handle is code.
-    pub name: String,
+pub struct RegionCapability {
+    ///Canonical availability zone identifiers accepting Compute instances in this region.
+    pub availability_zone_ids: Vec<AvailabilityZoneId>,
     ///The line every private image in this region is, metered each second it is stored under its `billing_position`.
     pub private_image_billing: BillingComponent,
-    ///The line every volume backup in this region is, metered on the size it stores.
-    pub volume_backup_billing: BillingComponent,
-    ///The line every snapshot in this region is, metered on the size it stores.
-    pub volume_snapshot_billing: BillingComponent,
-    ///MTU values supported for new virtual private clouds in this region.
-    ///Constraint: minItems=1, maxItems=2, uniqueItems=true
-    pub vpc_mtu_options: Vec<i64>,
+    pub region_id: RegionId,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RebuildInstanceResponseBody {
@@ -705,7 +360,7 @@ impl AsRef<str> for QuotaSource {
         self.as_str()
     }
 }
-///The resource or capacity constrained by a project quota in a region. Platform defaults: instances=5; vcpus=16; memory_mib=32768; volumes=20; volume_gib=500; virtual_private_clouds=3; virtual_private_cloud_subnets=20; network_interfaces=20; elastic_ips=3; nat_gateways=3; load_balancers=5; private_link_endpoints=10; security_groups=10; security_group_rules=100; volume_snapshots=20; volume_backups=20; private_images=20. memory_mib is measured in MiB and volume_gib in GiB. A zero limit permits no additional capacity; it is not unlimited.
+///The Compute resource or capacity constrained by a project quota in a region. Platform defaults: instances=5; vcpus=16; memory_mib=32768; private_images=20. memory_mib is measured in MiB. A zero limit permits no additional capacity; it is not unlimited.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum QuotaResourceType {
     #[default]
@@ -715,32 +370,6 @@ pub enum QuotaResourceType {
     Vcpus,
     #[serde(rename = "memory_mib")]
     MemoryMib,
-    #[serde(rename = "volumes")]
-    Volumes,
-    #[serde(rename = "volume_gib")]
-    VolumeGib,
-    #[serde(rename = "virtual_private_clouds")]
-    VirtualPrivateClouds,
-    #[serde(rename = "virtual_private_cloud_subnets")]
-    VirtualPrivateCloudSubnets,
-    #[serde(rename = "network_interfaces")]
-    NetworkInterfaces,
-    #[serde(rename = "elastic_ips")]
-    ElasticIps,
-    #[serde(rename = "nat_gateways")]
-    NatGateways,
-    #[serde(rename = "load_balancers")]
-    LoadBalancers,
-    #[serde(rename = "private_link_endpoints")]
-    PrivateLinkEndpoints,
-    #[serde(rename = "security_groups")]
-    SecurityGroups,
-    #[serde(rename = "security_group_rules")]
-    SecurityGroupRules,
-    #[serde(rename = "volume_snapshots")]
-    VolumeSnapshots,
-    #[serde(rename = "volume_backups")]
-    VolumeBackups,
     #[serde(rename = "private_images")]
     PrivateImages,
 }
@@ -750,19 +379,6 @@ impl QuotaResourceType {
             Self::Instances => "instances",
             Self::Vcpus => "vcpus",
             Self::MemoryMib => "memory_mib",
-            Self::Volumes => "volumes",
-            Self::VolumeGib => "volume_gib",
-            Self::VirtualPrivateClouds => "virtual_private_clouds",
-            Self::VirtualPrivateCloudSubnets => "virtual_private_cloud_subnets",
-            Self::NetworkInterfaces => "network_interfaces",
-            Self::ElasticIps => "elastic_ips",
-            Self::NatGateways => "nat_gateways",
-            Self::LoadBalancers => "load_balancers",
-            Self::PrivateLinkEndpoints => "private_link_endpoints",
-            Self::SecurityGroups => "security_groups",
-            Self::SecurityGroupRules => "security_group_rules",
-            Self::VolumeSnapshots => "volume_snapshots",
-            Self::VolumeBackups => "volume_backups",
             Self::PrivateImages => "private_images",
         }
     }
@@ -778,285 +394,30 @@ impl AsRef<str> for QuotaResourceType {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkServiceListResponseBody {
-    pub items: Vec<PrivateLinkService>,
-    pub pagination: OffsetPagination,
-}
-///A platform service available for private VPC connectivity within a region.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkService {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub id: PrivateLinkServiceId,
-    pub listeners: Vec<PrivateLinkServiceListener>,
-    pub name: String,
-    ///Platform service category providing this PrivateLink service.
-    pub owner_service: String,
-    pub region_id: RegionId,
-    pub status: PrivateLinkServiceStatus,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-///Availability state of a PrivateLink service.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum PrivateLinkServiceStatus {
-    #[default]
-    #[serde(rename = "active")]
-    Active,
-}
-impl PrivateLinkServiceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Active => "active",
-        }
-    }
-}
-impl ::std::fmt::Display for PrivateLinkServiceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for PrivateLinkServiceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///One TCP port exposed by a PrivateLink service.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkServiceListener {
-    pub id: PrivateLinkServiceListenerId,
-    pub name: String,
-    ///Constraint: minimum=1, maximum=65535
-    pub port: i32,
-    pub protocol: PrivateLinkProtocol,
-}
-///Compute PrivateLinkServiceListener TypeID. UUID text is not accepted.
-pub type PrivateLinkServiceListenerId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkEndpointListResponseBody {
-    pub items: Vec<PrivateLinkEndpoint>,
-    pub pagination: OffsetPagination,
-}
-///A private VPC endpoint connecting a subnet to a platform service over a private IPv4 address.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkEndpoint {
-    ///Private IPv4 address allocated in `subnet_id`; null until provisioned.
-    pub address: Option<Ipv4HostAddress>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub id: PrivateLinkEndpointId,
-    ///Most recent operation started on this endpoint; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Deprecated; use `managed_by` instead. Platform service currently managing this endpoint; null when user-managed.
-    pub lease: Option<ResourceLease>,
-    pub listeners: Vec<PrivateLinkEndpointListener>,
-    ///Platform service managing this endpoint; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    pub region_id: RegionId,
-    ///Target PrivateLink service identifier; null for dedicated platform-managed endpoints.
-    pub service_id: Option<PrivateLinkServiceId>,
-    pub status: PrivateLinkEndpointStatus,
-    pub subnet_id: SubnetId,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-///`pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while an operation runs. `error` means provisioning failed; delete it and create another.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum PrivateLinkEndpointStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "creating")]
-    Creating,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "updating")]
-    Updating,
-    #[serde(rename = "deleting")]
-    Deleting,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "deleted")]
-    Deleted,
-}
-impl PrivateLinkEndpointStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Creating => "creating",
-            Self::Available => "available",
-            Self::Updating => "updating",
-            Self::Deleting => "deleting",
-            Self::Error => "error",
-            Self::Deleted => "deleted",
-        }
-    }
-}
-impl ::std::fmt::Display for PrivateLinkEndpointStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for PrivateLinkEndpointStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///One TCP port exposed on a PrivateLink endpoint's private IPv4 address.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateLinkEndpointListener {
-    pub id: PrivateLinkEndpointListenerId,
-    pub name: String,
-    ///Constraint: minimum=1, maximum=65535
-    pub port: i32,
-    pub protocol: PrivateLinkProtocol,
-}
-///Transport protocol exposed by a PrivateLink listener.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum PrivateLinkProtocol {
-    #[default]
-    #[serde(rename = "tcp")]
-    Tcp,
-}
-impl PrivateLinkProtocol {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Tcp => "tcp",
-        }
-    }
-}
-impl ::std::fmt::Display for PrivateLinkProtocol {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for PrivateLinkProtocol {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute PrivateLinkEndpointListener TypeID. UUID text is not accepted.
-pub type PrivateLinkEndpointListenerId = String;
-///The public ple resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type PrivateLinkEndpointId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PrivateImageListResponseBody {
     pub items: Vec<PrivateImageResource>,
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NetworkInterfaceListResponseBody {
-    pub items: Vec<NetworkInterface>,
+pub struct PortAttachmentList {
+    pub items: Vec<PortAttachment>,
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NetworkInterfaceAttachmentList {
-    pub items: Vec<NetworkInterfaceAttachment>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NetworkInterface {
-    ///IPv4 and IPv6 addresses of this network interface. Each interface has one primary IPv4 address and may have secondary IPv4 addresses. When an IPv6 CIDR block is associated with its virtual private cloud, the interface also receives one primary IPv6 address automatically, including interfaces created before the association. Disassociating the block removes that IPv6 address without removing IPv4 addresses.
-    pub addresses: Vec<NetworkInterfaceAddress>,
-    pub attachment: Option<NetworkInterfaceAttachment>,
-    ///Elastic IPv4 addresses associated with this network interface; an empty array when none are associated
-    pub elastic_ip_addresses: Vec<String>,
-    pub id: NetworkInterfaceId,
-    ///The most recent operation started on the network interface; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Deprecated; use `managed_by` instead. Platform service currently using this network interface; absent or null when not managed by another service.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub lease: Option<Option<ResourceLease>>,
-    pub mac_address: Option<String>,
-    ///Platform service managing this network interface; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    ///The security groups the network interface holds.
-    pub security_group_ids: Vec<SecurityGroupId>,
-    ///`pending` until the interface is created, then `available`. `error` means its creation failed or it is broken; delete it and create another. A value naming an operation in progress (`attaching`, `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`, `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another operation until it ends.
-    pub status: NetworkInterfaceStatus,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-///`pending` until the interface is created, then `available`. `error` means its creation failed or it is broken; delete it and create another. A value naming an operation in progress (`attaching`, `detaching`, `associating_elastic_ip`, `updating_security_groups`, `adding_address`, `removing_address`, `deleting`) is shown while that operation runs; the interface refuses another operation until it ends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "attaching")]
-    Attaching,
-    #[serde(rename = "detaching")]
-    Detaching,
-    #[serde(rename = "associating_elastic_ip")]
-    AssociatingElasticIp,
-    #[serde(rename = "updating_security_groups")]
-    UpdatingSecurityGroups,
-    #[serde(rename = "adding_address")]
-    AddingAddress,
-    #[serde(rename = "removing_address")]
-    RemovingAddress,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl NetworkInterfaceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Error => "error",
-            Self::Attaching => "attaching",
-            Self::Detaching => "detaching",
-            Self::AssociatingElasticIp => "associating_elastic_ip",
-            Self::UpdatingSecurityGroups => "updating_security_groups",
-            Self::AddingAddress => "adding_address",
-            Self::RemovingAddress => "removing_address",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for NetworkInterfaceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NetworkInterfaceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NetworkInterfaceAttachment {
+pub struct PortAttachment {
     pub attached_at: Option<chrono::DateTime<chrono::Utc>>,
     pub detached_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: InstanceNetworkInterfaceId,
+    pub id: InstancePortId,
     pub instance_id: InstanceId,
-    pub network_interface_id: NetworkInterfaceId,
-    ///What releasing the instance does to this interface. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you. The primary interface created with the instance is `delete`; an interface you created yourself is `detach`.
-    pub on_instance_release: NetworkInterfaceAttachmentOnInstanceRelease,
+    ///What releasing the instance does to this port. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you.
+    pub on_instance_release: PortAttachmentOnInstanceRelease,
+    pub port_id: PortId,
     pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub role: NetworkInterfaceAttachmentRole,
-    pub state: NetworkInterfaceAttachmentState,
+    pub role: PortAttachmentRole,
+    pub state: PortAttachmentState,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceAttachmentState {
+pub enum PortAttachmentState {
     #[default]
     #[serde(rename = "reserved")]
     Reserved,
@@ -1065,7 +426,7 @@ pub enum NetworkInterfaceAttachmentState {
     #[serde(rename = "released")]
     Released,
 }
-impl NetworkInterfaceAttachmentState {
+impl PortAttachmentState {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Reserved => "reserved",
@@ -1074,25 +435,25 @@ impl NetworkInterfaceAttachmentState {
         }
     }
 }
-impl ::std::fmt::Display for NetworkInterfaceAttachmentState {
+impl ::std::fmt::Display for PortAttachmentState {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for NetworkInterfaceAttachmentState {
+impl AsRef<str> for PortAttachmentState {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceAttachmentRole {
+pub enum PortAttachmentRole {
     #[default]
     #[serde(rename = "primary")]
     Primary,
     #[serde(rename = "secondary")]
     Secondary,
 }
-impl NetworkInterfaceAttachmentRole {
+impl PortAttachmentRole {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Primary => "primary",
@@ -1100,26 +461,26 @@ impl NetworkInterfaceAttachmentRole {
         }
     }
 }
-impl ::std::fmt::Display for NetworkInterfaceAttachmentRole {
+impl ::std::fmt::Display for PortAttachmentRole {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for NetworkInterfaceAttachmentRole {
+impl AsRef<str> for PortAttachmentRole {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-///What releasing the instance does to this interface. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you. The primary interface created with the instance is `delete`; an interface you created yourself is `detach`.
+///What releasing the instance does to this port. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceAttachmentOnInstanceRelease {
+pub enum PortAttachmentOnInstanceRelease {
     #[default]
     #[serde(rename = "delete")]
     Delete,
     #[serde(rename = "detach")]
     Detach,
 }
-impl NetworkInterfaceAttachmentOnInstanceRelease {
+impl PortAttachmentOnInstanceRelease {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Delete => "delete",
@@ -1127,291 +488,18 @@ impl NetworkInterfaceAttachmentOnInstanceRelease {
         }
     }
 }
-impl ::std::fmt::Display for NetworkInterfaceAttachmentOnInstanceRelease {
+impl ::std::fmt::Display for PortAttachmentOnInstanceRelease {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for NetworkInterfaceAttachmentOnInstanceRelease {
+impl AsRef<str> for PortAttachmentOnInstanceRelease {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-///Compute InstanceNetworkInterface TypeID. UUID text is not accepted.
-pub type InstanceNetworkInterfaceId = String;
-///An IPv4 or IPv6 address assigned to a network interface. Address roles are defined separately for each IP version.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NetworkInterfaceAddress {
-    ///Constraint: minLength=1, maxLength=64
-    pub address: String,
-    pub assigned_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: NetworkInterfaceAddressId,
-    ///The IP version of the address.
-    pub ip_version: i64,
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///`primary` identifies the primary address for its IP version. An interface has one primary IPv4 address and, when IPv6 is configured, one primary IPv6 address. `secondary` applies only to additional IPv4 addresses. The IPv6 address is managed through the virtual private cloud CIDR block association, not through the secondary IPv4 address operations.
-    pub role: NetworkInterfaceAddressRole,
-    pub state: NetworkInterfaceAddressState,
-    pub subnet_id: SubnetId,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceAddressState {
-    #[default]
-    #[serde(rename = "reserved")]
-    Reserved,
-    #[serde(rename = "assigned")]
-    Assigned,
-    #[serde(rename = "released")]
-    Released,
-}
-impl NetworkInterfaceAddressState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Reserved => "reserved",
-            Self::Assigned => "assigned",
-            Self::Released => "released",
-        }
-    }
-}
-impl ::std::fmt::Display for NetworkInterfaceAddressState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NetworkInterfaceAddressState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///`primary` identifies the primary address for its IP version. An interface has one primary IPv4 address and, when IPv6 is configured, one primary IPv6 address. `secondary` applies only to additional IPv4 addresses. The IPv6 address is managed through the virtual private cloud CIDR block association, not through the secondary IPv4 address operations.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NetworkInterfaceAddressRole {
-    #[default]
-    #[serde(rename = "primary")]
-    Primary,
-    #[serde(rename = "secondary")]
-    Secondary,
-}
-impl NetworkInterfaceAddressRole {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Primary => "primary",
-            Self::Secondary => "secondary",
-        }
-    }
-}
-impl ::std::fmt::Display for NetworkInterfaceAddressRole {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NetworkInterfaceAddressRole {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NatGatewayListResponseBody {
-    pub items: Vec<NatGateway>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NatGatewayChangeResponseBody {
-    ///Billing Checkout Session for prepaid bandwidth changes; null for pay-as-you-go gateways, which change without checkout.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub nat_gateway: NatGateway,
-    ///Order created when checkout completes; null until then or without checkout.
-    pub order_id: Option<uuid::Uuid>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerTargetListResponseBody {
-    pub items: Vec<LoadBalancerTarget>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerTarget {
-    pub address: Ipv4HostAddress,
-    pub admin_state_up: bool,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub id: LoadBalancerTargetId,
-    pub listener_id: LoadBalancerListenerId,
-    pub load_balancer_id: LoadBalancerId,
-    pub name: String,
-    pub network_interface_address_id: Option<NetworkInterfaceAddressId>,
-    pub operating_status: LoadBalancerOperatingStatus,
-    ///Constraint: minimum=1, maximum=65535
-    pub protocol_port: i32,
-    pub status: LoadBalancerStatus,
-    pub subnet_id: SubnetId,
-    pub target_type: LoadBalancerTargetType,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerTargetType {
-    #[default]
-    #[serde(rename = "network_interface_address")]
-    NetworkInterfaceAddress,
-    #[serde(rename = "ip_address")]
-    IpAddress,
-}
-impl LoadBalancerTargetType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::NetworkInterfaceAddress => "network_interface_address",
-            Self::IpAddress => "ip_address",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerTargetType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerTargetType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute LoadBalancerTarget TypeID. UUID text is not accepted.
-pub type LoadBalancerTargetId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerListenerListResponseBody {
-    pub items: Vec<LoadBalancerListener>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerListener {
-    pub admin_state_up: bool,
-    pub algorithm: LoadBalancerAlgorithm,
-    ///Source CIDR allowlist; empty permits all sources.
-    pub allowed_cidrs: Vec<String>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub health_check: Option<LoadBalancerHealthCheck>,
-    pub id: LoadBalancerListenerId,
-    pub load_balancer_id: LoadBalancerId,
-    pub name: String,
-    pub operating_status: LoadBalancerOperatingStatus,
-    pub protocol: LoadBalancerProtocol,
-    ///Constraint: minimum=1, maximum=65535
-    pub protocol_port: i32,
-    pub status: LoadBalancerStatus,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-///Compute LoadBalancerListener TypeID. UUID text is not accepted.
-pub type LoadBalancerListenerId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerListResponseBody {
-    pub items: Vec<LoadBalancer>,
-    pub pagination: OffsetPagination,
-}
-///Layer-4 Network Load Balancer (NLB) in a virtual private cloud subnet.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancer {
-    pub admin_state_up: bool,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    ///Associated elastic IP providing public access; null when internal-only.
-    pub elastic_ip_id: Option<ElasticIpId>,
-    pub id: LoadBalancerId,
-    ///Most recent operation started on this load balancer; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Deprecated; use `managed_by` instead. Platform service currently managing this load balancer; null when user-managed.
-    pub lease: Option<ResourceLease>,
-    ///Platform service managing this load balancer; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    pub operating_status: LoadBalancerOperatingStatus,
-    ///Public IPv4 address of the associated elastic IP; null when internal-only.
-    pub public_address: Option<Ipv4HostAddress>,
-    pub region_id: RegionId,
-    pub status: LoadBalancerStatus,
-    pub subnet_id: SubnetId,
-    pub r#type: LoadBalancerType,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    ///Private IPv4 virtual IP allocated in `subnet_id`; null until provisioned.
-    pub vip_address: Option<Ipv4HostAddress>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-///`pending` until created, then `available`. `updating` or `deleting` is shown while an operation runs. `error` means provisioning failed.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "updating")]
-    Updating,
-    #[serde(rename = "deleting")]
-    Deleting,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "deleted")]
-    Deleted,
-}
-impl LoadBalancerStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Updating => "updating",
-            Self::Deleting => "deleting",
-            Self::Error => "error",
-            Self::Deleted => "deleted",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Observed data-plane health state.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerOperatingStatus {
-    #[default]
-    #[serde(rename = "online")]
-    Online,
-    #[serde(rename = "degraded")]
-    Degraded,
-    #[serde(rename = "offline")]
-    Offline,
-    #[serde(rename = "no_monitor")]
-    NoMonitor,
-    #[serde(rename = "unknown")]
-    Unknown,
-}
-impl LoadBalancerOperatingStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Online => "online",
-            Self::Degraded => "degraded",
-            Self::Offline => "offline",
-            Self::NoMonitor => "no_monitor",
-            Self::Unknown => "unknown",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerOperatingStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerOperatingStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
+///Compute InstancePort TypeID. UUID text is not accepted.
+pub type InstancePortId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LaunchTemplateVersionListResponseBody {
     pub items: Vec<LaunchTemplateVersion>,
@@ -1423,91 +511,6 @@ pub struct LaunchTemplateListResponseBody {
     pub pagination: OffsetPagination,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct InternetLineListResponseBody {
-    pub items: Vec<InternetLine>,
-    pub pagination: OffsetPagination,
-}
-///The network that elastic IPs and the IPv6 CIDR blocks of virtual private clouds are bought on: the bandwidth that can be chosen, and the Billing Plans they are paid under. An elastic IP is paid under both of its Plans in one order: the address item meters the address while it is associated with nothing, and the internet item pays the bandwidth, prepaid or used while associated, or the traffic sent. An IPv6 CIDR block of a virtual private cloud is paid by the bytes its addresses send, under `ipv6_billing`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct InternetLine {
-    ///The order line every elastic IP of this line has for its address. It is always metered, and meters the address while no network interface holds it.
-    pub address_billing: BillingComponent,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: minLength=0, maxLength=255
-    pub description: String,
-    pub id: InternetLineId,
-    ///The order line that pays an elastic IP of this line by its `internet_charge_type`, the bandwidth prepaid or metered while associated, or the traffic. Metered, its quantity is 1 and its meters read the bandwidth or the traffic.
-    pub internet_billing: BillingComponent,
-    ///The order line of an IPv6 CIDR block of this line, always metered by the bytes its addresses send to the internet; null when the line supplies no IPv6.
-    pub ipv6_billing: Option<BillingComponent>,
-    ///The most bandwidth that can be bought on this line, in Mbps, at most 1000. An elastic IP associated with an instance is also held to the instance type's `max_bandwidth_mbps`.
-    pub max_bandwidth_mbps: i64,
-    ///The least bandwidth that can be bought on this line, in Mbps.
-    pub min_bandwidth_mbps: i64,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub region_id: RegionId,
-    ///`on_sale` accepts new elastic IPs and IPv6 CIDR blocks; `off_sale` accepts none, while what is already on the line keeps working.
-    pub sale_status: InternetLineSaleStatus,
-    ///Whether an elastic IP of this line can be bought with `internet_charge_type` `traffic`, billed by the bytes it sends. `off_sale` refuses it with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`.
-    pub traffic_sale_status: InternetLineTrafficSaleStatus,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-///Whether an elastic IP of this line can be bought with `internet_charge_type` `traffic`, billed by the bytes it sends. `off_sale` refuses it with `INTERNET_LINE_TRAFFIC_UNAVAILABLE`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum InternetLineTrafficSaleStatus {
-    #[default]
-    #[serde(rename = "on_sale")]
-    OnSale,
-    #[serde(rename = "off_sale")]
-    OffSale,
-}
-impl InternetLineTrafficSaleStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OnSale => "on_sale",
-            Self::OffSale => "off_sale",
-        }
-    }
-}
-impl ::std::fmt::Display for InternetLineTrafficSaleStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for InternetLineTrafficSaleStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///`on_sale` accepts new elastic IPs and IPv6 CIDR blocks; `off_sale` accepts none, while what is already on the line keeps working.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum InternetLineSaleStatus {
-    #[default]
-    #[serde(rename = "on_sale")]
-    OnSale,
-    #[serde(rename = "off_sale")]
-    OffSale,
-}
-impl InternetLineSaleStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OnSale => "on_sale",
-            Self::OffSale => "off_sale",
-        }
-    }
-}
-impl ::std::fmt::Display for InternetLineSaleStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for InternetLineSaleStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct InstanceTypeListResponseBody {
     pub items: Vec<InstanceType>,
     pub pagination: OffsetPagination,
@@ -1515,18 +518,18 @@ pub struct InstanceTypeListResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct InstanceType {
     pub availability_zone_id: AvailabilityZoneId,
-    ///The order line an instance of this type is. The boot volume and data volumes bought with it are order lines of their volume types, and a new elastic IP is the two order lines of its internet line.
+    ///The order line an instance of this type is. The boot volume and data volumes bought with it are order lines of their volume types, and a new floating IP is the two order lines of its internet line.
     pub billing: BillingComponent,
     pub id: InstanceTypeId,
     pub instance_family_id: InstanceFamilyId,
-    /**The machine's network rate, in Mbps. **Each** network interface of the machine is limited to it in both directions — per interface rather than shared, so a machine with two interfaces has this rate on each of them; `max_network_interfaces` says how many it may have. Zero is no limit.
+    /**The machine's network rate, in Mbps. **Each** port attached to the machine is limited to it in both directions — per port rather than shared, so a machine with two ports has this rate on each of them; `max_ports` says how many it may have. Zero is no limit.
 
-    An elastic IP associated with the machine cannot be bought faster than this rate; asking for more is refused with `INSTANCE_BANDWIDTH_CEILING`.*/
+    A floating IP associated with the machine cannot be bought faster than this rate; asking for more is refused with `INSTANCE_BANDWIDTH_CEILING`.*/
     pub max_bandwidth_mbps: i64,
-    pub max_elastic_ips: i64,
-    ///Maximum IPv4 addresses (primary and secondary) each attached network interface may hold.
-    pub max_ipv4_per_network_interface: i64,
-    pub max_network_interfaces: i64,
+    pub max_floating_ips: i64,
+    ///Maximum IPv4 addresses (primary and secondary) each attached port may hold.
+    pub max_ipv4_per_port: i64,
+    pub max_ports: i64,
     pub memory_mib: i64,
     pub name: String,
     pub region_id: RegionId,
@@ -1573,6 +576,17 @@ pub struct InstanceListResponseBody {
 pub struct InstanceFamilyListResponseBody {
     pub items: Vec<InstanceFamily>,
     pub pagination: OffsetPagination,
+}
+///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OffsetPagination {
+    ///Constraint: minimum=1
+    pub page: i64,
+    ///Constraint: minimum=1
+    pub page_size: i64,
+    ///Constraint: minimum=0
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_count: Option<i64>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct InstanceFamily {
@@ -1736,121 +750,12 @@ pub struct FieldViolation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpPortForwardingListResponseBody {
-    pub items: Vec<ElasticIpPortForwarding>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpPortForwarding {
-    pub activated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Constraint: maxLength=255
-    pub description: String,
-    pub elastic_ip_id: ElasticIpId,
-    ///Constraint: minimum=1, maximum=65535
-    pub external_port_max: i64,
-    ///Constraint: minimum=1, maximum=65535
-    pub external_port_min: i64,
-    pub id: ElasticIpPortForwardingId,
-    ///Constraint: minimum=1, maximum=65535
-    pub internal_port_max: i64,
-    ///Constraint: minimum=1, maximum=65535
-    pub internal_port_min: i64,
-    pub network_interface_address_id: NetworkInterfaceAddressId,
-    pub network_interface_id: NetworkInterfaceId,
-    pub private_address: Ipv4HostAddress,
-    pub protocol: ElasticIpPortForwardingProtocol,
-    pub public_address: Ipv4HostAddress,
-    pub state: ElasticIpPortForwardingState,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpPortForwardingState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "deleting")]
-    Deleting,
-    #[serde(rename = "released")]
-    Released,
-}
-impl ElasticIpPortForwardingState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Active => "active",
-            Self::Deleting => "deleting",
-            Self::Released => "released",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpPortForwardingState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpPortForwardingState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute ElasticIpPortForwarding TypeID. UUID text is not accepted.
-pub type ElasticIpPortForwardingId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpListResponseBody {
-    pub items: Vec<ElasticIp>,
-    pub pagination: OffsetPagination,
-}
-///The elastic IP and, for a prepaid network item, the Checkout Session for its bandwidth change. The elastic IP is still at its current bandwidth until the change is applied.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpChangeResponseBody {
-    ///The Billing Checkout Session of the purchase; null for a pay-as-you-go network item, which changes without checkout. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub elastic_ip: ElasticIp,
-    ///The order created when checkout completes, at once for automatic checkout; null until then and without checkout.
-    pub order_id: Option<uuid::Uuid>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DisassociateIpv6CidrBlockRequestBody {
-    pub ipv6_cidr_block_id: VirtualPrivateCloudIpv6CidrBlockId,
-}
-///The snapshot as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DeleteVolumeSnapshotResponseBody {
-    ///The Billing cancellation ID started for the snapshot's subscription items; null when no subscription item pays for it.
-    pub cancellation_id: Option<uuid::Uuid>,
-    pub volume_snapshot: VolumeSnapshotResource,
-}
-///The volume as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DeleteVolumeResponseBody {
-    ///The Billing cancellation ID started for the volume's subscription items; null when no subscription item pays for it.
-    pub cancellation_id: Option<uuid::Uuid>,
-    pub volume: VolumeResource,
-}
-///The volume backup as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DeleteVolumeBackupResponseBody {
-    ///The Billing cancellation ID started for the volume backup's subscription items; null when no subscription item pays for it.
-    pub cancellation_id: Option<uuid::Uuid>,
-    pub volume_backup: VolumeBackupResource,
-}
 ///The private image as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeletePrivateImageResponseBody {
     ///The Billing cancellation ID started for the private image's subscription items; null when no subscription item pays for it.
     pub cancellation_id: Option<uuid::Uuid>,
     pub private_image: PrivateImageResource,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DeleteNatGatewayResponseBody {
-    ///Billing cancellation ID started for the gateway's subscription items; null when no subscription item pays for it.
-    pub cancellation_id: Option<uuid::Uuid>,
-    pub nat_gateway: NatGateway,
 }
 ///The instance as it is when the deletion is accepted, and the Billing cancellation ID when subscription items pay for it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -1859,994 +764,6 @@ pub struct DeleteInstanceResponseBody {
     pub cancellation_id: Option<uuid::Uuid>,
     pub instance: Instance,
 }
-///The elastic IP as it is when the release is accepted, and the Billing cancellation ID when subscription items pay for it.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct DeleteElasticIpResponseBody {
-    ///The Billing cancellation ID started for the elastic IP's subscription items; null when no subscription item pays for it.
-    pub cancellation_id: Option<uuid::Uuid>,
-    pub elastic_ip: ElasticIp,
-}
-///The new snapshot, `pending` until its order is accepted, and its Checkout Session.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeSnapshotResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    pub volume_snapshot: VolumeSnapshotResource,
-}
-///A snapshot of a volume. Compute project quotas constrain its count; retained storage is metered independently of that quota.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeSnapshotResource {
-    pub availability_zone_id: AvailabilityZoneId,
-    ///The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null until its checkout completes. Null when the resource was not bought through one.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this snapshot is refunded.
-    pub failure_reason: Option<VolumeSnapshotResourceFailureReason>,
-    pub id: VolumeSnapshotId,
-    ///The most recent operation started on the snapshot; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Platform service managing this snapshot; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    ///The Billing order that bought this resource; null until checkout completes.
-    pub order_id: Option<uuid::Uuid>,
-    ///The Billing order item for this resource.
-    pub order_item_id: Option<uuid::Uuid>,
-    pub region_id: RegionId,
-    ///The subscription item canceled in Billing when deleting this snapshot (pass it to Billing's `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no subscription item pays for it, and once it is released.
-    pub release_set: Vec<ReleaseSetItem>,
-    ///Capacity of the source volume when the snapshot was created. A volume restored from it cannot be smaller
-    pub size_gib: i64,
-    ///`pending` once a quota slot is reserved and until the snapshot is taken; then `available`. `failed` means the snapshot was not created; its slot is released once no snapshot data remains. `error` means the snapshot is broken. A value naming an operation in progress (`restoring`, `deleting`) is shown while that operation runs; the snapshot refuses another operation until it ends.
-    pub status: VolumeSnapshotResourceStatus,
-    ///The Billing subscription of this resource; its presence alone does not imply delivery.
-    pub subscription_id: Option<uuid::Uuid>,
-    ///The resource's item of that subscription.
-    pub subscription_item_id: Option<uuid::Uuid>,
-    pub volume_id: VolumeId,
-}
-///`pending` once a quota slot is reserved and until the snapshot is taken; then `available`. `failed` means the snapshot was not created; its slot is released once no snapshot data remains. `error` means the snapshot is broken. A value naming an operation in progress (`restoring`, `deleting`) is shown while that operation runs; the snapshot refuses another operation until it ends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeSnapshotResourceStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "restoring")]
-    Restoring,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl VolumeSnapshotResourceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Error => "error",
-            Self::Restoring => "restoring",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeSnapshotResourceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeSnapshotResourceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this snapshot is refunded.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeSnapshotResourceFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VolumeSnapshotResourceFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeSnapshotResourceFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeSnapshotResourceFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Creation configuration for this resource. Compute project quotas and Billing authorization are checked independently.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeSnapshotRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub volume_id: VolumeId,
-}
-/**The new volume, `pending` until its order is accepted, and its Checkout Session. Also returned for a volume restored
-from a snapshot or a volume backup.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    pub volume: VolumeResource,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeResource {
-    pub access_state: Option<VolumeResourceAccessState>,
-    pub attachment: Option<VolumeAttachment>,
-    pub availability_zone_id: AvailabilityZoneId,
-    ///The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null until its checkout completes. Null when the resource was not bought through one.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this volume is refunded.
-    pub failure_reason: Option<VolumeResourceFailureReason>,
-    pub id: VolumeId,
-    ///The most recent operation started on the volume; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Platform service managing this volume; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    pub order_id: Option<uuid::Uuid>,
-    ///The Billing order item for this resource.
-    pub order_item_id: Option<uuid::Uuid>,
-    pub performance: VolumePerformance,
-    pub region_id: RegionId,
-    ///The subscription items canceled in Billing when deleting this volume (pass them to Billing's `preview-cancellation` to preview refunds): its own, each with the resource it pays for. Snapshots have their own subscription items when metered separately. A boot volume with `on_instance_release: delete` is released only with its instance, so for a boot volume the set is that of the instance. Items that have ended are not listed, and the set is empty when no item pays for any of them.
-    pub release_set: Vec<ReleaseSetItem>,
-    pub size_gib: i64,
-    ///`pending` until the volume is created, with no storage allocated before the order is accepted; then `available`, or `in_use` once attached. `failed` means the volume was not created; `failure_reason` states why. `error` means the volume is broken. A value naming an operation in progress (`resizing`, `retyping`, `reverting`, `attaching`, `detaching`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the volume refuses another operation until it ends.
-    pub status: VolumeResourceStatus,
-    /**The Billing subscription the resource renews under: its own, or the instance's when it was bought with or
-    for one. Read it in Billing for the term end, automatic renewal and renewal. It may still be pending; its
-    presence does not imply delivery or metering. Null when no subscription is associated.*/
-    pub subscription_id: Option<uuid::Uuid>,
-    ///The resource's item of that subscription. Null when no subscription is associated.
-    pub subscription_item_id: Option<uuid::Uuid>,
-    pub volume_type_id: VolumeTypeId,
-}
-///`pending` until the volume is created, with no storage allocated before the order is accepted; then `available`, or `in_use` once attached. `failed` means the volume was not created; `failure_reason` states why. `error` means the volume is broken. A value naming an operation in progress (`resizing`, `retyping`, `reverting`, `attaching`, `detaching`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the volume refuses another operation until it ends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeResourceStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "in_use")]
-    InUse,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "resizing")]
-    Resizing,
-    #[serde(rename = "retyping")]
-    Retyping,
-    #[serde(rename = "reverting")]
-    Reverting,
-    #[serde(rename = "attaching")]
-    Attaching,
-    #[serde(rename = "detaching")]
-    Detaching,
-    #[serde(rename = "suspending")]
-    Suspending,
-    #[serde(rename = "resuming")]
-    Resuming,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl VolumeResourceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::InUse => "in_use",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Error => "error",
-            Self::Resizing => "resizing",
-            Self::Retyping => "retyping",
-            Self::Reverting => "reverting",
-            Self::Attaching => "attaching",
-            Self::Detaching => "detaching",
-            Self::Suspending => "suspending",
-            Self::Resuming => "resuming",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeResourceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeResourceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this volume is refunded.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeResourceFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VolumeResourceFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeResourceFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeResourceFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeResourceAccessState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "enabled")]
-    Enabled,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "reclaimed")]
-    Reclaimed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VolumeResourceAccessState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Enabled => "enabled",
-            Self::Suspended => "suspended",
-            Self::Reclaimed => "reclaimed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeResourceAccessState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeResourceAccessState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeAttachment {
-    pub attached_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub detached_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub device: Option<String>,
-    pub id: InstanceVolumeId,
-    pub instance_id: InstanceId,
-    ///What releasing the instance does to this volume. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you. A volume you attached, or booted the instance from, is `detach`; a volume bought with the instance follows the choice made when it was bought.
-    pub on_instance_release: VolumeAttachmentOnInstanceRelease,
-    ///The volume's performance in effect on this attachment, as it was when the attachment was made. Null until the attachment is made.
-    pub performance: Option<VolumePerformance>,
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub role: VolumeAttachmentRole,
-    pub state: VolumeAttachmentState,
-    pub volume_id: VolumeId,
-}
-///A volume's limits.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumePerformance {
-    pub iops: i64,
-    pub throughput_bytes_per_second: i64,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeAttachmentState {
-    #[default]
-    #[serde(rename = "reserved")]
-    Reserved,
-    #[serde(rename = "attached")]
-    Attached,
-    #[serde(rename = "released")]
-    Released,
-}
-impl VolumeAttachmentState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Reserved => "reserved",
-            Self::Attached => "attached",
-            Self::Released => "released",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeAttachmentState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeAttachmentState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeAttachmentRole {
-    #[default]
-    #[serde(rename = "boot")]
-    Boot,
-    #[serde(rename = "data")]
-    Data,
-}
-impl VolumeAttachmentRole {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Boot => "boot",
-            Self::Data => "data",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeAttachmentRole {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeAttachmentRole {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///What releasing the instance does to this volume. `delete` deletes it together with the instance; `detach` detaches it and leaves it to you. A volume you attached, or booted the instance from, is `detach`; a volume bought with the instance follows the choice made when it was bought.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeAttachmentOnInstanceRelease {
-    #[default]
-    #[serde(rename = "delete")]
-    Delete,
-    #[serde(rename = "detach")]
-    Detach,
-}
-impl VolumeAttachmentOnInstanceRelease {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Delete => "delete",
-            Self::Detach => "detach",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeAttachmentOnInstanceRelease {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeAttachmentOnInstanceRelease {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute InstanceVolume TypeID. UUID text is not accepted.
-pub type InstanceVolumeId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeRequestBody {
-    pub billing: BillingChoice,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub instance_id: Option<InstanceId>,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    ///Required unless `volume_backup_id` is given. With `volume_snapshot_id` it need only be no smaller than the snapshot; with `volume_backup_id` it defaults to the size of the backup and must not be smaller than it
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub size_gib: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub volume_backup_id: Option<VolumeBackupId>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub volume_snapshot_id: Option<VolumeSnapshotId>,
-    pub volume_type_id: VolumeTypeId,
-}
-impl CreateVolumeRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(billing: BillingChoice, name: String, volume_type_id: VolumeTypeId) -> Self {
-        Self {
-            billing,
-            name,
-            volume_type_id,
-            instance_id: None,
-            size_gib: None,
-            volume_backup_id: None,
-            volume_snapshot_id: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        billing: BillingChoice,
-        name: String,
-        volume_type_id: VolumeTypeId,
-    ) -> CreateVolumeRequestBodyBuilder {
-        CreateVolumeRequestBodyBuilder::new(billing, name, volume_type_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVolumeRequestBodyBuilder {
-    value: CreateVolumeRequestBody,
-}
-impl CreateVolumeRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(billing: BillingChoice, name: String, volume_type_id: VolumeTypeId) -> Self {
-        Self {
-            value: CreateVolumeRequestBody::new(billing, name, volume_type_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
-    #[must_use]
-    pub fn instance_id(mut self, instance_id: InstanceId) -> Self {
-        self.value.instance_id = Some(instance_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "size_gib", "` request field.")]
-    #[must_use]
-    pub fn size_gib(mut self, size_gib: i64) -> Self {
-        self.value.size_gib = Some(size_gib);
-        self
-    }
-    #[doc = concat!("Set the optional `", "volume_backup_id", "` request field.")]
-    #[must_use]
-    pub fn volume_backup_id(mut self, volume_backup_id: VolumeBackupId) -> Self {
-        self.value.volume_backup_id = Some(volume_backup_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "volume_snapshot_id", "` request field.")]
-    #[must_use]
-    pub fn volume_snapshot_id(mut self, volume_snapshot_id: VolumeSnapshotId) -> Self {
-        self.value.volume_snapshot_id = Some(volume_snapshot_id);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVolumeRequestBody {
-        self.value
-    }
-}
-///The new backup, `pending` until its order is accepted, and its Checkout Session.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeBackupResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    pub volume_backup: VolumeBackupResource,
-}
-///A retained copy of a volume, restorable after its source volume is deleted. Compute project quotas constrain its count; retained storage is metered independently.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeBackupResource {
-    ///The capacity metered for this backup, in GiB: the size of the source volume when the backup was taken. Usage is this capacity multiplied by the time the backup is retained.
-    pub capacity_gib: i64,
-    ///The Billing Checkout Session that bought this resource; `order_id` and `order_item_id` stay null until its checkout completes. Null when the resource was not bought through one.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this backup is refunded.
-    pub failure_reason: Option<VolumeBackupResourceFailureReason>,
-    pub id: VolumeBackupId,
-    ///The most recent operation started on the backup; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    pub name: String,
-    ///The Billing order that bought this resource; null until checkout completes.
-    pub order_id: Option<uuid::Uuid>,
-    ///The Billing order item for this resource.
-    pub order_item_id: Option<uuid::Uuid>,
-    pub region_id: RegionId,
-    ///The subscription item canceled in Billing when deleting this volume backup (pass it to Billing's `preview-cancellation` to preview refunds), with the resource it pays for. Empty when no subscription item pays for it, and once it is released.
-    pub release_set: Vec<ReleaseSetItem>,
-    ///Capacity of the source volume when the backup was created. A restored volume cannot be smaller than this
-    pub size_gib: i64,
-    pub source_availability_zone_id: AvailabilityZoneId,
-    pub source_volume_id: VolumeId,
-    ///`pending` from the purchase until the backup is taken, then `available`. `failed` means the backup was not created. A value naming an operation in progress (`restoring`, `deleting`) is shown while that operation runs; the backup refuses another operation until it ends.
-    pub status: VolumeBackupResourceStatus,
-    ///The Billing subscription of this resource; its presence alone does not imply delivery.
-    pub subscription_id: Option<uuid::Uuid>,
-    ///The resource's item of that subscription.
-    pub subscription_item_id: Option<uuid::Uuid>,
-}
-///`pending` from the purchase until the backup is taken, then `available`. `failed` means the backup was not created. A value naming an operation in progress (`restoring`, `deleting`) is shown while that operation runs; the backup refuses another operation until it ends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeBackupResourceStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "restoring")]
-    Restoring,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl VolumeBackupResourceStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Error => "error",
-            Self::Restoring => "restoring",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeBackupResourceStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeBackupResourceStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this backup is refunded.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeBackupResourceFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VolumeBackupResourceFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeBackupResourceFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeBackupResourceFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVolumeBackupRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub volume_id: VolumeId,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVirtualPrivateCloudRequestBody {
-    ///An RFC 1918 private CIDR with a prefix length between /8 and /24, for example `10.0.0.0/16`.
-    ///Constraint: minLength=1, maxLength=32
-    pub ipv4_cidr: String,
-    ///Network MTU. Defaults to 1500; 9000 requires regional Jumbo Frame support.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mtu: Option<i64>,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub region_id: RegionId,
-}
-impl CreateVirtualPrivateCloudRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(ipv4_cidr: String, name: String, region_id: RegionId) -> Self {
-        Self {
-            ipv4_cidr,
-            name,
-            region_id,
-            mtu: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        ipv4_cidr: String,
-        name: String,
-        region_id: RegionId,
-    ) -> CreateVirtualPrivateCloudRequestBodyBuilder {
-        CreateVirtualPrivateCloudRequestBodyBuilder::new(ipv4_cidr, name, region_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVirtualPrivateCloudRequestBodyBuilder {
-    value: CreateVirtualPrivateCloudRequestBody,
-}
-impl CreateVirtualPrivateCloudRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(ipv4_cidr: String, name: String, region_id: RegionId) -> Self {
-        Self {
-            value: CreateVirtualPrivateCloudRequestBody::new(ipv4_cidr, name, region_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "mtu", "` request field.")]
-    #[must_use]
-    pub fn mtu(mut self, mtu: i64) -> Self {
-        self.value.mtu = Some(mtu);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVirtualPrivateCloudRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVirtualPrivateCloudPeeringRequestBody {
-    pub accepter_project_id: uuid::Uuid,
-    pub accepter_virtual_private_cloud_id: VirtualPrivateCloudId,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub requester_virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVirtualIpRequestBody {
-    ///Optional private IPv4 address within the subnet; allocated automatically when omitted.
-    ///Constraint: maxLength=15
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub subnet_id: SubnetId,
-}
-impl CreateVirtualIpRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(subnet_id: SubnetId) -> Self {
-        Self {
-            subnet_id,
-            address: None,
-            name: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(subnet_id: SubnetId) -> CreateVirtualIpRequestBodyBuilder {
-        CreateVirtualIpRequestBodyBuilder::new(subnet_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVirtualIpRequestBodyBuilder {
-    value: CreateVirtualIpRequestBody,
-}
-impl CreateVirtualIpRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(subnet_id: SubnetId) -> Self {
-        Self {
-            value: CreateVirtualIpRequestBody::new(subnet_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "address", "` request field.")]
-    #[must_use]
-    pub fn address(mut self, address: String) -> Self {
-        self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVirtualIpRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateSecurityGroupRuleRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    pub direction: SecurityGroupRuleDirection,
-    pub ip_version: i64,
-    ///The last port, or the ICMP code (0–255) when the protocol is ICMP.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub port_range_max: Option<i64>,
-    ///The first port, or the ICMP type (0–255) when the protocol is ICMP. Ports need a protocol, and a port range needs both ends; give the same port twice for one port.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub port_range_min: Option<i64>,
-    ///For example `tcp`, `udp`, `icmp` or `ipv6-icmp`. Every protocol when omitted.
-    ///Constraint: maxLength=16
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub protocol: Option<String>,
-    ///An IP address or CIDR block of the rule's IP version. A single address admits only itself, and a block is recorded with its host bits cleared. Every address when omitted.
-    ///Constraint: maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub remote_cidr: Option<String>,
-}
-impl CreateSecurityGroupRuleRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(direction: SecurityGroupRuleDirection, ip_version: i64) -> Self {
-        Self {
-            direction,
-            ip_version,
-            description: None,
-            port_range_max: None,
-            port_range_min: None,
-            protocol: None,
-            remote_cidr: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        direction: SecurityGroupRuleDirection,
-        ip_version: i64,
-    ) -> CreateSecurityGroupRuleRequestBodyBuilder {
-        CreateSecurityGroupRuleRequestBodyBuilder::new(direction, ip_version)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateSecurityGroupRuleRequestBodyBuilder {
-    value: CreateSecurityGroupRuleRequestBody,
-}
-impl CreateSecurityGroupRuleRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(direction: SecurityGroupRuleDirection, ip_version: i64) -> Self {
-        Self {
-            value: CreateSecurityGroupRuleRequestBody::new(direction, ip_version),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "port_range_max", "` request field.")]
-    #[must_use]
-    pub fn port_range_max(mut self, port_range_max: i64) -> Self {
-        self.value.port_range_max = Some(port_range_max);
-        self
-    }
-    #[doc = concat!("Set the optional `", "port_range_min", "` request field.")]
-    #[must_use]
-    pub fn port_range_min(mut self, port_range_min: i64) -> Self {
-        self.value.port_range_min = Some(port_range_min);
-        self
-    }
-    #[doc = concat!("Set the optional `", "protocol", "` request field.")]
-    #[must_use]
-    pub fn protocol(mut self, protocol: String) -> Self {
-        self.value.protocol = Some(protocol);
-        self
-    }
-    #[doc = concat!("Set the optional `", "remote_cidr", "` request field.")]
-    #[must_use]
-    pub fn remote_cidr(mut self, remote_cidr: String) -> Self {
-        self.value.remote_cidr = Some(remote_cidr);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateSecurityGroupRuleRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SecurityGroupRuleDirection {
-    #[default]
-    #[serde(rename = "ingress")]
-    Ingress,
-    #[serde(rename = "egress")]
-    Egress,
-}
-impl SecurityGroupRuleDirection {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Ingress => "ingress",
-            Self::Egress => "egress",
-        }
-    }
-}
-impl ::std::fmt::Display for SecurityGroupRuleDirection {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SecurityGroupRuleDirection {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateSecurityGroupRequestBody {
-    ///Constraint: maxLength=500
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-impl CreateSecurityGroupRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(name: String, virtual_private_cloud_id: VirtualPrivateCloudId) -> Self {
-        Self {
-            name,
-            virtual_private_cloud_id,
-            description: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        name: String,
-        virtual_private_cloud_id: VirtualPrivateCloudId,
-    ) -> CreateSecurityGroupRequestBodyBuilder {
-        CreateSecurityGroupRequestBodyBuilder::new(name, virtual_private_cloud_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateSecurityGroupRequestBodyBuilder {
-    value: CreateSecurityGroupRequestBody,
-}
-impl CreateSecurityGroupRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(name: String, virtual_private_cloud_id: VirtualPrivateCloudId) -> Self {
-        Self {
-            value: CreateSecurityGroupRequestBody::new(name, virtual_private_cloud_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateSecurityGroupRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreatePrivateLinkEndpointRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub service_id: PrivateLinkServiceId,
-    pub subnet_id: SubnetId,
-}
-impl CreatePrivateLinkEndpointRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(service_id: PrivateLinkServiceId, subnet_id: SubnetId) -> Self {
-        Self {
-            service_id,
-            subnet_id,
-            description: None,
-            name: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        service_id: PrivateLinkServiceId,
-        subnet_id: SubnetId,
-    ) -> CreatePrivateLinkEndpointRequestBodyBuilder {
-        CreatePrivateLinkEndpointRequestBodyBuilder::new(service_id, subnet_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreatePrivateLinkEndpointRequestBodyBuilder {
-    value: CreatePrivateLinkEndpointRequestBody,
-}
-impl CreatePrivateLinkEndpointRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(service_id: PrivateLinkServiceId, subnet_id: SubnetId) -> Self {
-        Self {
-            value: CreatePrivateLinkEndpointRequestBody::new(service_id, subnet_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreatePrivateLinkEndpointRequestBody {
-        self.value
-    }
-}
-///The public pls resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type PrivateLinkServiceId = String;
 ///The new private image, `pending` until its order is accepted, and its Checkout Session.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatePrivateImageResponseBody {
@@ -2993,805 +910,6 @@ pub struct CreatePrivateImageRequestBody {
     pub name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateNetworkInterfaceRequestBody {
-    ///The primary private IPv4 address to assign. Allocated automatically when omitted. IPv6 addresses are assigned automatically and cannot be specified here.
-    ///Constraint: maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    ///One to five security groups of the subnet's virtual private cloud.
-    ///Constraint: minItems=1, maxItems=5
-    pub security_group_ids: Vec<SecurityGroupId>,
-    pub subnet_id: SubnetId,
-}
-impl CreateNetworkInterfaceRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(security_group_ids: Vec<SecurityGroupId>, subnet_id: SubnetId) -> Self {
-        Self {
-            security_group_ids,
-            subnet_id,
-            address: None,
-            name: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        security_group_ids: Vec<SecurityGroupId>,
-        subnet_id: SubnetId,
-    ) -> CreateNetworkInterfaceRequestBodyBuilder {
-        CreateNetworkInterfaceRequestBodyBuilder::new(security_group_ids, subnet_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateNetworkInterfaceRequestBodyBuilder {
-    value: CreateNetworkInterfaceRequestBody,
-}
-impl CreateNetworkInterfaceRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(security_group_ids: Vec<SecurityGroupId>, subnet_id: SubnetId) -> Self {
-        Self {
-            value: CreateNetworkInterfaceRequestBody::new(security_group_ids, subnet_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "address", "` request field.")]
-    #[must_use]
-    pub fn address(mut self, address: String) -> Self {
-        self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateNetworkInterfaceRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateNatGatewayResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    pub nat_gateway: NatGateway,
-    ///Order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-}
-///Outbound IPv4 NAT gateway attached to a virtual private cloud with a dedicated public IPv4 address.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NatGateway {
-    pub access_state: Option<NatGatewayAccessState>,
-    ///Public IPv4 egress address; null until allocation completes.
-    pub address: Option<Ipv4HostAddress>,
-    pub address_order_item_id: Option<uuid::Uuid>,
-    pub address_subscription_item_id: Option<uuid::Uuid>,
-    ///When the public IPv4 address was allocated; null until then.
-    pub allocated_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///Outbound bandwidth ceiling in Mbit/s; 0 means unlimited.
-    ///Constraint: minimum=0
-    pub bandwidth_mbps: i64,
-    ///Billing Checkout Session that bought this gateway; null when not bought through one.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub description: String,
-    pub failure_reason: Option<NatGatewayFailureReason>,
-    pub id: NatGatewayId,
-    pub internet_charge_type: InternetChargeType,
-    pub internet_order_item_id: Option<uuid::Uuid>,
-    pub internet_subscription_item_id: Option<uuid::Uuid>,
-    ///Most recent operation started on this NAT gateway; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Deprecated; use `managed_by` instead. Platform service currently managing this NAT gateway; null when user-managed.
-    pub lease: Option<ResourceLease>,
-    pub line_id: InternetLineId,
-    ///Platform service managing this NAT gateway; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub name: String,
-    pub order_id: Option<uuid::Uuid>,
-    pub region_id: RegionId,
-    ///Subscription items canceled in Billing when deleting this NAT gateway; empty when unbilled.
-    pub release_set: Vec<ReleaseSetItem>,
-    ///When the public IPv4 address was released; null while held.
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///`pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason` states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) are shown while an operation runs.
-    pub status: NatGatewayStatus,
-    pub subscription_id: Option<uuid::Uuid>,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-///Read-only reference to the platform service currently using this Compute resource. Deprecated: superseded by ManagedBy (managed_by). Retained for backward compatibility.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ResourceLease {
-    pub leased_at: chrono::DateTime<chrono::Utc>,
-    ///Identifier of the resource using this resource.
-    pub resource_id: String,
-    ///Name of the platform service using this resource.
-    pub service: String,
-}
-///`pending` until enabled, then `available`. `failed` means creation did not succeed; `failure_reason` states why. Operation states (`updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) are shown while an operation runs.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NatGatewayStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "updating_bandwidth")]
-    UpdatingBandwidth,
-    #[serde(rename = "updating_internet_charge_type")]
-    UpdatingInternetChargeType,
-    #[serde(rename = "suspending")]
-    Suspending,
-    #[serde(rename = "resuming")]
-    Resuming,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl NatGatewayStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Error => "error",
-            Self::UpdatingBandwidth => "updating_bandwidth",
-            Self::UpdatingInternetChargeType => "updating_internet_charge_type",
-            Self::Suspending => "suspending",
-            Self::Resuming => "resuming",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for NatGatewayStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NatGatewayStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NatGatewayFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl NatGatewayFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for NatGatewayFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NatGatewayFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NatGatewayAccessState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "enabled")]
-    Enabled,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "reclaimed")]
-    Reclaimed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl NatGatewayAccessState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Enabled => "enabled",
-            Self::Suspended => "suspended",
-            Self::Reclaimed => "reclaimed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for NatGatewayAccessState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NatGatewayAccessState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateNatGatewayRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<Ipv4HostAddress>,
-    ///Outbound bandwidth ceiling in Mbit/s within the line's `min_bandwidth_mbps` and `max_bandwidth_mbps`.
-    ///Constraint: minimum=1, maximum=1000
-    pub bandwidth_mbps: i64,
-    pub billing: BillingChoice,
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub internet_charge_type: Option<InternetChargeType>,
-    pub line_id: InternetLineId,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub virtual_private_cloud_id: VirtualPrivateCloudId,
-}
-impl CreateNatGatewayRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(
-        bandwidth_mbps: i64,
-        billing: BillingChoice,
-        line_id: InternetLineId,
-        virtual_private_cloud_id: VirtualPrivateCloudId,
-    ) -> Self {
-        Self {
-            bandwidth_mbps,
-            billing,
-            line_id,
-            virtual_private_cloud_id,
-            address: None,
-            description: None,
-            internet_charge_type: None,
-            name: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        bandwidth_mbps: i64,
-        billing: BillingChoice,
-        line_id: InternetLineId,
-        virtual_private_cloud_id: VirtualPrivateCloudId,
-    ) -> CreateNatGatewayRequestBodyBuilder {
-        CreateNatGatewayRequestBodyBuilder::new(
-            bandwidth_mbps,
-            billing,
-            line_id,
-            virtual_private_cloud_id,
-        )
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateNatGatewayRequestBodyBuilder {
-    value: CreateNatGatewayRequestBody,
-}
-impl CreateNatGatewayRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(
-        bandwidth_mbps: i64,
-        billing: BillingChoice,
-        line_id: InternetLineId,
-        virtual_private_cloud_id: VirtualPrivateCloudId,
-    ) -> Self {
-        Self {
-            value: CreateNatGatewayRequestBody::new(
-                bandwidth_mbps,
-                billing,
-                line_id,
-                virtual_private_cloud_id,
-            ),
-        }
-    }
-    #[doc = concat!("Set the optional `", "address", "` request field.")]
-    #[must_use]
-    pub fn address(mut self, address: Ipv4HostAddress) -> Self {
-        self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "internet_charge_type", "` request field.")]
-    #[must_use]
-    pub fn internet_charge_type(mut self, internet_charge_type: InternetChargeType) -> Self {
-        self.value.internet_charge_type = Some(internet_charge_type);
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateNatGatewayRequestBody {
-        self.value
-    }
-}
-///Backend target specification; either a managed network interface address or an explicit subnet and private IPv4 address.
-#[derive(Debug, Clone)]
-pub enum CreateLoadBalancerTargetRequestBody {
-    NetworkInterfaceAddressLoadBalancerTargetInput(NetworkInterfaceAddressLoadBalancerTargetInput),
-    IpAddressLoadBalancerTargetInput(IpAddressLoadBalancerTargetInput),
-}
-impl Serialize for CreateLoadBalancerTargetRequestBody {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        match self {
-            Self::NetworkInterfaceAddressLoadBalancerTargetInput(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-            Self::IpAddressLoadBalancerTargetInput(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-        }
-    }
-}
-impl<'de> Deserialize<'de> for CreateLoadBalancerTargetRequestBody {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        fn exact_json_integer(number: &serde_json::Number) -> Option<i128> {
-            number
-                .as_i64()
-                .map(i128::from)
-                .or_else(|| number.as_u64().map(i128::from))
-        }
-        fn json_numbers_have_same_value(
-            encoded: &serde_json::Number,
-            input: &serde_json::Number,
-        ) -> bool {
-            match (exact_json_integer(encoded), exact_json_integer(input)) {
-                (Some(encoded), Some(input)) => encoded == input,
-                (Some(encoded), None) => input.as_f64().is_some_and(|input| {
-                    input.is_finite() && input.fract() == 0.0 && input as i128 == encoded
-                }),
-                (None, Some(input)) => encoded.as_f64().is_some_and(|encoded| {
-                    encoded.is_finite() && encoded.fract() == 0.0 && encoded as i128 == input
-                }),
-                (None, None) => encoded.as_f64() == input.as_f64(),
-            }
-        }
-        /// `nulls_may_be_absent` also accepts an input `null` that the
-        /// branch omits, as a skipped `None` does. Extra encoded
-        /// keys are allowed only by the pre-existing anyOf match.
-        fn preserves_complete_json_input(
-            encoded: &serde_json::Value,
-            input: &serde_json::Value,
-            nulls_may_be_absent: bool,
-            encoded_keys_may_be_extra: bool,
-        ) -> bool {
-            match (encoded, input) {
-                (serde_json::Value::Object(encoded), serde_json::Value::Object(input)) => {
-                    (encoded_keys_may_be_extra || encoded.keys().all(|key| input.contains_key(key)))
-                        && input.iter().all(|(key, value)| match encoded.get(key) {
-                            Some(encoded_value) => preserves_complete_json_input(
-                                encoded_value,
-                                value,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            ),
-                            None => nulls_may_be_absent && value.is_null(),
-                        })
-                }
-                (serde_json::Value::Array(encoded), serde_json::Value::Array(input)) => {
-                    encoded.len() == input.len()
-                        && encoded.iter().zip(input).all(|(encoded, input)| {
-                            preserves_complete_json_input(
-                                encoded,
-                                input,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            )
-                        })
-                }
-                (serde_json::Value::Number(encoded), serde_json::Value::Number(input)) => {
-                    json_numbers_have_same_value(encoded, input)
-                }
-                _ => encoded == input,
-            }
-        }
-        let input = <serde_json::Value as Deserialize>::deserialize(deserializer)?;
-        let mut matched = None;
-        let mut equivalent = None;
-        let mut equivalent_matches = 0usize;
-        if true {
-            if let Ok(candidate) = serde_json::from_value::<
-                NetworkInterfaceAddressLoadBalancerTargetInput,
-            >(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(CreateLoadBalancerTargetRequestBody),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::NetworkInterfaceAddressLoadBalancerTargetInput(
-                            candidate,
-                        ));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(
-                            Self::NetworkInterfaceAddressLoadBalancerTargetInput(candidate),
-                        );
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if true {
-            if let Ok(candidate) =
-                serde_json::from_value::<IpAddressLoadBalancerTargetInput>(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(CreateLoadBalancerTargetRequestBody),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::IpAddressLoadBalancerTargetInput(candidate));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(Self::IpAddressLoadBalancerTargetInput(candidate));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if let Some(matched) = matched {
-            return Ok(matched);
-        }
-        if equivalent_matches > 1 {
-            return Err(serde::de::Error::custom(concat!(
-                "ambiguous oneOf value for ",
-                stringify!(CreateLoadBalancerTargetRequestBody),
-                ": more than one branch preserved an equivalent input",
-            )));
-        }
-        equivalent.ok_or_else(|| {
-            serde::de::Error::custom(concat!(
-                "no oneOf branch for ",
-                stringify!(CreateLoadBalancerTargetRequestBody),
-                " preserved the complete input",
-            ))
-        })
-    }
-}
-///A backend target referenced by its managed Compute network interface IPv4 address.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct NetworkInterfaceAddressLoadBalancerTargetInput {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub admin_state_up: Option<bool>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub network_interface_address_id: NetworkInterfaceAddressId,
-    ///Constraint: minimum=1, maximum=65535
-    pub protocol_port: i32,
-}
-///A backend target referenced by an explicit private IPv4 address in a subnet of the same virtual private cloud.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct IpAddressLoadBalancerTargetInput {
-    pub address: Ipv4HostAddress,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub admin_state_up: Option<bool>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    ///Constraint: minimum=1, maximum=65535
-    pub protocol_port: i32,
-    pub subnet_id: SubnetId,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateLoadBalancerRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub subnet_id: SubnetId,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<LoadBalancerType>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vip_address: Option<Ipv4HostAddress>,
-}
-impl CreateLoadBalancerRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(subnet_id: SubnetId) -> Self {
-        Self {
-            subnet_id,
-            description: None,
-            name: None,
-            r#type: None,
-            vip_address: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(subnet_id: SubnetId) -> CreateLoadBalancerRequestBodyBuilder {
-        CreateLoadBalancerRequestBodyBuilder::new(subnet_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateLoadBalancerRequestBodyBuilder {
-    value: CreateLoadBalancerRequestBody,
-}
-impl CreateLoadBalancerRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(subnet_id: SubnetId) -> Self {
-        Self {
-            value: CreateLoadBalancerRequestBody::new(subnet_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    #[doc = concat!("Set the optional `", "type", "` request field.")]
-    #[must_use]
-    pub fn r#type(mut self, r#type: LoadBalancerType) -> Self {
-        self.value.r#type = Some(r#type);
-        self
-    }
-    #[doc = concat!("Set the optional `", "vip_address", "` request field.")]
-    #[must_use]
-    pub fn vip_address(mut self, vip_address: Ipv4HostAddress) -> Self {
-        self.value.vip_address = Some(vip_address);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateLoadBalancerRequestBody {
-        self.value
-    }
-}
-///Layer-4 Network Load Balancer (NLB) supporting TCP, UDP, and SCTP listeners.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerType {
-    #[default]
-    #[serde(rename = "network")]
-    Network,
-}
-impl LoadBalancerType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Network => "network",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateLoadBalancerListenerRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub admin_state_up: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub algorithm: Option<LoadBalancerAlgorithm>,
-    ///Optional source CIDR allowlist (for example `["203.0.113.0/24"]`); omit or pass empty to allow all sources.
-    ///Constraint: maxItems=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub allowed_cidrs: Option<Vec<String>>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub health_check: Option<Option<LoadBalancerHealthCheck>>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    pub protocol: LoadBalancerProtocol,
-    ///Constraint: minimum=1, maximum=65535
-    pub protocol_port: i32,
-}
-impl CreateLoadBalancerListenerRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(protocol: LoadBalancerProtocol, protocol_port: i32) -> Self {
-        Self {
-            protocol,
-            protocol_port,
-            admin_state_up: None,
-            algorithm: None,
-            allowed_cidrs: None,
-            health_check: None,
-            name: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        protocol: LoadBalancerProtocol,
-        protocol_port: i32,
-    ) -> CreateLoadBalancerListenerRequestBodyBuilder {
-        CreateLoadBalancerListenerRequestBodyBuilder::new(protocol, protocol_port)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateLoadBalancerListenerRequestBodyBuilder {
-    value: CreateLoadBalancerListenerRequestBody,
-}
-impl CreateLoadBalancerListenerRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(protocol: LoadBalancerProtocol, protocol_port: i32) -> Self {
-        Self {
-            value: CreateLoadBalancerListenerRequestBody::new(protocol, protocol_port),
-        }
-    }
-    #[doc = concat!("Set the optional `", "admin_state_up", "` request field.")]
-    #[must_use]
-    pub fn admin_state_up(mut self, admin_state_up: bool) -> Self {
-        self.value.admin_state_up = Some(admin_state_up);
-        self
-    }
-    #[doc = concat!("Set the optional `", "algorithm", "` request field.")]
-    #[must_use]
-    pub fn algorithm(mut self, algorithm: LoadBalancerAlgorithm) -> Self {
-        self.value.algorithm = Some(algorithm);
-        self
-    }
-    #[doc = concat!("Set the optional `", "allowed_cidrs", "` request field.")]
-    #[must_use]
-    pub fn allowed_cidrs(mut self, allowed_cidrs: Vec<String>) -> Self {
-        self.value.allowed_cidrs = Some(allowed_cidrs);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "health_check", "` request field to a value."
-    )]
-    #[must_use]
-    pub fn health_check(mut self, health_check: LoadBalancerHealthCheck) -> Self {
-        self.value.health_check = Some(Some(health_check));
-        self
-    }
-    #[doc = concat!(
-        "Set the optional nullable `", "health_check", "` request field to JSON null."
-    )]
-    #[must_use]
-    pub fn health_check_null(mut self) -> Self {
-        self.value.health_check = Some(None);
-        self
-    }
-    #[doc = concat!("Omit the optional nullable `", "health_check", "` request field.")]
-    #[must_use]
-    pub fn health_check_absent(mut self) -> Self {
-        self.value.health_check = None;
-        self
-    }
-    #[doc = concat!("Set the optional `", "name", "` request field.")]
-    #[must_use]
-    pub fn name(mut self, name: String) -> Self {
-        self.value.name = Some(name);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateLoadBalancerListenerRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerProtocol {
-    #[default]
-    #[serde(rename = "tcp")]
-    Tcp,
-    #[serde(rename = "udp")]
-    Udp,
-    #[serde(rename = "sctp")]
-    Sctp,
-}
-impl LoadBalancerProtocol {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Tcp => "tcp",
-            Self::Udp => "udp",
-            Self::Sctp => "sctp",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerProtocol {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerProtocol {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Load distribution algorithm across healthy targets (`source_ip_port` uses equal-cost 5-tuple hash affinity).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerAlgorithm {
-    #[default]
-    #[serde(rename = "source_ip_port")]
-    SourceIpPort,
-}
-impl LoadBalancerAlgorithm {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::SourceIpPort => "source_ip_port",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerAlgorithm {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerAlgorithm {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateLaunchTemplateResponseBody {
     pub launch_template: LaunchTemplate,
     pub version: LaunchTemplateVersion,
@@ -3810,14 +928,14 @@ pub struct LaunchTemplateVersion {
     pub data_volumes: Vec<LaunchTemplateDataVolume>,
     ///Null when the version describes no note.
     pub description: Option<String>,
-    pub elastic_ip: Option<LaunchTemplateElasticIp>,
+    pub floating_ip: Option<LaunchTemplateFloatingIp>,
     pub instance_type_id: Option<InstanceTypeId>,
     ///Null if the version does not specify a value, in which case the image determines it.
     pub join_fleet: Option<bool>,
     ///Null when the version describes no labels.
     pub labels: Option<LaunchTemplateVersionLabels>,
     pub launch_template_id: LaunchTemplateId,
-    pub network_interface: Option<LaunchTemplateNetworkInterface>,
+    pub port: Option<LaunchTemplatePort>,
     pub version_description: String,
     pub version_number: i64,
 }
@@ -3907,7 +1025,7 @@ pub struct NewLaunchTemplateVersion {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip: Option<LaunchTemplateElasticIp>,
+    pub floating_ip: Option<LaunchTemplateFloatingIp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instance_type_id: Option<InstanceTypeId>,
     ///Whether instances created from this version join Leaflow Fleet, as described for `join_fleet` on instance creation. If omitted, instances join when their image supports Fleet.
@@ -3917,7 +1035,7 @@ pub struct NewLaunchTemplateVersion {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub labels: Option<NewLaunchTemplateVersionLabels>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub network_interface: Option<LaunchTemplateNetworkInterface>,
+    pub port: Option<LaunchTemplatePort>,
     ///Constraint: maxLength=1024
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version_description: Option<String>,
@@ -3930,16 +1048,16 @@ pub struct NewLaunchTemplateVersionLabels {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
-///A new primary network interface for each instance. An interface you already hold serves one instance, so a template cannot name one.
+///A new primary port for each instance. A port you already hold serves one instance, so a template cannot name one.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LaunchTemplateNetworkInterface {
+pub struct LaunchTemplatePort {
     ///Constraint: minItems=1, maxItems=5
     pub security_group_ids: Vec<SecurityGroupId>,
     pub subnet_id: SubnetId,
 }
-///A new elastic IP bought with each instance. An address you already hold serves one instance, so a template cannot name one.
+///A new floating IP bought with each instance. An address you already hold serves one instance, so a template cannot name one.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LaunchTemplateElasticIp {
+pub struct LaunchTemplateFloatingIp {
     ///Constraint: minimum=1, maximum=1000
     pub bandwidth_mbps: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4041,12 +1159,12 @@ pub struct Instance {
     ///A free-text note about this instance. Empty when never set
     ///Constraint: maxLength=4096
     pub description: String,
-    ///Elastic IPv4 addresses associated with the primary network interface; an empty array when none are associated
-    pub elastic_ip_addresses: Vec<String>,
     ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this instance is refunded.
     pub failure_reason: Option<InstanceFailureReason>,
     ///The identifier of the Leaflow Fleet machine reserved for this instance. The instance enrolls as this machine on its first boot after creation or a rebuild, and its enrollment status is available from Fleet. Null if the instance is not configured to join Fleet, if its operating system does not support Fleet, or if Fleet was unavailable when the instance was created or last rebuilt.
     pub fleet_machine_id: Option<uuid::Uuid>,
+    ///Floating IPv4 addresses associated with the primary port; an empty array when none are associated.
+    pub floating_ip_addresses: Vec<String>,
     ///Hostname inside the instance; equals the instance id
     pub hostname: String,
     pub id: InstanceId,
@@ -4085,6 +1203,7 @@ pub struct Instance {
     )]
     pub managed_by: Option<Option<ManagedBy>>,
     pub name: String,
+    pub network_id: Option<NetworkId>,
     pub order_id: Option<uuid::Uuid>,
     ///The Billing order item for this resource.
     pub order_item_id: Option<uuid::Uuid>,
@@ -4108,7 +1227,456 @@ pub struct Instance {
     ///Whether the operating system with which the instance was created or last rebuilt supports Leaflow Fleet. The value reflects that specific image build; other builds of the same operating system may differ.
     pub supports_fleet: bool,
     pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: Option<VirtualPrivateCloudId>,
+}
+///One subscription item of a release set and the resource it pays for.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ReleaseSetItem {
+    pub resource: ReleaseResource,
+    ///The subscription the item belongs to.
+    pub subscription_id: uuid::Uuid,
+    pub subscription_item_id: uuid::Uuid,
+}
+///A resource a release set releases.
+#[derive(Debug, Clone)]
+pub enum ReleaseResource {
+    InstanceReleaseResource(InstanceReleaseResource),
+    VolumeReleaseResource(VolumeReleaseResource),
+    PrivateImageReleaseResource(PrivateImageReleaseResource),
+}
+impl serde::Serialize for ReleaseResource {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        match self {
+            Self::InstanceReleaseResource(payload) => {
+                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
+                let object = value.as_object_mut().ok_or_else(|| {
+                    serde::ser::Error::custom(concat!(
+                        "discriminated union variant `",
+                        stringify!(InstanceReleaseResource),
+                        "` did not serialize as an object",
+                    ))
+                })?;
+                match object.get("type") {
+                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "instance") => {}
+                    Some(serde_json::Value::String(tag)) => {
+                        return Err(serde::ser::Error::custom(format!(
+                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
+                            "type",
+                            stringify!(InstanceReleaseResource),
+                        )));
+                    }
+                    Some(_) => {
+                        return Err(serde::ser::Error::custom(concat!(
+                            "discriminator `",
+                            "type",
+                            "` did not serialize as a string",
+                        )));
+                    }
+                    None => {
+                        object.insert(
+                            "type".to_string(),
+                            serde_json::Value::String("instance".to_string()),
+                        );
+                    }
+                }
+                value.serialize(serializer)
+            }
+            Self::VolumeReleaseResource(payload) => {
+                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
+                let object = value.as_object_mut().ok_or_else(|| {
+                    serde::ser::Error::custom(concat!(
+                        "discriminated union variant `",
+                        stringify!(VolumeReleaseResource),
+                        "` did not serialize as an object",
+                    ))
+                })?;
+                match object.get("type") {
+                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "volume") => {}
+                    Some(serde_json::Value::String(tag)) => {
+                        return Err(serde::ser::Error::custom(format!(
+                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
+                            "type",
+                            stringify!(VolumeReleaseResource),
+                        )));
+                    }
+                    Some(_) => {
+                        return Err(serde::ser::Error::custom(concat!(
+                            "discriminator `",
+                            "type",
+                            "` did not serialize as a string",
+                        )));
+                    }
+                    None => {
+                        object.insert(
+                            "type".to_string(),
+                            serde_json::Value::String("volume".to_string()),
+                        );
+                    }
+                }
+                value.serialize(serializer)
+            }
+            Self::PrivateImageReleaseResource(payload) => {
+                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
+                let object = value.as_object_mut().ok_or_else(|| {
+                    serde::ser::Error::custom(concat!(
+                        "discriminated union variant `",
+                        stringify!(PrivateImageReleaseResource),
+                        "` did not serialize as an object",
+                    ))
+                })?;
+                match object.get("type") {
+                    Some(serde_json::Value::String(tag))
+                        if matches!(tag.as_str(), "private_image") => {}
+                    Some(serde_json::Value::String(tag)) => {
+                        return Err(serde::ser::Error::custom(format!(
+                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
+                            "type",
+                            stringify!(PrivateImageReleaseResource),
+                        )));
+                    }
+                    Some(_) => {
+                        return Err(serde::ser::Error::custom(concat!(
+                            "discriminator `",
+                            "type",
+                            "` did not serialize as a string",
+                        )));
+                    }
+                    None => {
+                        object.insert(
+                            "type".to_string(),
+                            serde_json::Value::String("private_image".to_string()),
+                        );
+                    }
+                }
+                value.serialize(serializer)
+            }
+        }
+    }
+}
+impl<'de> serde::Deserialize<'de> for ReleaseResource {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        let discriminator = match value.get("type") {
+            Some(serde_json::Value::String(discriminator)) => Some(discriminator.as_str()),
+            Some(_) => {
+                return Err(serde::de::Error::custom(concat!(
+                    "non-string discriminator `",
+                    "type",
+                    "`",
+                )));
+            }
+            None => None,
+        };
+        match discriminator {
+            Some(discriminator) => match discriminator {
+                "instance" => {
+                    let primary_error =
+                        match serde_json::from_value::<InstanceReleaseResource>(value.clone()) {
+                            Ok(payload) => {
+                                return Ok(Self::InstanceReleaseResource(payload));
+                            }
+                            Err(error) => error,
+                        };
+                    let mut structural_match: Option<(Self, &'static str)> = None;
+                    if let Ok(payload) =
+                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "instance",
+                                first_name,
+                                stringify!(VolumeReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::VolumeReleaseResource(payload),
+                            stringify!(VolumeReleaseResource),
+                        ));
+                    }
+                    if let Ok(payload) =
+                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "instance",
+                                first_name,
+                                stringify!(PrivateImageReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::PrivateImageReleaseResource(payload),
+                            stringify!(PrivateImageReleaseResource),
+                        ));
+                    }
+                    match structural_match {
+                        Some((payload, _)) => Ok(payload),
+                        None => Err(serde::de::Error::custom(primary_error)),
+                    }
+                }
+                "volume" => {
+                    let primary_error =
+                        match serde_json::from_value::<VolumeReleaseResource>(value.clone()) {
+                            Ok(payload) => {
+                                return Ok(Self::VolumeReleaseResource(payload));
+                            }
+                            Err(error) => error,
+                        };
+                    let mut structural_match: Option<(Self, &'static str)> = None;
+                    if let Ok(payload) =
+                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "volume",
+                                first_name,
+                                stringify!(InstanceReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::InstanceReleaseResource(payload),
+                            stringify!(InstanceReleaseResource),
+                        ));
+                    }
+                    if let Ok(payload) =
+                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "volume",
+                                first_name,
+                                stringify!(PrivateImageReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::PrivateImageReleaseResource(payload),
+                            stringify!(PrivateImageReleaseResource),
+                        ));
+                    }
+                    match structural_match {
+                        Some((payload, _)) => Ok(payload),
+                        None => Err(serde::de::Error::custom(primary_error)),
+                    }
+                }
+                "private_image" => {
+                    let primary_error = match serde_json::from_value::<PrivateImageReleaseResource>(
+                        value.clone(),
+                    ) {
+                        Ok(payload) => {
+                            return Ok(Self::PrivateImageReleaseResource(payload));
+                        }
+                        Err(error) => error,
+                    };
+                    let mut structural_match: Option<(Self, &'static str)> = None;
+                    if let Ok(payload) =
+                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "private_image",
+                                first_name,
+                                stringify!(InstanceReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::InstanceReleaseResource(payload),
+                            stringify!(InstanceReleaseResource),
+                        ));
+                    }
+                    if let Ok(payload) =
+                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
+                    {
+                        if let Some((_, first_name)) = &structural_match {
+                            return Err(serde::de::Error::custom(format!(
+                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
+                                "type",
+                                "private_image",
+                                first_name,
+                                stringify!(VolumeReleaseResource),
+                            )));
+                        }
+                        structural_match = Some((
+                            Self::VolumeReleaseResource(payload),
+                            stringify!(VolumeReleaseResource),
+                        ));
+                    }
+                    match structural_match {
+                        Some((payload, _)) => Ok(payload),
+                        None => Err(serde::de::Error::custom(primary_error)),
+                    }
+                }
+                other => Err(serde::de::Error::custom(format!(
+                    "unknown discriminator value `{other}` for `{}`",
+                    "type",
+                ))),
+            },
+            None => Err(serde::de::Error::custom(concat!(
+                "missing string discriminator `",
+                "type",
+                "`",
+            ))),
+        }
+    }
+}
+///A resource a release set releases.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct VolumeReleaseResource {
+    pub id: VolumeId,
+    ///The current display name of the selected resource.
+    pub name: String,
+    pub r#type: VolumeReleaseResourceType,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum VolumeReleaseResourceType {
+    #[default]
+    #[serde(rename = "volume")]
+    Volume,
+}
+impl VolumeReleaseResourceType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Volume => "volume",
+        }
+    }
+}
+impl ::std::fmt::Display for VolumeReleaseResourceType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for VolumeReleaseResourceType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///A resource a release set releases.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PrivateImageReleaseResource {
+    pub id: ImageId,
+    ///The current display name of the selected resource.
+    pub name: String,
+    pub r#type: PrivateImageReleaseResourceType,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum PrivateImageReleaseResourceType {
+    #[default]
+    #[serde(rename = "private_image")]
+    PrivateImage,
+}
+impl PrivateImageReleaseResourceType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::PrivateImage => "private_image",
+        }
+    }
+}
+impl ::std::fmt::Display for PrivateImageReleaseResourceType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for PrivateImageReleaseResourceType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///A resource a release set releases.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct InstanceReleaseResource {
+    pub id: InstanceId,
+    ///The current display name of the selected resource.
+    pub name: String,
+    pub r#type: InstanceReleaseResourceType,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum InstanceReleaseResourceType {
+    #[default]
+    #[serde(rename = "instance")]
+    Instance,
+}
+impl InstanceReleaseResourceType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Instance => "instance",
+        }
+    }
+}
+impl ::std::fmt::Display for InstanceReleaseResourceType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for InstanceReleaseResourceType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///Canonical Region TypeID. UUID text is not accepted.
+pub type RegionId = String;
+///Fabric Network TypeID. UUID text is not accepted.
+pub type NetworkId = String;
+///Read-only reference to the platform service managing this Compute resource.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ManagedBy {
+    ///Timestamp when the platform service began managing this resource.
+    pub managed_at: chrono::DateTime<chrono::Utc>,
+    ///Identifier of the owning resource in the managing platform service.
+    pub resource_id: String,
+    ///Platform service managing this resource (for example, `grove`).
+    pub service: String,
+}
+///The most recent operation started on a resource and how it stands. It is replaced when the next operation starts.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct LatestOperation {
+    ///The operation, named as the request that started it, for example `resize` or `attach_volume`. While `state` is `operating`, the resource's `status` names the same operation in progress.
+    pub name: String,
+    pub started_at: chrono::DateTime<chrono::Utc>,
+    ///`operating` while the operation runs; `succeeded` or `failed` once it has ended.
+    pub state: LatestOperationState,
+}
+///`operating` while the operation runs; `succeeded` or `failed` once it has ended.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum LatestOperationState {
+    #[default]
+    #[serde(rename = "operating")]
+    Operating,
+    #[serde(rename = "succeeded")]
+    Succeeded,
+    #[serde(rename = "failed")]
+    Failed,
+}
+impl LatestOperationState {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Operating => "operating",
+            Self::Succeeded => "succeeded",
+            Self::Failed => "failed",
+        }
+    }
+}
+impl ::std::fmt::Display for LatestOperationState {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LatestOperationState {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///`pending` until the instance is created: before the order is accepted no instance exists and addresses are null. Then `running`. `failed` means the instance was not created; `failure_reason` states why. The other values are the current state of the instance. A value naming an operation in progress (`starting`, `stopping`, `rebooting`, `rebuilding`, `rescuing`, `unrescuing`, `resizing`, `resetting_password`, `attaching_volume`, `detaching_volume`, `attaching_network_interface`, `detaching_network_interface`, `associating_elastic_ip`, `disassociating_elastic_ip`, `capturing_image`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the instance refuses another operation until it ends.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -4314,6 +1882,8 @@ impl AsRef<str> for InstanceImageType {
         self.as_str()
     }
 }
+///The public ins resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
+pub type InstanceId = String;
 ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this instance is refunded.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum InstanceFailureReason {
@@ -4474,6 +2044,8 @@ impl AsRef<str> for ImageSummarySaleStatus {
         self.as_str()
     }
 }
+///Canonical AvailabilityZone TypeID. UUID text is not accepted.
+pub type AvailabilityZoneId = String;
 /**Every part a launch template can describe may come from `launch_template` instead: a part given here overrides the template's, and `data_volumes`, when given, replaces the template's list. After that the instance type, the boot volume and the network interface are required, each refused with 422 `INSTANCE_CREATE_INVALID` naming the field when neither gives it.
 
 Every newly purchased component (compute capacity, boot volume, data volume and elastic IP network) requires its own `billing.price_id` from that component's Billing plan. Billing checks subscription compatibility; price IDs are never inherited between components.*/
@@ -4495,7 +2067,7 @@ pub struct CreateInstanceRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip: Option<InstanceElasticIp>,
+    pub floating_ip: Option<InstanceFloatingIp>,
     /**Whether each instance joins Leaflow Fleet. An instance that joins enrolls automatically on its first boot, without a pairing code, and project members can then access it through Fleet using their own accounts. If omitted, the value from the launch template is used; if the template does not specify one, each instance joins when its image supports Fleet (`supports_fleet`).
 
     Setting the value to `true` for an image that does not support Fleet, or when booting from an existing volume, is rejected with 422 `INSTANCE_FLEET_UNSUPPORTED` before an order is placed. If Fleet is unavailable when an instance is created, the instance is still created and its `fleet_machine_id` is null.*/
@@ -4509,9 +2081,9 @@ pub struct CreateInstanceRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub network_interface: Option<PrimaryNetworkInterface>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<PasswordChoice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<PrimaryPort>,
     /**Custom cloud-init configuration or shell script run on first boot for every instance created by this request.
 
     Accepts UTF-8 plain text up to 16 KiB (16,384 bytes): a `#cloud-config` YAML document, a shell script starting with `#!`, or a `multipart/mixed` archive containing parts of those two types (including `base64` or `quoted-printable` encoded parts within the 16 KiB limit). Content not recognized by cloud-init, invalid or multi-document `#cloud-config` YAML, YAML anchors or aliases, `merge_how`/`merge_type` overrides, unsupported MIME part types, or payloads over the limit are refused before an order is placed with 422 `INSTANCE_USER_DATA_INVALID`.
@@ -4530,12 +2102,12 @@ impl CreateInstanceRequestBody {
             count: None,
             data_volumes: None,
             description: None,
-            elastic_ip: None,
+            floating_ip: None,
             join_fleet: None,
             labels: None,
             launch_template: None,
-            network_interface: None,
             password: None,
+            port: None,
             user_data: None,
         }
     }
@@ -4581,10 +2153,10 @@ impl CreateInstanceRequestBodyBuilder {
         self.value.description = Some(description);
         self
     }
-    #[doc = concat!("Set the optional `", "elastic_ip", "` request field.")]
+    #[doc = concat!("Set the optional `", "floating_ip", "` request field.")]
     #[must_use]
-    pub fn elastic_ip(mut self, elastic_ip: InstanceElasticIp) -> Self {
-        self.value.elastic_ip = Some(elastic_ip);
+    pub fn floating_ip(mut self, floating_ip: InstanceFloatingIp) -> Self {
+        self.value.floating_ip = Some(floating_ip);
         self
     }
     #[doc = concat!("Set the optional `", "join_fleet", "` request field.")]
@@ -4605,16 +2177,16 @@ impl CreateInstanceRequestBodyBuilder {
         self.value.launch_template = Some(launch_template);
         self
     }
-    #[doc = concat!("Set the optional `", "network_interface", "` request field.")]
-    #[must_use]
-    pub fn network_interface(mut self, network_interface: PrimaryNetworkInterface) -> Self {
-        self.value.network_interface = Some(network_interface);
-        self
-    }
     #[doc = concat!("Set the optional `", "password", "` request field.")]
     #[must_use]
     pub fn password(mut self, password: PasswordChoice) -> Self {
         self.value.password = Some(password);
+        self
+    }
+    #[doc = concat!("Set the optional `", "port", "` request field.")]
+    #[must_use]
+    pub fn port(mut self, port: PrimaryPort) -> Self {
+        self.value.port = Some(port);
         self
     }
     #[doc = concat!("Set the optional `", "user_data", "` request field.")]
@@ -4628,24 +2200,24 @@ impl CreateInstanceRequestBodyBuilder {
         self.value
     }
 }
-///The instance's primary network interface, its network location. `new` creates one in a subnet, deleted with the instance; `existing` uses one you already hold, detached and kept when the instance is released.
+///The instance's primary port, its network location. `new` creates one in a subnet, deleted with the instance; `existing` uses one you already hold, detached and kept when the instance is released.
 #[derive(Debug, Clone)]
-pub enum PrimaryNetworkInterface {
-    NewPrimaryNetworkInterface(NewPrimaryNetworkInterface),
-    ExistingPrimaryNetworkInterface(ExistingPrimaryNetworkInterface),
+pub enum PrimaryPort {
+    NewPrimaryPort(NewPrimaryPort),
+    ExistingPrimaryPort(ExistingPrimaryPort),
 }
-impl serde::Serialize for PrimaryNetworkInterface {
+impl serde::Serialize for PrimaryPort {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {
         match self {
-            Self::NewPrimaryNetworkInterface(payload) => {
+            Self::NewPrimaryPort(payload) => {
                 let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
                 let object = value.as_object_mut().ok_or_else(|| {
                     serde::ser::Error::custom(concat!(
                         "discriminated union variant `",
-                        stringify!(NewPrimaryNetworkInterface),
+                        stringify!(NewPrimaryPort),
                         "` did not serialize as an object",
                     ))
                 })?;
@@ -4655,7 +2227,7 @@ impl serde::Serialize for PrimaryNetworkInterface {
                         return Err(serde::ser::Error::custom(format!(
                             "discriminator `{}` value `{tag}` is not valid for variant `{}`",
                             "type",
-                            stringify!(NewPrimaryNetworkInterface),
+                            stringify!(NewPrimaryPort),
                         )));
                     }
                     Some(_) => {
@@ -4674,12 +2246,12 @@ impl serde::Serialize for PrimaryNetworkInterface {
                 }
                 value.serialize(serializer)
             }
-            Self::ExistingPrimaryNetworkInterface(payload) => {
+            Self::ExistingPrimaryPort(payload) => {
                 let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
                 let object = value.as_object_mut().ok_or_else(|| {
                     serde::ser::Error::custom(concat!(
                         "discriminated union variant `",
-                        stringify!(ExistingPrimaryNetworkInterface),
+                        stringify!(ExistingPrimaryPort),
                         "` did not serialize as an object",
                     ))
                 })?;
@@ -4689,7 +2261,7 @@ impl serde::Serialize for PrimaryNetworkInterface {
                         return Err(serde::ser::Error::custom(format!(
                             "discriminator `{}` value `{tag}` is not valid for variant `{}`",
                             "type",
-                            stringify!(ExistingPrimaryNetworkInterface),
+                            stringify!(ExistingPrimaryPort),
                         )));
                     }
                     Some(_) => {
@@ -4711,7 +2283,7 @@ impl serde::Serialize for PrimaryNetworkInterface {
         }
     }
 }
-impl<'de> serde::Deserialize<'de> for PrimaryNetworkInterface {
+impl<'de> serde::Deserialize<'de> for PrimaryPort {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: serde::Deserializer<'de>,
@@ -4732,15 +2304,13 @@ impl<'de> serde::Deserialize<'de> for PrimaryNetworkInterface {
             Some(discriminator) => match discriminator {
                 "new" => {
                     let primary_error =
-                        match serde_json::from_value::<NewPrimaryNetworkInterface>(value.clone()) {
-                            Ok(payload) => {
-                                return Ok(Self::NewPrimaryNetworkInterface(payload));
-                            }
+                        match serde_json::from_value::<NewPrimaryPort>(value.clone()) {
+                            Ok(payload) => return Ok(Self::NewPrimaryPort(payload)),
                             Err(error) => error,
                         };
                     let mut structural_match: Option<(Self, &'static str)> = None;
                     if let Ok(payload) =
-                        serde_json::from_value::<ExistingPrimaryNetworkInterface>(value.clone())
+                        serde_json::from_value::<ExistingPrimaryPort>(value.clone())
                     {
                         if let Some((_, first_name)) = &structural_match {
                             return Err(serde::de::Error::custom(format!(
@@ -4748,12 +2318,12 @@ impl<'de> serde::Deserialize<'de> for PrimaryNetworkInterface {
                                 "type",
                                 "new",
                                 first_name,
-                                stringify!(ExistingPrimaryNetworkInterface),
+                                stringify!(ExistingPrimaryPort),
                             )));
                         }
                         structural_match = Some((
-                            Self::ExistingPrimaryNetworkInterface(payload),
-                            stringify!(ExistingPrimaryNetworkInterface),
+                            Self::ExistingPrimaryPort(payload),
+                            stringify!(ExistingPrimaryPort),
                         ));
                     }
                     match structural_match {
@@ -4762,32 +2332,24 @@ impl<'de> serde::Deserialize<'de> for PrimaryNetworkInterface {
                     }
                 }
                 "existing" => {
-                    let primary_error = match serde_json::from_value::<
-                        ExistingPrimaryNetworkInterface,
-                    >(value.clone())
-                    {
-                        Ok(payload) => {
-                            return Ok(Self::ExistingPrimaryNetworkInterface(payload));
-                        }
-                        Err(error) => error,
-                    };
+                    let primary_error =
+                        match serde_json::from_value::<ExistingPrimaryPort>(value.clone()) {
+                            Ok(payload) => return Ok(Self::ExistingPrimaryPort(payload)),
+                            Err(error) => error,
+                        };
                     let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<NewPrimaryNetworkInterface>(value.clone())
-                    {
+                    if let Ok(payload) = serde_json::from_value::<NewPrimaryPort>(value.clone()) {
                         if let Some((_, first_name)) = &structural_match {
                             return Err(serde::de::Error::custom(format!(
                                 "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
                                 "type",
                                 "existing",
                                 first_name,
-                                stringify!(NewPrimaryNetworkInterface),
+                                stringify!(NewPrimaryPort),
                             )));
                         }
-                        structural_match = Some((
-                            Self::NewPrimaryNetworkInterface(payload),
-                            stringify!(NewPrimaryNetworkInterface),
-                        ));
+                        structural_match =
+                            Some((Self::NewPrimaryPort(payload), stringify!(NewPrimaryPort)));
                     }
                     match structural_match {
                         Some((payload, _)) => Ok(payload),
@@ -4808,64 +2370,64 @@ impl<'de> serde::Deserialize<'de> for PrimaryNetworkInterface {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NewPrimaryNetworkInterface {
-    ///The security groups of the interface, of the subnet's virtual private cloud. The default security group is not applied automatically.
+pub struct NewPrimaryPort {
+    ///The security groups of the port, of the subnet's network. The default security group is not applied automatically.
     ///Constraint: minItems=1, maxItems=5
     pub security_group_ids: Vec<SecurityGroupId>,
     pub subnet_id: SubnetId,
-    pub r#type: NewPrimaryNetworkInterfaceType,
+    pub r#type: NewPrimaryPortType,
 }
-///Compute Subnet TypeID. UUID text is not accepted.
+///Fabric Subnet TypeID. UUID text is not accepted.
 pub type SubnetId = String;
-///Compute SecurityGroup TypeID. UUID text is not accepted.
+///Fabric SecurityGroup TypeID. UUID text is not accepted.
 pub type SecurityGroupId = String;
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NewPrimaryNetworkInterfaceType {
+pub enum NewPrimaryPortType {
     #[default]
     #[serde(rename = "new")]
     New,
 }
-impl NewPrimaryNetworkInterfaceType {
+impl NewPrimaryPortType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::New => "new",
         }
     }
 }
-impl ::std::fmt::Display for NewPrimaryNetworkInterfaceType {
+impl ::std::fmt::Display for NewPrimaryPortType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for NewPrimaryNetworkInterfaceType {
+impl AsRef<str> for NewPrimaryPortType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ExistingPrimaryNetworkInterface {
-    pub network_interface_id: NetworkInterfaceId,
-    pub r#type: ExistingPrimaryNetworkInterfaceType,
+pub struct ExistingPrimaryPort {
+    pub port_id: PortId,
+    pub r#type: ExistingPrimaryPortType,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ExistingPrimaryNetworkInterfaceType {
+pub enum ExistingPrimaryPortType {
     #[default]
     #[serde(rename = "existing")]
     Existing,
 }
-impl ExistingPrimaryNetworkInterfaceType {
+impl ExistingPrimaryPortType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Existing => "existing",
         }
     }
 }
-impl ::std::fmt::Display for ExistingPrimaryNetworkInterfaceType {
+impl ::std::fmt::Display for ExistingPrimaryPortType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for ExistingPrimaryNetworkInterfaceType {
+impl AsRef<str> for ExistingPrimaryPortType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -5168,24 +2730,24 @@ pub struct NewCompute {
 }
 ///Compute InstanceType TypeID. UUID text is not accepted.
 pub type InstanceTypeId = String;
-///`new` buys an elastic IP in the instance's order; `existing` associates one you already hold. One address is associated with one interface, so either creates only one instance.
+///`new` buys a floating IP in the instance's order; `existing` associates one you already hold. One address is associated with one port, so either creates only one instance.
 #[derive(Debug, Clone)]
-pub enum InstanceElasticIp {
-    NewElasticIp(NewElasticIp),
-    ExistingElasticIp(ExistingElasticIp),
+pub enum InstanceFloatingIp {
+    NewFloatingIp(NewFloatingIp),
+    ExistingFloatingIp(ExistingFloatingIp),
 }
-impl serde::Serialize for InstanceElasticIp {
+impl serde::Serialize for InstanceFloatingIp {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {
         match self {
-            Self::NewElasticIp(payload) => {
+            Self::NewFloatingIp(payload) => {
                 let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
                 let object = value.as_object_mut().ok_or_else(|| {
                     serde::ser::Error::custom(concat!(
                         "discriminated union variant `",
-                        stringify!(NewElasticIp),
+                        stringify!(NewFloatingIp),
                         "` did not serialize as an object",
                     ))
                 })?;
@@ -5195,7 +2757,7 @@ impl serde::Serialize for InstanceElasticIp {
                         return Err(serde::ser::Error::custom(format!(
                             "discriminator `{}` value `{tag}` is not valid for variant `{}`",
                             "type",
-                            stringify!(NewElasticIp),
+                            stringify!(NewFloatingIp),
                         )));
                     }
                     Some(_) => {
@@ -5214,12 +2776,12 @@ impl serde::Serialize for InstanceElasticIp {
                 }
                 value.serialize(serializer)
             }
-            Self::ExistingElasticIp(payload) => {
+            Self::ExistingFloatingIp(payload) => {
                 let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
                 let object = value.as_object_mut().ok_or_else(|| {
                     serde::ser::Error::custom(concat!(
                         "discriminated union variant `",
-                        stringify!(ExistingElasticIp),
+                        stringify!(ExistingFloatingIp),
                         "` did not serialize as an object",
                     ))
                 })?;
@@ -5229,7 +2791,7 @@ impl serde::Serialize for InstanceElasticIp {
                         return Err(serde::ser::Error::custom(format!(
                             "discriminator `{}` value `{tag}` is not valid for variant `{}`",
                             "type",
-                            stringify!(ExistingElasticIp),
+                            stringify!(ExistingFloatingIp),
                         )));
                     }
                     Some(_) => {
@@ -5251,7 +2813,7 @@ impl serde::Serialize for InstanceElasticIp {
         }
     }
 }
-impl<'de> serde::Deserialize<'de> for InstanceElasticIp {
+impl<'de> serde::Deserialize<'de> for InstanceFloatingIp {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: serde::Deserializer<'de>,
@@ -5271,13 +2833,13 @@ impl<'de> serde::Deserialize<'de> for InstanceElasticIp {
         match discriminator {
             Some(discriminator) => match discriminator {
                 "new" => {
-                    let primary_error = match serde_json::from_value::<NewElasticIp>(value.clone())
+                    let primary_error = match serde_json::from_value::<NewFloatingIp>(value.clone())
                     {
-                        Ok(payload) => return Ok(Self::NewElasticIp(payload)),
+                        Ok(payload) => return Ok(Self::NewFloatingIp(payload)),
                         Err(error) => error,
                     };
                     let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) = serde_json::from_value::<ExistingElasticIp>(value.clone())
+                    if let Ok(payload) = serde_json::from_value::<ExistingFloatingIp>(value.clone())
                     {
                         if let Some((_, first_name)) = &structural_match {
                             return Err(serde::de::Error::custom(format!(
@@ -5285,12 +2847,12 @@ impl<'de> serde::Deserialize<'de> for InstanceElasticIp {
                                 "type",
                                 "new",
                                 first_name,
-                                stringify!(ExistingElasticIp),
+                                stringify!(ExistingFloatingIp),
                             )));
                         }
                         structural_match = Some((
-                            Self::ExistingElasticIp(payload),
-                            stringify!(ExistingElasticIp),
+                            Self::ExistingFloatingIp(payload),
+                            stringify!(ExistingFloatingIp),
                         ));
                     }
                     match structural_match {
@@ -5300,23 +2862,23 @@ impl<'de> serde::Deserialize<'de> for InstanceElasticIp {
                 }
                 "existing" => {
                     let primary_error =
-                        match serde_json::from_value::<ExistingElasticIp>(value.clone()) {
-                            Ok(payload) => return Ok(Self::ExistingElasticIp(payload)),
+                        match serde_json::from_value::<ExistingFloatingIp>(value.clone()) {
+                            Ok(payload) => return Ok(Self::ExistingFloatingIp(payload)),
                             Err(error) => error,
                         };
                     let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) = serde_json::from_value::<NewElasticIp>(value.clone()) {
+                    if let Ok(payload) = serde_json::from_value::<NewFloatingIp>(value.clone()) {
                         if let Some((_, first_name)) = &structural_match {
                             return Err(serde::de::Error::custom(format!(
                                 "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
                                 "type",
                                 "existing",
                                 first_name,
-                                stringify!(NewElasticIp),
+                                stringify!(NewFloatingIp),
                             )));
                         }
                         structural_match =
-                            Some((Self::NewElasticIp(payload), stringify!(NewElasticIp)));
+                            Some((Self::NewFloatingIp(payload), stringify!(NewFloatingIp)));
                     }
                     match structural_match {
                         Some((payload, _)) => Ok(payload),
@@ -5336,9 +2898,9 @@ impl<'de> serde::Deserialize<'de> for InstanceElasticIp {
         }
     }
 }
-///One IPv4 elastic IP created with this bandwidth configuration in the instance's order.
+///One IPv4 floating IP created with this bandwidth configuration in the instance's order.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NewElasticIp {
+pub struct NewFloatingIp {
     ///The ceiling on the traffic the address sends, in Mbit/s. Any whole number of Mbps within the line's `min_bandwidth_mbps` and `max_bandwidth_mbps`, otherwise refused with `INTERNET_LINE_BANDWIDTH_RANGE`.
     ///Constraint: minimum=1, maximum=1000
     pub bandwidth_mbps: i64,
@@ -5346,1954 +2908,34 @@ pub struct NewElasticIp {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub internet_charge_type: Option<InternetChargeType>,
     pub line_id: InternetLineId,
-    pub r#type: NewElasticIpType,
+    pub r#type: NewFloatingIpType,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NewElasticIpType {
+pub enum NewFloatingIpType {
     #[default]
     #[serde(rename = "new")]
     New,
 }
-impl NewElasticIpType {
+impl NewFloatingIpType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::New => "new",
         }
     }
 }
-impl ::std::fmt::Display for NewElasticIpType {
+impl ::std::fmt::Display for NewFloatingIpType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for NewElasticIpType {
+impl AsRef<str> for NewFloatingIpType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ExistingElasticIp {
-    pub elastic_ip_id: ElasticIpId,
-    pub r#type: ExistingElasticIpType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ExistingElasticIpType {
-    #[default]
-    #[serde(rename = "existing")]
-    Existing,
-}
-impl ExistingElasticIpType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Existing => "existing",
-        }
-    }
-}
-impl ::std::fmt::Display for ExistingElasticIpType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ExistingElasticIpType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**The new elastic IP, `pending` until its order is accepted, and its Checkout Session. `address` is null until
-the address is allocated.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateElasticIpResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    pub elastic_ip: ElasticIp,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-}
-/**A public IPv4 address with its bandwidth. Two items of one Billing subscription pay for it: the address item, always pay-as-you-go, charges for the
-address while it is not associated with anything, and the network item, on the terms chosen at purchase,
-charges for the bandwidth or the traffic. The subscription is the elastic IP's own, or the instance's when it
-was bought with or for one. Changing bandwidth updates this same resource, not another allocation.*/
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIp {
-    pub access_state: Option<ElasticIpAccessState>,
-    ///The active attack or blackhole mitigation affecting this address; null when no attack is active.
-    pub active_attack: Option<ActiveAttackSummary>,
-    ///The IPv4 address; null until it is allocated.
-    pub address: Option<Ipv4HostAddress>,
-    ///The Billing order item of the address, always pay-as-you-go.
-    pub address_order_item_id: Option<uuid::Uuid>,
-    ///The subscription item of the address, always pay-as-you-go.
-    pub address_subscription_item_id: Option<uuid::Uuid>,
-    ///When the address was allocated; null until then.
-    pub allocated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub association: Option<ElasticIpAssociation>,
-    ///The ceiling on the traffic the address sends, in Mbit/s.
-    pub bandwidth_mbps: i64,
-    ///The Billing Checkout Session that bought this resource; `order_id` and the order items stay null until its checkout completes. Null when the resource was not bought through one.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this elastic IP is refunded.
-    pub failure_reason: Option<ElasticIpFailureReason>,
-    pub id: ElasticIpId,
-    pub internet_charge_type: InternetChargeType,
-    ///The Billing order item of the bandwidth or traffic.
-    pub internet_order_item_id: Option<uuid::Uuid>,
-    ///The subscription item of the bandwidth or traffic.
-    pub internet_subscription_item_id: Option<uuid::Uuid>,
-    ///The most recent operation started on the elastic IP; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    pub line_id: InternetLineId,
-    ///Platform service managing this elastic IP; absent or null when user-managed.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub managed_by: Option<Option<ManagedBy>>,
-    pub order_id: Option<uuid::Uuid>,
-    ///Number of active port forwarding rules configured on this elastic IP.
-    ///Constraint: minimum=0
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub port_forwarding_count: Option<i64>,
-    ///Virtual private cloud locked by active port forwarding rules on this elastic IP; null when no port forwarding rule is active.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub port_forwarding_virtual_private_cloud_id: Option<Option<VirtualPrivateCloudId>>,
-    pub region_id: RegionId,
-    ///The subscription items canceled in Billing when releasing this elastic IP (pass them to Billing's `preview-cancellation` to preview refunds), both the address's and the network's, each with the resource it pays for. An item that has ended is not listed, and the set is empty when no item pays for the elastic IP.
-    pub release_set: Vec<ReleaseSetItem>,
-    ///When the address was released; null while it is held.
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///`pending` until the address is created, with no address allocated before the order is accepted; then `available`. `failed` means no address was allocated; `failure_reason` states why. A value naming an operation in progress (`associating`, `disassociating`, `updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the elastic IP refuses another operation until it ends.
-    pub status: ElasticIpStatus,
-    ///The Billing subscription the elastic IP renews under. Read it in Billing for the term end, automatic renewal and renewal. It may still be pending; its presence does not imply delivery or metering.
-    pub subscription_id: Option<uuid::Uuid>,
-}
-///One subscription item of a release set and the resource it pays for.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ReleaseSetItem {
-    pub resource: ReleaseResource,
-    ///The subscription the item belongs to.
-    pub subscription_id: uuid::Uuid,
-    pub subscription_item_id: uuid::Uuid,
-}
-///A resource a release set releases.
-#[derive(Debug, Clone)]
-pub enum ReleaseResource {
-    InstanceReleaseResource(InstanceReleaseResource),
-    VolumeReleaseResource(VolumeReleaseResource),
-    ElasticIpReleaseResource(ElasticIpReleaseResource),
-    NatGatewayReleaseResource(NatGatewayReleaseResource),
-    VolumeSnapshotReleaseResource(VolumeSnapshotReleaseResource),
-    VolumeBackupReleaseResource(VolumeBackupReleaseResource),
-    PrivateImageReleaseResource(PrivateImageReleaseResource),
-}
-impl serde::Serialize for ReleaseResource {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        match self {
-            Self::InstanceReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(InstanceReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "instance") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(InstanceReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("instance".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::VolumeReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(VolumeReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag)) if matches!(tag.as_str(), "volume") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(VolumeReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("volume".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::ElasticIpReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(ElasticIpReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag))
-                        if matches!(tag.as_str(), "elastic_ip") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(ElasticIpReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("elastic_ip".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::NatGatewayReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(NatGatewayReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag))
-                        if matches!(tag.as_str(), "nat_gateway") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(NatGatewayReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("nat_gateway".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::VolumeSnapshotReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(VolumeSnapshotReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag))
-                        if matches!(tag.as_str(), "volume_snapshot") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(VolumeSnapshotReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("volume_snapshot".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::VolumeBackupReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(VolumeBackupReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag))
-                        if matches!(tag.as_str(), "volume_backup") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(VolumeBackupReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("volume_backup".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-            Self::PrivateImageReleaseResource(payload) => {
-                let mut value = serde_json::to_value(payload).map_err(serde::ser::Error::custom)?;
-                let object = value.as_object_mut().ok_or_else(|| {
-                    serde::ser::Error::custom(concat!(
-                        "discriminated union variant `",
-                        stringify!(PrivateImageReleaseResource),
-                        "` did not serialize as an object",
-                    ))
-                })?;
-                match object.get("type") {
-                    Some(serde_json::Value::String(tag))
-                        if matches!(tag.as_str(), "private_image") => {}
-                    Some(serde_json::Value::String(tag)) => {
-                        return Err(serde::ser::Error::custom(format!(
-                            "discriminator `{}` value `{tag}` is not valid for variant `{}`",
-                            "type",
-                            stringify!(PrivateImageReleaseResource),
-                        )));
-                    }
-                    Some(_) => {
-                        return Err(serde::ser::Error::custom(concat!(
-                            "discriminator `",
-                            "type",
-                            "` did not serialize as a string",
-                        )));
-                    }
-                    None => {
-                        object.insert(
-                            "type".to_string(),
-                            serde_json::Value::String("private_image".to_string()),
-                        );
-                    }
-                }
-                value.serialize(serializer)
-            }
-        }
-    }
-}
-impl<'de> serde::Deserialize<'de> for ReleaseResource {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = serde_json::Value::deserialize(deserializer)?;
-        let discriminator = match value.get("type") {
-            Some(serde_json::Value::String(discriminator)) => Some(discriminator.as_str()),
-            Some(_) => {
-                return Err(serde::de::Error::custom(concat!(
-                    "non-string discriminator `",
-                    "type",
-                    "`",
-                )));
-            }
-            None => None,
-        };
-        match discriminator {
-            Some(discriminator) => match discriminator {
-                "instance" => {
-                    let primary_error =
-                        match serde_json::from_value::<InstanceReleaseResource>(value.clone()) {
-                            Ok(payload) => {
-                                return Ok(Self::InstanceReleaseResource(payload));
-                            }
-                            Err(error) => error,
-                        };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "instance",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "volume" => {
-                    let primary_error =
-                        match serde_json::from_value::<VolumeReleaseResource>(value.clone()) {
-                            Ok(payload) => {
-                                return Ok(Self::VolumeReleaseResource(payload));
-                            }
-                            Err(error) => error,
-                        };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "elastic_ip" => {
-                    let primary_error =
-                        match serde_json::from_value::<ElasticIpReleaseResource>(value.clone()) {
-                            Ok(payload) => {
-                                return Ok(Self::ElasticIpReleaseResource(payload));
-                            }
-                            Err(error) => error,
-                        };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "elastic_ip",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "nat_gateway" => {
-                    let primary_error =
-                        match serde_json::from_value::<NatGatewayReleaseResource>(value.clone()) {
-                            Ok(payload) => {
-                                return Ok(Self::NatGatewayReleaseResource(payload));
-                            }
-                            Err(error) => error,
-                        };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "nat_gateway",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "volume_snapshot" => {
-                    let primary_error = match serde_json::from_value::<VolumeSnapshotReleaseResource>(
-                        value.clone(),
-                    ) {
-                        Ok(payload) => {
-                            return Ok(Self::VolumeSnapshotReleaseResource(payload));
-                        }
-                        Err(error) => error,
-                    };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_snapshot",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "volume_backup" => {
-                    let primary_error = match serde_json::from_value::<VolumeBackupReleaseResource>(
-                        value.clone(),
-                    ) {
-                        Ok(payload) => {
-                            return Ok(Self::VolumeBackupReleaseResource(payload));
-                        }
-                        Err(error) => error,
-                    };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<PrivateImageReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "volume_backup",
-                                first_name,
-                                stringify!(PrivateImageReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::PrivateImageReleaseResource(payload),
-                            stringify!(PrivateImageReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                "private_image" => {
-                    let primary_error = match serde_json::from_value::<PrivateImageReleaseResource>(
-                        value.clone(),
-                    ) {
-                        Ok(payload) => {
-                            return Ok(Self::PrivateImageReleaseResource(payload));
-                        }
-                        Err(error) => error,
-                    };
-                    let mut structural_match: Option<(Self, &'static str)> = None;
-                    if let Ok(payload) =
-                        serde_json::from_value::<InstanceReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(InstanceReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::InstanceReleaseResource(payload),
-                            stringify!(InstanceReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(VolumeReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeReleaseResource(payload),
-                            stringify!(VolumeReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<ElasticIpReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(ElasticIpReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::ElasticIpReleaseResource(payload),
-                            stringify!(ElasticIpReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<NatGatewayReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(NatGatewayReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::NatGatewayReleaseResource(payload),
-                            stringify!(NatGatewayReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeSnapshotReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(VolumeSnapshotReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeSnapshotReleaseResource(payload),
-                            stringify!(VolumeSnapshotReleaseResource),
-                        ));
-                    }
-                    if let Ok(payload) =
-                        serde_json::from_value::<VolumeBackupReleaseResource>(value.clone())
-                    {
-                        if let Some((_, first_name)) = &structural_match {
-                            return Err(serde::de::Error::custom(format!(
-                                "discriminator `{}` value `{}` did not fit its mapped branch and structurally matched both `{}` and `{}`",
-                                "type",
-                                "private_image",
-                                first_name,
-                                stringify!(VolumeBackupReleaseResource),
-                            )));
-                        }
-                        structural_match = Some((
-                            Self::VolumeBackupReleaseResource(payload),
-                            stringify!(VolumeBackupReleaseResource),
-                        ));
-                    }
-                    match structural_match {
-                        Some((payload, _)) => Ok(payload),
-                        None => Err(serde::de::Error::custom(primary_error)),
-                    }
-                }
-                other => Err(serde::de::Error::custom(format!(
-                    "unknown discriminator value `{other}` for `{}`",
-                    "type",
-                ))),
-            },
-            None => Err(serde::de::Error::custom(concat!(
-                "missing string discriminator `",
-                "type",
-                "`",
-            ))),
-        }
-    }
-}
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeSnapshotReleaseResource {
-    pub id: VolumeSnapshotId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: VolumeSnapshotReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeSnapshotReleaseResourceType {
-    #[default]
-    #[serde(rename = "volume_snapshot")]
-    VolumeSnapshot,
-}
-impl VolumeSnapshotReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::VolumeSnapshot => "volume_snapshot",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeSnapshotReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeSnapshotReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute VolumeSnapshot TypeID. UUID text is not accepted.
-pub type VolumeSnapshotId = String;
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeReleaseResource {
-    pub id: VolumeId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: VolumeReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeReleaseResourceType {
-    #[default]
-    #[serde(rename = "volume")]
-    Volume,
-}
-impl VolumeReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Volume => "volume",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeBackupReleaseResource {
-    pub id: VolumeBackupId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: VolumeBackupReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VolumeBackupReleaseResourceType {
-    #[default]
-    #[serde(rename = "volume_backup")]
-    VolumeBackup,
-}
-impl VolumeBackupReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::VolumeBackup => "volume_backup",
-        }
-    }
-}
-impl ::std::fmt::Display for VolumeBackupReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VolumeBackupReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute VolumeBackup TypeID. UUID text is not accepted.
-pub type VolumeBackupId = String;
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct PrivateImageReleaseResource {
-    pub id: ImageId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: PrivateImageReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum PrivateImageReleaseResourceType {
-    #[default]
-    #[serde(rename = "private_image")]
-    PrivateImage,
-}
-impl PrivateImageReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::PrivateImage => "private_image",
-        }
-    }
-}
-impl ::std::fmt::Display for PrivateImageReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for PrivateImageReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NatGatewayReleaseResource {
-    pub id: NatGatewayId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: NatGatewayReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NatGatewayReleaseResourceType {
-    #[default]
-    #[serde(rename = "nat_gateway")]
-    NatGateway,
-}
-impl NatGatewayReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::NatGateway => "nat_gateway",
-        }
-    }
-}
-impl ::std::fmt::Display for NatGatewayReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NatGatewayReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///The public natgw resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type NatGatewayId = String;
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct InstanceReleaseResource {
-    pub id: InstanceId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: InstanceReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum InstanceReleaseResourceType {
-    #[default]
-    #[serde(rename = "instance")]
-    Instance,
-}
-impl InstanceReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Instance => "instance",
-        }
-    }
-}
-impl ::std::fmt::Display for InstanceReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for InstanceReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///A resource a release set releases.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpReleaseResource {
-    pub id: ElasticIpId,
-    ///The current display name of the selected resource.
-    pub name: String,
-    pub r#type: ElasticIpReleaseResourceType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpReleaseResourceType {
-    #[default]
-    #[serde(rename = "elastic_ip")]
-    ElasticIp,
-}
-impl ElasticIpReleaseResourceType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::ElasticIp => "elastic_ip",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpReleaseResourceType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpReleaseResourceType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Read-only reference to the platform service managing this Compute resource.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ManagedBy {
-    ///Timestamp when the platform service began managing this resource.
-    pub managed_at: chrono::DateTime<chrono::Utc>,
-    ///Identifier of the owning resource in the managing platform service.
-    pub resource_id: String,
-    ///Platform service managing this resource (for example, `grove`).
-    pub service: String,
-}
-///`pending` until the address is created, with no address allocated before the order is accepted; then `available`. `failed` means no address was allocated; `failure_reason` states why. A value naming an operation in progress (`associating`, `disassociating`, `updating_bandwidth`, `updating_internet_charge_type`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the elastic IP refuses another operation until it ends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpStatus {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "deleted")]
-    Deleted,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "associating")]
-    Associating,
-    #[serde(rename = "disassociating")]
-    Disassociating,
-    #[serde(rename = "updating_bandwidth")]
-    UpdatingBandwidth,
-    #[serde(rename = "updating_internet_charge_type")]
-    UpdatingInternetChargeType,
-    #[serde(rename = "suspending")]
-    Suspending,
-    #[serde(rename = "resuming")]
-    Resuming,
-    #[serde(rename = "deleting")]
-    Deleting,
-}
-impl ElasticIpStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Available => "available",
-            Self::Deleted => "deleted",
-            Self::Failed => "failed",
-            Self::Error => "error",
-            Self::Associating => "associating",
-            Self::Disassociating => "disassociating",
-            Self::UpdatingBandwidth => "updating_bandwidth",
-            Self::UpdatingInternetChargeType => "updating_internet_charge_type",
-            Self::Suspending => "suspending",
-            Self::Resuming => "resuming",
-            Self::Deleting => "deleting",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Why creation failed; null unless `status` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means creation failed after the order was accepted, and the charge for this elastic IP is refunded.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl ElasticIpFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ElasticIpAssociation {
-    pub associated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub disassociated_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub elastic_ip_id: ElasticIpId,
-    pub id: ElasticIpAssociationId,
-    ///Load balancer holding this elastic IP; null when associated with a network interface address.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub load_balancer_id: Option<Option<LoadBalancerId>>,
-    pub network_interface_address_id: Option<NetworkInterfaceAddressId>,
-    pub private_address: Ipv4HostAddress,
-    pub public_address: Ipv4HostAddress,
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub state: ElasticIpAssociationState,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpAssociationState {
-    #[default]
-    #[serde(rename = "reserved")]
-    Reserved,
-    #[serde(rename = "associated")]
-    Associated,
-    #[serde(rename = "disassociating")]
-    Disassociating,
-    #[serde(rename = "released")]
-    Released,
-}
-impl ElasticIpAssociationState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Reserved => "reserved",
-            Self::Associated => "associated",
-            Self::Disassociating => "disassociating",
-            Self::Released => "released",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpAssociationState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpAssociationState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute ElasticIpAssociation TypeID. UUID text is not accepted.
-pub type ElasticIpAssociationId = String;
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpAccessState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "enabled")]
-    Enabled,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "reclaimed")]
-    Reclaimed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl ElasticIpAccessState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Enabled => "enabled",
-            Self::Suspended => "suspended",
-            Self::Reclaimed => "reclaimed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpAccessState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpAccessState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateElasticIpRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<Ipv4HostAddress>,
-    ///The ceiling on the traffic the address sends, in Mbit/s. Any whole number of Mbps within the line's `min_bandwidth_mbps` and `max_bandwidth_mbps`, otherwise the request is refused with `INTERNET_LINE_BANDWIDTH_RANGE`. Change it later with `change-elastic-ip-bandwidth`.
-    ///Constraint: minimum=1, maximum=1000
-    pub bandwidth_mbps: i64,
-    pub billing: BillingChoice,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub instance_id: Option<InstanceId>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub internet_charge_type: Option<InternetChargeType>,
-    pub line_id: InternetLineId,
-}
-impl CreateElasticIpRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(bandwidth_mbps: i64, billing: BillingChoice, line_id: InternetLineId) -> Self {
-        Self {
-            bandwidth_mbps,
-            billing,
-            line_id,
-            address: None,
-            instance_id: None,
-            internet_charge_type: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        bandwidth_mbps: i64,
-        billing: BillingChoice,
-        line_id: InternetLineId,
-    ) -> CreateElasticIpRequestBodyBuilder {
-        CreateElasticIpRequestBodyBuilder::new(bandwidth_mbps, billing, line_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateElasticIpRequestBodyBuilder {
-    value: CreateElasticIpRequestBody,
-}
-impl CreateElasticIpRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(bandwidth_mbps: i64, billing: BillingChoice, line_id: InternetLineId) -> Self {
-        Self {
-            value: CreateElasticIpRequestBody::new(bandwidth_mbps, billing, line_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "address", "` request field.")]
-    #[must_use]
-    pub fn address(mut self, address: Ipv4HostAddress) -> Self {
-        self.value.address = Some(address);
-        self
-    }
-    #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
-    #[must_use]
-    pub fn instance_id(mut self, instance_id: InstanceId) -> Self {
-        self.value.instance_id = Some(instance_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "internet_charge_type", "` request field.")]
-    #[must_use]
-    pub fn internet_charge_type(mut self, internet_charge_type: InternetChargeType) -> Self {
-        self.value.internet_charge_type = Some(internet_charge_type);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateElasticIpRequestBody {
-        self.value
-    }
-}
-pub type Ipv4HostAddress = String;
-///Specification for one TCP/UDP port forwarding rule. Supply exactly one of `instance_id` or `network_interface_address_id`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateElasticIpPortForwardingRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Inclusive end of the external port range. Defaults to `external_port_min` when omitted.
-    ///Constraint: minimum=1, maximum=65535
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub external_port_max: Option<i64>,
-    ///Constraint: minimum=1, maximum=65535
-    pub external_port_min: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub instance_id: Option<InstanceId>,
-    ///Inclusive end of the internal port range. Defaults to `internal_port_min` when omitted. Must have the same width as the external range.
-    ///Constraint: minimum=1, maximum=65535
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub internal_port_max: Option<i64>,
-    ///Constraint: minimum=1, maximum=65535
-    pub internal_port_min: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub network_interface_address_id: Option<NetworkInterfaceAddressId>,
-    pub protocol: ElasticIpPortForwardingProtocol,
-}
-impl CreateElasticIpPortForwardingRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(
-        external_port_min: i64,
-        internal_port_min: i64,
-        protocol: ElasticIpPortForwardingProtocol,
-    ) -> Self {
-        Self {
-            external_port_min,
-            internal_port_min,
-            protocol,
-            description: None,
-            external_port_max: None,
-            instance_id: None,
-            internal_port_max: None,
-            network_interface_address_id: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        external_port_min: i64,
-        internal_port_min: i64,
-        protocol: ElasticIpPortForwardingProtocol,
-    ) -> CreateElasticIpPortForwardingRequestBodyBuilder {
-        CreateElasticIpPortForwardingRequestBodyBuilder::new(
-            external_port_min,
-            internal_port_min,
-            protocol,
-        )
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateElasticIpPortForwardingRequestBodyBuilder {
-    value: CreateElasticIpPortForwardingRequestBody,
-}
-impl CreateElasticIpPortForwardingRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(
-        external_port_min: i64,
-        internal_port_min: i64,
-        protocol: ElasticIpPortForwardingProtocol,
-    ) -> Self {
-        Self {
-            value: CreateElasticIpPortForwardingRequestBody::new(
-                external_port_min,
-                internal_port_min,
-                protocol,
-            ),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "external_port_max", "` request field.")]
-    #[must_use]
-    pub fn external_port_max(mut self, external_port_max: i64) -> Self {
-        self.value.external_port_max = Some(external_port_max);
-        self
-    }
-    #[doc = concat!("Set the optional `", "instance_id", "` request field.")]
-    #[must_use]
-    pub fn instance_id(mut self, instance_id: InstanceId) -> Self {
-        self.value.instance_id = Some(instance_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "internal_port_max", "` request field.")]
-    #[must_use]
-    pub fn internal_port_max(mut self, internal_port_max: i64) -> Self {
-        self.value.internal_port_max = Some(internal_port_max);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional `", "network_interface_address_id", "` request field."
-    )]
-    #[must_use]
-    pub fn network_interface_address_id(
-        mut self,
-        network_interface_address_id: NetworkInterfaceAddressId,
-    ) -> Self {
-        self.value.network_interface_address_id = Some(network_interface_address_id);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateElasticIpPortForwardingRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ElasticIpPortForwardingProtocol {
-    #[default]
-    #[serde(rename = "tcp")]
-    Tcp,
-    #[serde(rename = "udp")]
-    Udp,
-}
-impl ElasticIpPortForwardingProtocol {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Tcp => "tcp",
-            Self::Udp => "udp",
-        }
-    }
-}
-impl ::std::fmt::Display for ElasticIpPortForwardingProtocol {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ElasticIpPortForwardingProtocol {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Data-plane settings to update on a listener; at least one field must be provided.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct ConfigureLoadBalancerListenerRequestBody {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub admin_state_up: Option<bool>,
-    ///Replaces the source CIDR allowlist; pass an empty array to allow all sources.
-    ///Constraint: maxItems=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub allowed_cidrs: Option<Vec<String>>,
-    ///Replaces the health check; pass null to disable health checking.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub health_check: Option<Option<LoadBalancerHealthCheck>>,
-}
-///Active probe settings for monitoring backend targets on a listener.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerHealthCheck {
-    ///Probe interval in seconds.
-    ///Constraint: minimum=1, maximum=3600
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub delay_seconds: Option<i32>,
-    ///Consecutive successful probes required before marking a target online.
-    ///Constraint: minimum=1, maximum=10
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_retries: Option<i32>,
-    ///Consecutive failed probes required before marking a target offline.
-    ///Constraint: minimum=1, maximum=10
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub max_retries_down: Option<i32>,
-    ///Probe timeout in seconds; must not exceed `delay_seconds`.
-    ///Constraint: minimum=1, maximum=3600
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub timeout_seconds: Option<i32>,
-    pub r#type: LoadBalancerHealthCheckType,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerHealthCheckType {
-    #[default]
-    #[serde(rename = "tcp")]
-    Tcp,
-    #[serde(rename = "udp_connect")]
-    UdpConnect,
-}
-impl LoadBalancerHealthCheckType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Tcp => "tcp",
-            Self::UdpConnect => "udp_connect",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerHealthCheckType {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerHealthCheckType {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChangeNatGatewayChargeTypeRequestBody {
-    pub internet_charge_type: InternetChargeType,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChangeElasticIpChargeTypeRequestBody {
-    pub internet_charge_type: InternetChargeType,
-}
-///What the internet item of an elastic IP charges for. `bandwidth` charges for the bandwidth ceiling, prepaid for a period or by the Mbit/s-second while the address is associated. `traffic` charges for the bytes sent to the internet, pay-as-you-go only, while the bandwidth is only a ceiling. Inbound traffic is never charged.
+///Fabric InternetLine TypeID. UUID text is not accepted.
+pub type InternetLineId = String;
+///What the internet item of a floating IP charges for. `bandwidth` charges for the bandwidth ceiling, prepaid for a period or by the Mbit/s-second while the address is associated. `traffic` charges for the bytes sent to the internet, pay-as-you-go only, while the bandwidth is only a ceiling. Inbound traffic is never charged.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum InternetChargeType {
     #[default]
@@ -7316,6 +2958,36 @@ impl ::std::fmt::Display for InternetChargeType {
     }
 }
 impl AsRef<str> for InternetChargeType {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ExistingFloatingIp {
+    pub floating_ip_id: FloatingIpId,
+    pub r#type: ExistingFloatingIpType,
+}
+///Fabric FloatingIp TypeID. UUID text is not accepted.
+pub type FloatingIpId = String;
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ExistingFloatingIpType {
+    #[default]
+    #[serde(rename = "existing")]
+    Existing,
+}
+impl ExistingFloatingIpType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Existing => "existing",
+        }
+    }
+}
+impl ::std::fmt::Display for ExistingFloatingIpType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ExistingFloatingIpType {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -7501,7 +3173,7 @@ pub struct NewBootVolume {
     pub r#type: NewBootVolumeType,
     pub volume_type_id: VolumeTypeId,
 }
-///Compute VolumeType TypeID. UUID text is not accepted.
+///Block Storage VolumeType TypeID. UUID text is not accepted.
 pub type VolumeTypeId = String;
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum NewBootVolumeType {
@@ -7555,6 +3227,12 @@ impl AsRef<str> for NewBootVolumeOnInstanceRelease {
 }
 ///Compute Image TypeID. UUID text is not accepted.
 pub type ImageId = String;
+///The Billing price selected for this component's plan. Billing validates the price, currency, availability, cancellation terms and subscription period. Each newly purchased component selects its own price; a price cannot be inherited from a different component's plan.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct BillingChoice {
+    ///The ID of a recurring price returned by Billing for this component's plan.
+    pub price_id: uuid::Uuid,
+}
 /**An existing boot volume supplied at launch. It retains its own Billing subscription and always uses
 `on_instance_release: detach`. Separately billed prepaid volumes (whose `subscription_id` differs from the
 instance's) only allow `on_instance_release: detach` (422 if `delete` is requested).*/
@@ -7589,51 +3267,6 @@ impl AsRef<str> for ExistingBootVolumeType {
         self.as_str()
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct BindVirtualIpRequestBody {
-    ///Optional optimistic concurrency check against the current `generation`.
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_generation: Option<i64>,
-    pub network_interface_id: NetworkInterfaceId,
-}
-impl BindVirtualIpRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(network_interface_id: NetworkInterfaceId) -> Self {
-        Self {
-            network_interface_id,
-            expected_generation: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(network_interface_id: NetworkInterfaceId) -> BindVirtualIpRequestBodyBuilder {
-        BindVirtualIpRequestBodyBuilder::new(network_interface_id)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct BindVirtualIpRequestBodyBuilder {
-    value: BindVirtualIpRequestBody,
-}
-impl BindVirtualIpRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(network_interface_id: NetworkInterfaceId) -> Self {
-        Self {
-            value: BindVirtualIpRequestBody::new(network_interface_id),
-        }
-    }
-    #[doc = concat!("Set the optional `", "expected_generation", "` request field.")]
-    #[must_use]
-    pub fn expected_generation(mut self, expected_generation: i64) -> Self {
-        self.value.expected_generation = Some(expected_generation);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> BindVirtualIpRequestBody {
-        self.value
-    }
-}
 ///How one order line of a catalog item is sold in Billing. Read its prices with Billing's `search-prices` by `plan_id`, giving `dimensions` to narrow each price's `rates` to this line. Preview a purchase with Billing's `query-quotes`, giving the line `plan_id`, `dimensions` unchanged, and the quantity `quantity` names for the usage type chosen; estimate a metered line with `estimate-usage`, giving each of `meters` the same dimensions and the quantity it names. Prices and amounts are Billing's alone.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BillingComponent {
@@ -7653,7 +3286,7 @@ pub struct BillingQuantity {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metered: Option<BillingLineQuantity>,
 }
-///`one` is 1 for each item bought; `size_gib` is the volume's size in GiB; `bandwidth_mbps` is the elastic IP's bandwidth in Mbps.
+///`one` is 1 for each item bought; `size_gib` is the volume's size in GiB; `bandwidth_mbps` is the floating IP's bandwidth in Mbps.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum BillingLineQuantity {
     #[default]
@@ -7736,158 +3369,6 @@ pub struct BillingComponentDimensions {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AvailabilityZoneListResponseBody {
-    pub items: Vec<AvailabilityZoneResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AvailabilityZoneResource {
-    ///The zone's code within its region (hk-1-a). Stable and human-written; addressing is by id.
-    pub code: String,
-    pub id: AvailabilityZoneId,
-    ///Display name for this zone, shown to tenants (Hong Kong A). The stable handle is code.
-    pub name: String,
-    pub region_id: RegionId,
-}
-///Compute AvailabilityZone TypeID. UUID text is not accepted.
-pub type AvailabilityZoneId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AttackIncidentListResponseBody {
-    pub items: Vec<AttackIncident>,
-    pub pagination: OffsetPagination,
-}
-///Pagination metadata for stable numbered pages. total_count is returned only when the operation can determine it without an unbounded scan.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OffsetPagination {
-    ///Constraint: minimum=1
-    pub page: i64,
-    ///Constraint: minimum=1
-    pub page_size: i64,
-    ///Constraint: minimum=0
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_count: Option<i64>,
-}
-///One DDoS attack or blackhole incident recorded for an address held by this project.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AttackIncident {
-    pub attack_types: Vec<String>,
-    pub blackholed_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub direction: AttackDirection,
-    pub elastic_ip_id: Option<ElasticIpId>,
-    pub end_source: Option<AttackIncidentEndSource>,
-    pub ended_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub expected_end_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub id: AttackIncidentId,
-    pub last_event_at: chrono::DateTime<chrono::Utc>,
-    pub mitigation_action: AttackMitigationAction,
-    ///Constraint: minimum=0
-    pub peak_attack_bps: Option<i64>,
-    ///Constraint: minimum=0
-    pub peak_attack_pps: Option<i64>,
-    pub region_id: RegionId,
-    pub started_at: chrono::DateTime<chrono::Utc>,
-    pub status: AttackIncidentStatus,
-    ///Target IP address or CIDR.
-    pub target_address: String,
-    pub target_ports: Vec<i64>,
-    ///Constraint: minimum=0
-    pub threshold_bps: Option<i64>,
-    ///Constraint: minimum=0
-    pub threshold_pps: Option<i64>,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub virtual_private_cloud_id: Option<VirtualPrivateCloudId>,
-}
-///The public eip resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type ElasticIpId = String;
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AttackIncidentStatus {
-    #[default]
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "ended")]
-    Ended,
-}
-impl AttackIncidentStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Active => "active",
-            Self::Ended => "ended",
-        }
-    }
-}
-impl ::std::fmt::Display for AttackIncidentStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AttackIncidentStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AttackIncidentEndSource {
-    #[default]
-    #[serde(rename = "reported")]
-    Reported,
-    #[serde(rename = "auto_expired")]
-    AutoExpired,
-    #[serde(rename = "timed_out")]
-    TimedOut,
-    #[serde(rename = "operator")]
-    Operator,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl AttackIncidentEndSource {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Reported => "reported",
-            Self::AutoExpired => "auto_expired",
-            Self::TimedOut => "timed_out",
-            Self::Operator => "operator",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for AttackIncidentEndSource {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AttackIncidentEndSource {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AttackDirection {
-    #[default]
-    #[serde(rename = "inbound")]
-    Inbound,
-    #[serde(rename = "outbound")]
-    Outbound,
-}
-impl AttackDirection {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Inbound => "inbound",
-            Self::Outbound => "outbound",
-        }
-    }
-}
-impl ::std::fmt::Display for AttackDirection {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AttackDirection {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 /**Attaches an existing volume to the instance. Attached volumes default to `on_instance_release: detach`;
 separately billed prepaid volumes (whose `subscription_id` differs from the instance's) only allow
 `on_instance_release: detach` (422 if `delete` is requested).*/
@@ -7895,566 +3376,15 @@ separately billed prepaid volumes (whose `subscription_id` differs from the inst
 pub struct AttachVolumeRequestBody {
     pub volume_id: VolumeId,
 }
-///Compute Volume TypeID. UUID text is not accepted.
+///Block Storage Volume TypeID. UUID text is not accepted.
 pub type VolumeId = String;
+///Attaches an existing Fabric port to the instance.
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AttachNetworkInterfaceRequestBody {
-    pub network_interface_id: NetworkInterfaceId,
+pub struct AttachPortRequestBody {
+    pub port_id: PortId,
 }
-///The public eni resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type NetworkInterfaceId = String;
-///The virtual private cloud with the new block, and the Checkout Session that buys it.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AssociateIpv6CidrBlockResponseBody {
-    ///The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in Billing.
-    pub checkout_session_id: uuid::Uuid,
-    pub ipv6_cidr_block_id: VirtualPrivateCloudIpv6CidrBlockId,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    pub virtual_private_cloud: VirtualPrivateCloud,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloud {
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    pub id: VirtualPrivateCloudId,
-    pub ipv4_cidr: String,
-    ///The IPv6 CIDR block associations, including pending and failed associations. Empty when no associations remain.
-    pub ipv6_cidr_blocks: Vec<VirtualPrivateCloudIpv6CidrBlock>,
-    ///The most recent operation started on the virtual private cloud; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
-    ///Network MTU of the virtual private cloud.
-    ///Constraint: minimum=1280, maximum=9000
-    pub mtu: i64,
-    pub name: String,
-    pub region_id: RegionId,
-    ///`available` from creation. `failed` means the network is broken; instances cannot be created in it then and are refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE`. `deleting` from the moment its deletion began until it is gone: subnets, security groups and routes in it can no longer be created, changed or deleted, and are refused with `VIRTUAL_PRIVATE_CLOUD_DELETING`. A deletion that stopped before the end leaves it `deleting`, and deleting it again resumes from where it stopped. `creating` names the operation in progress. Associating and disassociating an IPv6 CIDR block are shown in that block's `state`.
-    pub status: VirtualPrivateCloudStatus,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
-}
-///`available` from creation. `failed` means the network is broken; instances cannot be created in it then and are refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE`. `deleting` from the moment its deletion began until it is gone: subnets, security groups and routes in it can no longer be created, changed or deleted, and are refused with `VIRTUAL_PRIVATE_CLOUD_DELETING`. A deletion that stopped before the end leaves it `deleting`, and deleting it again resumes from where it stopped. `creating` names the operation in progress. Associating and disassociating an IPv6 CIDR block are shown in that block's `state`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudStatus {
-    #[default]
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "deleting")]
-    Deleting,
-    #[serde(rename = "failed")]
-    Failed,
-    #[serde(rename = "creating")]
-    Creating,
-}
-impl VirtualPrivateCloudStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Available => "available",
-            Self::Deleting => "deleting",
-            Self::Failed => "failed",
-            Self::Creating => "creating",
-        }
-    }
-}
-impl ::std::fmt::Display for VirtualPrivateCloudStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VirtualPrivateCloudStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///An IPv6 CIDR block associated with a virtual private cloud. Its addresses reach the internet, and the bytes they send there are billed by one metered item of a Billing subscription of its own.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VirtualPrivateCloudIpv6CidrBlock {
-    ///`pending` while initial internet access is not yet enabled. `enabled` when IPv6 internet access is available under the traffic subscription. `suspended` when billing restrictions disable internet access; assigned IPv6 addresses and communication within the virtual private cloud are preserved, subject to security group rules. Resolving the billing restriction restores internet access without reallocating addresses. `reclaimed` when the subscription requires permanent release; the block is then disassociated, removing its network interface addresses and subnet IPv6 ranges while preserving IPv4 configuration. Null when no access entitlement exists.
-    pub access_state: Option<VirtualPrivateCloudIpv6CidrBlockAccessState>,
-    ///The Billing Checkout Session that bought the block.
-    pub checkout_session_id: Option<uuid::Uuid>,
-    ///The /56, from which each subnet takes a /64; null until the block is allocated.
-    pub cidr: Option<String>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Why the association failed; null unless `state` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means the association failed after the order was accepted, and its charge is refunded.
-    pub failure_reason: Option<VirtualPrivateCloudIpv6CidrBlockFailureReason>,
-    pub id: VirtualPrivateCloudIpv6CidrBlockId,
-    pub line_id: InternetLineId,
-    ///The order created when checkout completes; null until then.
-    pub order_id: Option<uuid::Uuid>,
-    ///`pending` until the order is accepted. `associating` while the block, subnet IPv6 ranges and network interface IPv6 addresses are being configured. `associated` after this configuration is complete. `disassociating` while the IPv6 configuration is being removed. `failed` after unsuccessful provisioning has been cleaned up; `failure_reason` identifies the cause. A failed association can be removed by disassociating it.
-    pub state: VirtualPrivateCloudIpv6CidrBlockState,
-    ///The Billing subscription of the block's traffic; null until the order is accepted.
-    pub subscription_id: Option<uuid::Uuid>,
-    ///The metered subscription item of the block's traffic; null until the order is accepted.
-    pub subscription_item_id: Option<uuid::Uuid>,
-}
-///`pending` until the order is accepted. `associating` while the block, subnet IPv6 ranges and network interface IPv6 addresses are being configured. `associated` after this configuration is complete. `disassociating` while the IPv6 configuration is being removed. `failed` after unsuccessful provisioning has been cleaned up; `failure_reason` identifies the cause. A failed association can be removed by disassociating it.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudIpv6CidrBlockState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "associating")]
-    Associating,
-    #[serde(rename = "associated")]
-    Associated,
-    #[serde(rename = "disassociating")]
-    Disassociating,
-    #[serde(rename = "failed")]
-    Failed,
-}
-impl VirtualPrivateCloudIpv6CidrBlockState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Associating => "associating",
-            Self::Associated => "associated",
-            Self::Disassociating => "disassociating",
-            Self::Failed => "failed",
-        }
-    }
-}
-impl ::std::fmt::Display for VirtualPrivateCloudIpv6CidrBlockState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VirtualPrivateCloudIpv6CidrBlockState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute VirtualPrivateCloudIpv6CidrBlock TypeID. UUID text is not accepted.
-pub type VirtualPrivateCloudIpv6CidrBlockId = String;
-///Why the association failed; null unless `state` is `failed`. `checkout_expired` means checkout was not completed before its Checkout Session expired. `provisioning_failed` means the association failed after the order was accepted, and its charge is refunded.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudIpv6CidrBlockFailureReason {
-    #[default]
-    #[serde(rename = "order_declined")]
-    OrderDeclined,
-    #[serde(rename = "order_canceled")]
-    OrderCanceled,
-    #[serde(rename = "order_expired")]
-    OrderExpired,
-    #[serde(rename = "checkout_expired")]
-    CheckoutExpired,
-    #[serde(rename = "provisioning_failed")]
-    ProvisioningFailed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VirtualPrivateCloudIpv6CidrBlockFailureReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OrderDeclined => "order_declined",
-            Self::OrderCanceled => "order_canceled",
-            Self::OrderExpired => "order_expired",
-            Self::CheckoutExpired => "checkout_expired",
-            Self::ProvisioningFailed => "provisioning_failed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VirtualPrivateCloudIpv6CidrBlockFailureReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VirtualPrivateCloudIpv6CidrBlockFailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///`pending` while initial internet access is not yet enabled. `enabled` when IPv6 internet access is available under the traffic subscription. `suspended` when billing restrictions disable internet access; assigned IPv6 addresses and communication within the virtual private cloud are preserved, subject to security group rules. Resolving the billing restriction restores internet access without reallocating addresses. `reclaimed` when the subscription requires permanent release; the block is then disassociated, removing its network interface addresses and subnet IPv6 ranges while preserving IPv4 configuration. Null when no access entitlement exists.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum VirtualPrivateCloudIpv6CidrBlockAccessState {
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    #[serde(rename = "enabled")]
-    Enabled,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "reclaimed")]
-    Reclaimed,
-    #[serde(rename = "null")]
-    NullValue,
-}
-impl VirtualPrivateCloudIpv6CidrBlockAccessState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Pending => "pending",
-            Self::Enabled => "enabled",
-            Self::Suspended => "suspended",
-            Self::Reclaimed => "reclaimed",
-            Self::NullValue => "null",
-        }
-    }
-}
-impl ::std::fmt::Display for VirtualPrivateCloudIpv6CidrBlockAccessState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for VirtualPrivateCloudIpv6CidrBlockAccessState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///The public vpc resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type VirtualPrivateCloudId = String;
-///Compute Region TypeID. UUID text is not accepted.
-pub type RegionId = String;
-///The most recent operation started on a resource and how it stands. It is replaced when the next operation starts.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LatestOperation {
-    ///The operation, named as the request that started it, for example `resize` or `attach_volume`. While `state` is `operating`, the resource's `status` names the same operation in progress.
-    pub name: String,
-    pub started_at: chrono::DateTime<chrono::Utc>,
-    ///`operating` while the operation runs; `succeeded` or `failed` once it has ended.
-    pub state: LatestOperationState,
-}
-///`operating` while the operation runs; `succeeded` or `failed` once it has ended.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LatestOperationState {
-    #[default]
-    #[serde(rename = "operating")]
-    Operating,
-    #[serde(rename = "succeeded")]
-    Succeeded,
-    #[serde(rename = "failed")]
-    Failed,
-}
-impl LatestOperationState {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Operating => "operating",
-            Self::Succeeded => "succeeded",
-            Self::Failed => "failed",
-        }
-    }
-}
-impl ::std::fmt::Display for LatestOperationState {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LatestOperationState {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AssociateIpv6CidrBlockRequestBody {
-    pub billing: BillingChoice,
-    pub line_id: InternetLineId,
-}
-///Compute InternetLine TypeID. UUID text is not accepted.
-pub type InternetLineId = String;
-///The Billing price selected for this component's plan. Billing validates the price, currency, availability, cancellation terms and subscription period. Each newly purchased component selects its own price; a price cannot be inherited from a different component's plan.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct BillingChoice {
-    ///The ID of a recurring price returned by Billing for this component's plan.
-    pub price_id: uuid::Uuid,
-}
-///The target an elastic IP points at. Exactly one of the three forms.
-#[derive(Debug, Clone)]
-pub enum AssociateElasticIpRequestBody {
-    InstanceAssociationTarget(InstanceAssociationTarget),
-    NetworkInterfaceAddressAssociationTarget(NetworkInterfaceAddressAssociationTarget),
-    LoadBalancerAssociationTarget(LoadBalancerAssociationTarget),
-}
-impl Serialize for AssociateElasticIpRequestBody {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        match self {
-            Self::InstanceAssociationTarget(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-            Self::NetworkInterfaceAddressAssociationTarget(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-            Self::LoadBalancerAssociationTarget(value) => {
-                serde::Serialize::serialize(value, serializer)
-            }
-        }
-    }
-}
-impl<'de> Deserialize<'de> for AssociateElasticIpRequestBody {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        fn exact_json_integer(number: &serde_json::Number) -> Option<i128> {
-            number
-                .as_i64()
-                .map(i128::from)
-                .or_else(|| number.as_u64().map(i128::from))
-        }
-        fn json_numbers_have_same_value(
-            encoded: &serde_json::Number,
-            input: &serde_json::Number,
-        ) -> bool {
-            match (exact_json_integer(encoded), exact_json_integer(input)) {
-                (Some(encoded), Some(input)) => encoded == input,
-                (Some(encoded), None) => input.as_f64().is_some_and(|input| {
-                    input.is_finite() && input.fract() == 0.0 && input as i128 == encoded
-                }),
-                (None, Some(input)) => encoded.as_f64().is_some_and(|encoded| {
-                    encoded.is_finite() && encoded.fract() == 0.0 && encoded as i128 == input
-                }),
-                (None, None) => encoded.as_f64() == input.as_f64(),
-            }
-        }
-        /// `nulls_may_be_absent` also accepts an input `null` that the
-        /// branch omits, as a skipped `None` does. Extra encoded
-        /// keys are allowed only by the pre-existing anyOf match.
-        fn preserves_complete_json_input(
-            encoded: &serde_json::Value,
-            input: &serde_json::Value,
-            nulls_may_be_absent: bool,
-            encoded_keys_may_be_extra: bool,
-        ) -> bool {
-            match (encoded, input) {
-                (serde_json::Value::Object(encoded), serde_json::Value::Object(input)) => {
-                    (encoded_keys_may_be_extra || encoded.keys().all(|key| input.contains_key(key)))
-                        && input.iter().all(|(key, value)| match encoded.get(key) {
-                            Some(encoded_value) => preserves_complete_json_input(
-                                encoded_value,
-                                value,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            ),
-                            None => nulls_may_be_absent && value.is_null(),
-                        })
-                }
-                (serde_json::Value::Array(encoded), serde_json::Value::Array(input)) => {
-                    encoded.len() == input.len()
-                        && encoded.iter().zip(input).all(|(encoded, input)| {
-                            preserves_complete_json_input(
-                                encoded,
-                                input,
-                                nulls_may_be_absent,
-                                encoded_keys_may_be_extra,
-                            )
-                        })
-                }
-                (serde_json::Value::Number(encoded), serde_json::Value::Number(input)) => {
-                    json_numbers_have_same_value(encoded, input)
-                }
-                _ => encoded == input,
-            }
-        }
-        let input = <serde_json::Value as Deserialize>::deserialize(deserializer)?;
-        let mut matched = None;
-        let mut equivalent = None;
-        let mut equivalent_matches = 0usize;
-        if true {
-            if let Ok(candidate) =
-                serde_json::from_value::<InstanceAssociationTarget>(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(AssociateElasticIpRequestBody),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::InstanceAssociationTarget(candidate));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(Self::InstanceAssociationTarget(candidate));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if true {
-            if let Ok(candidate) =
-                serde_json::from_value::<NetworkInterfaceAddressAssociationTarget>(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(AssociateElasticIpRequestBody),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::NetworkInterfaceAddressAssociationTarget(candidate));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(Self::NetworkInterfaceAddressAssociationTarget(
-                            candidate,
-                        ));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if true {
-            if let Ok(candidate) =
-                serde_json::from_value::<LoadBalancerAssociationTarget>(input.clone())
-            {
-                match serde_json::to_value(&candidate) {
-                    Ok(encoded) if encoded == input => {
-                        if matched.is_some() {
-                            return Err(serde::de::Error::custom(concat!(
-                                "ambiguous oneOf value for ",
-                                stringify!(AssociateElasticIpRequestBody),
-                                ": more than one branch preserved the complete input",
-                            )));
-                        }
-                        matched = Some(Self::LoadBalancerAssociationTarget(candidate));
-                    }
-                    Ok(encoded) if preserves_complete_json_input(&encoded, &input, true, false) => {
-                        equivalent_matches += 1;
-                        equivalent.get_or_insert(Self::LoadBalancerAssociationTarget(candidate));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if let Some(matched) = matched {
-            return Ok(matched);
-        }
-        if equivalent_matches > 1 {
-            return Err(serde::de::Error::custom(concat!(
-                "ambiguous oneOf value for ",
-                stringify!(AssociateElasticIpRequestBody),
-                ": more than one branch preserved an equivalent input",
-            )));
-        }
-        equivalent.ok_or_else(|| {
-            serde::de::Error::custom(concat!(
-                "no oneOf branch for ",
-                stringify!(AssociateElasticIpRequestBody),
-                " preserved the complete input",
-            ))
-        })
-    }
-}
-///One private address of a network interface. One interface may hold several private addresses, each with its own elastic IP.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct NetworkInterfaceAddressAssociationTarget {
-    pub network_interface_address_id: NetworkInterfaceAddressId,
-}
-///Compute NetworkInterfaceAddress TypeID. UUID text is not accepted.
-pub type NetworkInterfaceAddressId = String;
-///A load balancer; the elastic IP points at its virtual IP address.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct LoadBalancerAssociationTarget {
-    pub load_balancer_id: LoadBalancerId,
-}
-///The public lb resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type LoadBalancerId = String;
-///An instance; the elastic IP points at the primary private IPv4 address of its primary network interface.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct InstanceAssociationTarget {
-    pub instance_id: InstanceId,
-}
-///The public ins resource identifier. Only this fixed TypeID prefix is accepted; UUID text is not an alternative representation.
-pub type InstanceId = String;
-///The active attack or blackhole mitigation currently affecting this elastic IP.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ActiveAttackSummary {
-    pub blackholed_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub expected_end_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub incident_id: AttackIncidentId,
-    pub mitigation_action: AttackMitigationAction,
-    ///Constraint: minimum=0
-    pub peak_attack_bps: Option<i64>,
-    ///Constraint: minimum=0
-    pub peak_attack_pps: Option<i64>,
-    pub started_at: chrono::DateTime<chrono::Utc>,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AttackMitigationAction {
-    #[default]
-    #[serde(rename = "none")]
-    None,
-    #[serde(rename = "scrubbing")]
-    Scrubbing,
-    #[serde(rename = "rate_limit")]
-    RateLimit,
-    #[serde(rename = "blackhole")]
-    Blackhole,
-}
-impl AttackMitigationAction {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Scrubbing => "scrubbing",
-            Self::RateLimit => "rate_limit",
-            Self::Blackhole => "blackhole",
-        }
-    }
-}
-impl ::std::fmt::Display for AttackMitigationAction {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AttackMitigationAction {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///Compute AttackIncident TypeID. UUID text is not accepted.
-pub type AttackIncidentId = String;
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum AttackEndSource {
-    #[default]
-    #[serde(rename = "reported")]
-    Reported,
-    #[serde(rename = "auto_expired")]
-    AutoExpired,
-    #[serde(rename = "timed_out")]
-    TimedOut,
-    #[serde(rename = "operator")]
-    Operator,
-}
-impl AttackEndSource {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Reported => "reported",
-            Self::AutoExpired => "auto_expired",
-            Self::TimedOut => "timed_out",
-            Self::Operator => "operator",
-        }
-    }
-}
-impl ::std::fmt::Display for AttackEndSource {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for AttackEndSource {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChangeElasticIpBandwidthRequestBody {
-    ///The new ceiling on the traffic the address sends, in Mbit/s.
-    ///Constraint: minimum=1
-    pub bandwidth_mbps: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChangeNatGatewayBandwidthRequestBody {
-    ///New outbound bandwidth ceiling in Mbit/s.
-    ///Constraint: minimum=1, maximum=1000
-    pub bandwidth_mbps: i64,
-}
+///Fabric Port TypeID. UUID text is not accepted.
+pub type PortId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ConsoleOutputResponseBody {
     ///The console output as raw text, in the order the instance wrote it.
@@ -8466,85 +3396,6 @@ pub struct ConsoleResponseBody {
     pub console_url: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct CreateNetworkInterfaceAddressRequestBody {
-    ///The IPv4 address to add, in the network interface's subnet. Chosen by the network when omitted.
-    ///Constraint: maxLength=15
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVirtualPrivateCloudRouteRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Destination CIDR. It cannot be `0.0.0.0/0`, nor the CIDR of a subnet of the virtual private cloud.
-    ///Constraint: minLength=1, maxLength=32
-    pub destination_cidr: String,
-    ///Private address of an instance, inside a subnet of the virtual private cloud.
-    ///Constraint: minLength=1, maxLength=64
-    pub next_hop_address: String,
-}
-impl CreateVirtualPrivateCloudRouteRequestBody {
-    /// Construct this request with every required wire field.
-    pub fn new(destination_cidr: String, next_hop_address: String) -> Self {
-        Self {
-            destination_cidr,
-            next_hop_address,
-            description: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(
-        destination_cidr: String,
-        next_hop_address: String,
-    ) -> CreateVirtualPrivateCloudRouteRequestBodyBuilder {
-        CreateVirtualPrivateCloudRouteRequestBodyBuilder::new(destination_cidr, next_hop_address)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct CreateVirtualPrivateCloudRouteRequestBodyBuilder {
-    value: CreateVirtualPrivateCloudRouteRequestBody,
-}
-impl CreateVirtualPrivateCloudRouteRequestBodyBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(destination_cidr: String, next_hop_address: String) -> Self {
-        Self {
-            value: CreateVirtualPrivateCloudRouteRequestBody::new(
-                destination_cidr,
-                next_hop_address,
-            ),
-        }
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> CreateVirtualPrivateCloudRouteRequestBody {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct CreateVirtualPrivateCloudSubnetRequestBody {
-    ///An IPv4 CIDR inside the virtual private cloud's CIDR, overlapping no other subnet of it.
-    ///Constraint: minLength=1, maxLength=32
-    pub ipv4_cidr: String,
-    ///Constraint: minLength=1, maxLength=128
-    pub name: String,
-}
-///An elastic IP identifier, or `-` to read across every elastic IP of the project (AIP-159).
-pub type ElasticIpIdOrWildcard = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct FreeSubnetCidr {
-    ///Null when no CIDR of that prefix length is free.
-    pub ipv4_cidr: Option<String>,
-    pub prefix_length: i64,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct RebootInstanceRequestBody {
     ///A forced reboot does not wait for the operating system to shut down and unwritten data is lost; use it when the system is unresponsive. False when omitted
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -8554,12 +3405,6 @@ pub struct RebootInstanceRequestBody {
 pub struct ResetInstancePasswordResponseBody {
     ///The password the platform generated, returned only in this response; null when the password was supplied.
     pub password: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ResizeVolumeRequestBody {
-    ///The new capacity. Must be larger than the current capacity
-    ///Constraint: minimum=1
-    pub size_gib: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RunInstanceCommandRequestBody {
@@ -8619,20 +3464,6 @@ pub struct RunInstanceCommandResponseBody {
     ///True when either stream hit the 1 MiB cap and the rest was discarded
     pub truncated: bool,
 }
-///A security group identifier, or `-` to read across every security group of the project (AIP-159).
-pub type SecurityGroupIdOrWildcard = String;
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UnbindVirtualIpRequestBody {
-    ///Optional optimistic concurrency check against the current `generation`.
-    ///Constraint: minimum=1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_generation: Option<i64>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct UpdateElasticIpPortForwardingRequestBody {
-    ///Constraint: maxLength=255
-    pub description: String,
-}
 ///The fields to change, at least one.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateLaunchTemplateRequestBody {
@@ -8647,103 +3478,8 @@ pub struct UpdateLaunchTemplateRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }
-///Descriptive fields of a listener; at least one must be provided.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateLoadBalancerListenerRequestBody {
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///Descriptive fields of a load balancer; at least one must be provided.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateLoadBalancerRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///Descriptive fields of a NAT gateway; at least one must be provided.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateNatGatewayRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///The descriptive fields of a network interface, all optional, at least one required.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateNetworkInterfaceRequestBody {
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UpdatePrivateImageRequestBody {
     ///Constraint: minLength=1, maxLength=128
     pub name: String,
 }
-///Descriptive fields of a PrivateLink endpoint; at least one must be provided.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdatePrivateLinkEndpointRequestBody {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateSecurityGroupRequestBody {
-    ///Constraint: maxLength=500
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///The descriptive fields of a virtual IP, all optional, at least one required.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVirtualIpRequestBody {
-    ///Constraint: maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVirtualPrivateCloudRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVirtualPrivateCloudSubnetRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///The mutable fields of a volume backup. At least one must be given.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVolumeBackupRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///The descriptive fields of a volume, all optional, at least one required.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVolumeRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///The mutable fields of a snapshot. At least one must be given.
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct UpdateVolumeSnapshotRequestBody {
-    ///Constraint: minLength=1, maxLength=128
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
-///A virtual private cloud identifier, or `-` to read across every virtual private cloud of the project (AIP-159).
-pub type VirtualPrivateCloudIdOrWildcard = String;

@@ -17,6 +17,7 @@ members = [
     "grove",
     "iam",
     "kyc",
+    "location",
     "mail",
     "mail/webmail",
     "matchmaking",
@@ -38,7 +39,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.211.0"
+version = "1.212.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
