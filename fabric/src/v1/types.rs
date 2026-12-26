@@ -1088,8 +1088,6 @@ pub struct LoadBalancerListResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LoadBalancer {
     pub admin_state_up: bool,
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Platform controller resource identifier; null when user-controlled.
     ///Constraint: maxLength=128
     pub controller_id: Option<String>,
@@ -1105,6 +1103,8 @@ pub struct LoadBalancer {
     pub id: LoadBalancerId,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this load balancer; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     pub network_id: NetworkId,
     pub operating_status: LoadBalancerOperatingStatus,
@@ -2014,11 +2014,9 @@ pub struct CreateNetworkPrefixResponseBody {
     pub prefix: NetworkPrefix,
 }
 /**Unified IPv4 or routable IPv6 CIDR prefix attached to a network. Billable IPv6 prefixes carry their inline
-Billing subscription identifier and `billing_status`.*/
+Billing subscription identifier and active resource `locks`.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NetworkPrefix {
-    ///Billing lifecycle status for billable prefixes; null for unbilled prefixes.
-    pub billing_status: Option<BillingStatus>,
     ///Assigned IPv4 or IPv6 CIDR block; null while pending allocation.
     pub cidr: Option<String>,
     ///Platform controller resource identifier; null when user-controlled.
@@ -2028,8 +2026,6 @@ pub struct NetworkPrefix {
     ///Constraint: maxLength=64
     pub controller_type: Option<String>,
     pub created_at: chrono::DateTime<chrono::Utc>,
-    ///Whether outbound internet routing is currently enabled for this prefix.
-    pub egress_enabled: bool,
     pub failure_reason: Option<String>,
     pub id: NetworkPrefixId,
     ///Internet line providing external transit for this prefix; null for private IPv4 prefixes.
@@ -2037,6 +2033,8 @@ pub struct NetworkPrefix {
     pub ip_version: i32,
     pub is_primary: bool,
     pub labels: Labels,
+    ///Active concurrency and access locks held on this prefix; empty when unlocked.
+    pub locks: ResourceLocks,
     pub network_id: NetworkId,
     pub source_type: NetworkPrefixSourceType,
     pub state: NetworkPrefixState,
@@ -2281,8 +2279,6 @@ pub struct NatGateway {
     ///Outbound bandwidth ceiling in Mbps; 0 or null means unlimited.
     ///Constraint: minimum=0
     pub bandwidth_mbps: Option<i64>,
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Platform controller resource identifier; null when user-controlled.
     ///Constraint: maxLength=128
     pub controller_id: Option<String>,
@@ -2291,18 +2287,17 @@ pub struct NatGateway {
     pub controller_type: Option<String>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub description: String,
-    ///Whether outbound SNAT forwarding is currently enabled.
-    pub egress_enabled: bool,
     pub failure_reason: Option<String>,
     pub id: NatGatewayId,
     pub internet_charge_type: InternetChargeType,
     pub internet_line_id: Option<InternetLineId>,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this NAT gateway; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     pub network_id: NetworkId,
     pub region_id: RegionId,
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
     pub status: NatGatewayStatus,
     ///Billing subscription UUID backing this NAT gateway; null when unbilled.
     pub subscription_id: Option<uuid::Uuid>,
@@ -3038,8 +3033,6 @@ pub struct FloatingIp {
     ///Outbound bandwidth ceiling in Mbps; null when unlimited.
     ///Constraint: minimum=0
     pub bandwidth_mbps: Option<i64>,
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Active 1:1 association; null when unassociated.
     pub binding: Option<FloatingIpBinding>,
     ///Platform controller resource identifier; null when user-controlled.
@@ -3056,6 +3049,8 @@ pub struct FloatingIp {
     pub internet_line_id: Option<InternetLineId>,
     pub labels: Labels,
     pub latest_operation: Option<LatestOperation>,
+    ///Active concurrency and access locks held on this floating IP; empty when unlocked.
+    pub locks: ResourceLocks,
     pub name: String,
     ///Number of active port forwarding rules configured on this floating IP.
     ///Constraint: minimum=0
@@ -3063,13 +3058,59 @@ pub struct FloatingIp {
     ///Network locked by active port forwarding rules; null when no rules exist.
     pub port_forwarding_network_id: Option<NetworkId>,
     pub region_id: RegionId,
-    pub released_at: Option<chrono::DateTime<chrono::Utc>>,
     pub status: FloatingIpStatus,
     ///Billing subscription UUID backing this floating IP; null when unbilled.
     pub subscription_id: Option<uuid::Uuid>,
-    ///Whether external forwarding is currently suspended.
-    pub suspended: bool,
     pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+///Ordered list of active locks held on a resource; empty array when unlocked.
+pub type ResourceLocks = Vec<ResourceLock>;
+///A single named lock held on a resource. At most one entry exists per `type`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ResourceLock {
+    ///Timestamp when this lock was first placed or its effect changed.
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub effect: LockEffect,
+    ///Optional human-readable explanation for why the lock is held.
+    ///Constraint: maxLength=512
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    ///Semantic lock type (unique merge key per resource, for example `payment_overdue`, `abuse`, `delete_protection`).
+    ///Constraint: minLength=1, maxLength=64, pattern=`^[a-z][a-z0-9_]{0,63}$`
+    pub r#type: String,
+}
+/**Enforcement effect of a resource lock.
+- `suspend`: Suspends data-plane access and blocks control-plane mutations while permitting recovery or reclamation.
+- `read_only`: Preserves data-plane operation while blocking control-plane mutations and deletion.
+- `no_delete`: Allows normal operation and mutations while blocking deletion.*/
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum LockEffect {
+    #[default]
+    #[serde(rename = "suspend")]
+    Suspend,
+    #[serde(rename = "read_only")]
+    ReadOnly,
+    #[serde(rename = "no_delete")]
+    NoDelete,
+}
+impl LockEffect {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Suspend => "suspend",
+            Self::ReadOnly => "read_only",
+            Self::NoDelete => "no_delete",
+        }
+    }
+}
+impl ::std::fmt::Display for LockEffect {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for LockEffect {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///The most recent asynchronous operation started on a resource and its current state.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -3214,39 +3255,6 @@ impl AsRef<str> for FloatingIpBindingState {
 }
 ///Fabric FloatingIpBinding TypeID. UUID text is not accepted.
 pub type FloatingIpBindingId = String;
-/**Billing lifecycle status of a billable network resource.
-- `active`: Subscription is active and network access is enabled.
-- `suspended`: External access is suspended due to billing restrictions while address allocations remain reserved.
-- `terminated`: Subscription has been terminated and the resource is pending or has completed reclamation.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum BillingStatus {
-    #[default]
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "terminated")]
-    Terminated,
-}
-impl BillingStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Active => "active",
-            Self::Suspended => "suspended",
-            Self::Terminated => "terminated",
-        }
-    }
-}
-impl ::std::fmt::Display for BillingStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for BillingStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateFloatingIpRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
