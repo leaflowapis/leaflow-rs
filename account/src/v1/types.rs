@@ -813,6 +813,8 @@ pub struct ProjectResource {
     pub description: String,
     pub id: uuid::Uuid,
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restrictions: Option<Vec<ProjectRestrictionResource>>,
     ///The label naming the project in its address. It equals `id` until a custom slug is chosen. A custom slug does not change once set, and stays with the project after deletion
     ///Constraint: minLength=1, maxLength=36
     pub slug: String,
@@ -879,6 +881,39 @@ impl ::std::fmt::Display for ProjectStatus {
     }
 }
 impl AsRef<str> for ProjectStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ProjectRestrictionResource {
+    pub effect: ProjectRestrictionResourceEffect,
+    pub key: String,
+    pub reason: String,
+    pub value: String,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ProjectRestrictionResourceEffect {
+    #[default]
+    #[serde(rename = "NoWrite")]
+    NoWrite,
+    #[serde(rename = "NoAccess")]
+    NoAccess,
+}
+impl ProjectRestrictionResourceEffect {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::NoWrite => "NoWrite",
+            Self::NoAccess => "NoAccess",
+        }
+    }
+}
+impl ::std::fmt::Display for ProjectRestrictionResourceEffect {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ProjectRestrictionResourceEffect {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
