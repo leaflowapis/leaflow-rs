@@ -2510,7 +2510,7 @@ impl HttpClient {
             __read_bounded_response_body(response, self.max_response_body_bytes).await?;
         let raw_body = body_bytes;
         let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 202u16 {
+        if false || status_code == 201u16 {
             match serde_json::from_str(&body_text) {
                 Ok(body) => Ok(body),
                 Err(e) => Err(ApiOpError::Api(ApiError {
@@ -2531,7 +2531,7 @@ impl HttpClient {
                 typed: None,
                 parse_error: Some(format!(
                     "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "202",
+                    status_code, "201",
                 )),
             }))
         } else {
@@ -3939,13 +3939,13 @@ impl HttpClient {
     /// Deletes the PrivateLink endpoint and releases its private IPv4 address back to the subnet.
     ///
     /// Refused with 409 `FABRIC_RESOURCE_CONTROLLED` while stewarded by another platform service
-    /// (`controller_type != null`), or with 409 while another operation runs.
+    /// (`controller_type != null`).
     ///
     /// `DELETE /api/v1/private-link-endpoints/{privateLinkEndpointId}`
     pub async fn delete_private_link_endpoint(
         &self,
         private_link_endpoint_id: impl AsRef<str>,
-    ) -> Result<PrivateLinkEndpoint, ApiOpError<DeletePrivateLinkEndpointApiError>> {
+    ) -> Result<(), ApiOpError<DeletePrivateLinkEndpointApiError>> {
         let request_url = format!(
             "{}{}",
             self.base_url,
@@ -3959,11 +3959,8 @@ impl HttpClient {
             req = req.bearer_auth(api_key);
         }
         for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
+            req = req.header(name, value);
         }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
         let response = req.send().await?;
         let status = response.status();
         let status_code = status.as_u16();
@@ -3972,18 +3969,11 @@ impl HttpClient {
             __read_bounded_response_body(response, self.max_response_body_bytes).await?;
         let raw_body = body_bytes;
         let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 202u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
+        if false || status_code == 204u16 {
+            let _ = body_text;
+            let _ = raw_body;
+            let _ = headers;
+            Ok(())
         } else if status.is_success() {
             Err(ApiOpError::Api(ApiError {
                 status: status_code,
@@ -3993,7 +3983,7 @@ impl HttpClient {
                 typed: None,
                 parse_error: Some(format!(
                     "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "202",
+                    status_code, "204",
                 )),
             }))
         } else {

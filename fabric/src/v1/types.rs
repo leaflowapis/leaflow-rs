@@ -536,8 +536,6 @@ pub struct PrivateLinkEndpoint {
     pub description: String,
     pub id: PrivateLinkEndpointId,
     pub labels: Labels,
-    ///Most recent operation started on this endpoint; null when none has been recorded.
-    pub latest_operation: Option<LatestOperation>,
     pub listeners: Vec<PrivateLinkEndpointListener>,
     pub name: String,
     pub network_id: NetworkId,
@@ -548,21 +546,15 @@ pub struct PrivateLinkEndpoint {
     pub subnet_id: SubnetId,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
-/**`pending` or `creating` until provisioned, then `available`. `updating` or `deleting` is shown while an
-operation runs. `error` means provisioning failed; delete it and create another.*/
+/**`pending` while initializing, `available` when ready to accept traffic, `error` if provisioning failed
+(delete it and create another), and `deleted` once removed.*/
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum PrivateLinkEndpointStatus {
     #[default]
     #[serde(rename = "pending")]
     Pending,
-    #[serde(rename = "creating")]
-    Creating,
     #[serde(rename = "available")]
     Available,
-    #[serde(rename = "updating")]
-    Updating,
-    #[serde(rename = "deleting")]
-    Deleting,
     #[serde(rename = "error")]
     Error,
     #[serde(rename = "deleted")]
@@ -572,10 +564,7 @@ impl PrivateLinkEndpointStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Pending => "pending",
-            Self::Creating => "creating",
             Self::Available => "available",
-            Self::Updating => "updating",
-            Self::Deleting => "deleting",
             Self::Error => "error",
             Self::Deleted => "deleted",
         }
