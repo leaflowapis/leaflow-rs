@@ -321,7 +321,6 @@ pub struct NodePoolResource {
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub current_count: i64,
     pub desired_count: i64,
-    pub egress_mode: EgressMode,
     pub id: NodePoolId,
     pub kubernetes_version: String,
     pub max_count: i64,
@@ -407,6 +406,12 @@ pub struct NodeResource {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub last_ready_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub network_ip: Option<Option<String>>,
     pub node_pool_id: NodePoolId,
     pub node_spec_id: NodeSpecId,
     ///Delegated per-node Pod CIDR (e.g. 10.244.0.0/26) when cluster uses VPC-native Pod IP routing (cilium_eni).
@@ -419,12 +424,6 @@ pub struct NodeResource {
     pub status: NodeStatus,
     pub unschedulable: bool,
     pub updated_at: chrono::DateTime<chrono::Utc>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub vpc_ip: Option<Option<String>>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum NodeStatus {
@@ -778,7 +777,7 @@ pub struct CreateClusterRequestBody {
     ///Constraint: maxItems=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_server_allowed_cidrs: Option<Vec<String>>,
-    ///Provisions a dedicated VPC Private Endpoint (Compute VirtualIP + isolated L4 pass-through proxy) inside the cluster VPC. At least one of public or private access must be enabled.
+    ///Provisions a dedicated private endpoint (Fabric VirtualIP + isolated L4 pass-through proxy) inside the cluster network. At least one of public or private access must be enabled.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_server_private_access: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -803,14 +802,19 @@ pub struct CreateClusterRequestBody {
     pub labels: Option<CreateClusterRequestBodyLabels>,
     ///Constraint: pattern=`^[a-z][a-z0-9-]{1,62}$`
     pub name: String,
+    pub network_id: NetworkId,
+    ///Cluster Pod IPv4 CIDR for `cilium_overlay` and `cilium_eni` modes. In `grove_vpc` mode this is automatically derived from the primary `pod_subnet_ids` entry.
     ///Constraint: maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pod_cidr: Option<String>,
+    ///One or more Fabric Subnet IDs inside `network_id` from which real VPC Pod IPv4 addresses are allocated. Required when `cni_type` is `grove_vpc`.
+    ///Constraint: maxItems=16
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pod_subnet_ids: Option<Vec<SubnetId>>,
     pub region_id: RegionId,
     ///Constraint: maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub service_cidr: Option<String>,
-    pub vpc_id: VpcId,
 }
 impl CreateClusterRequestBody {
     /// Construct this request with every required wire field.
@@ -818,15 +822,15 @@ impl CreateClusterRequestBody {
         default_subnet_id: SubnetId,
         initial_node_pool: InitialNodePoolInput,
         name: String,
+        network_id: NetworkId,
         region_id: RegionId,
-        vpc_id: VpcId,
     ) -> Self {
         Self {
             default_subnet_id,
             initial_node_pool,
             name,
+            network_id,
             region_id,
-            vpc_id,
             api_server_allowed_cidrs: None,
             api_server_private_access: None,
             api_server_private_subnet_id: None,
@@ -838,6 +842,7 @@ impl CreateClusterRequestBody {
             kubernetes_version: None,
             labels: None,
             pod_cidr: None,
+            pod_subnet_ids: None,
             service_cidr: None,
         }
     }
@@ -846,15 +851,15 @@ impl CreateClusterRequestBody {
         default_subnet_id: SubnetId,
         initial_node_pool: InitialNodePoolInput,
         name: String,
+        network_id: NetworkId,
         region_id: RegionId,
-        vpc_id: VpcId,
     ) -> CreateClusterRequestBodyBuilder {
         CreateClusterRequestBodyBuilder::new(
             default_subnet_id,
             initial_node_pool,
             name,
+            network_id,
             region_id,
-            vpc_id,
         )
     }
 }
@@ -870,16 +875,16 @@ impl CreateClusterRequestBodyBuilder {
         default_subnet_id: SubnetId,
         initial_node_pool: InitialNodePoolInput,
         name: String,
+        network_id: NetworkId,
         region_id: RegionId,
-        vpc_id: VpcId,
     ) -> Self {
         Self {
             value: CreateClusterRequestBody::new(
                 default_subnet_id,
                 initial_node_pool,
                 name,
+                network_id,
                 region_id,
-                vpc_id,
             ),
         }
     }
@@ -959,6 +964,12 @@ impl CreateClusterRequestBodyBuilder {
         self.value.pod_cidr = Some(pod_cidr);
         self
     }
+    #[doc = concat!("Set the optional `", "pod_subnet_ids", "` request field.")]
+    #[must_use]
+    pub fn pod_subnet_ids(mut self, pod_subnet_ids: Vec<SubnetId>) -> Self {
+        self.value.pod_subnet_ids = Some(pod_subnet_ids);
+        self
+    }
     #[doc = concat!("Set the optional `", "service_cidr", "` request field.")]
     #[must_use]
     pub fn service_cidr(mut self, service_cidr: String) -> Self {
@@ -992,8 +1003,6 @@ pub struct InitialNodePoolInput {
     pub boot_disk_volume_type_id: Option<String>,
     ///Constraint: minimum=1, maximum=200
     pub desired_count: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub egress_mode: Option<EgressMode>,
     ///Constraint: minimum=1, maximum=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_count: Option<i64>,
@@ -1027,7 +1036,6 @@ impl InitialNodePoolInput {
             auto_repair: None,
             boot_disk_size_gib: None,
             boot_disk_volume_type_id: None,
-            egress_mode: None,
             max_count: None,
             min_count: None,
             node_labels: None,
@@ -1083,12 +1091,6 @@ impl InitialNodePoolInputBuilder {
     #[must_use]
     pub fn boot_disk_volume_type_id(mut self, boot_disk_volume_type_id: String) -> Self {
         self.value.boot_disk_volume_type_id = Some(boot_disk_volume_type_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "egress_mode", "` request field.")]
-    #[must_use]
-    pub fn egress_mode(mut self, egress_mode: EgressMode) -> Self {
-        self.value.egress_mode = Some(egress_mode);
         self
     }
     #[doc = concat!("Set the optional `", "max_count", "` request field.")]
@@ -1210,29 +1212,6 @@ pub struct InitialNodePoolInputNodeLabels {
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
 pub type NodeSpecId = String;
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum EgressMode {
-    #[default]
-    #[serde(rename = "vpc_only")]
-    VpcOnly,
-}
-impl EgressMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::VpcOnly => "vpc_only",
-        }
-    }
-}
-impl ::std::fmt::Display for EgressMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for EgressMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateAccessEntryRequestBody {
     pub access_role: ClusterAccessRole,
@@ -1500,6 +1479,7 @@ pub struct ClusterResource {
     pub kubernetes_version: String,
     pub labels: ClusterResourceLabels,
     pub name: String,
+    pub network_id: NetworkId,
     pub node_count: i64,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -1508,16 +1488,17 @@ pub struct ClusterResource {
     )]
     pub oidc_issuer_url: Option<Option<String>>,
     pub pod_cidr: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pod_subnet_ids: Option<Vec<SubnetId>>,
     pub ready_node_count: i64,
     pub region_id: RegionId,
     pub service_cidr: String,
     pub status: ClusterStatus,
     pub status_message: String,
     pub updated_at: chrono::DateTime<chrono::Utc>,
-    pub vpc_id: VpcId,
 }
-pub type VpcId = String;
 pub type RegionId = String;
+pub type NetworkId = String;
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ClusterStatus {
     #[default]
@@ -1604,12 +1585,15 @@ pub enum CniType {
     CiliumOverlay,
     #[serde(rename = "cilium_eni")]
     CiliumEni,
+    #[serde(rename = "grove_vpc")]
+    GroveVpc,
 }
 impl CniType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::CiliumOverlay => "cilium_overlay",
             Self::CiliumEni => "cilium_eni",
+            Self::GroveVpc => "grove_vpc",
         }
     }
 }
@@ -1796,6 +1780,10 @@ pub enum AddonType {
     #[default]
     #[serde(rename = "cilium")]
     Cilium,
+    #[serde(rename = "grove_cni")]
+    GroveCni,
+    #[serde(rename = "kube_proxy")]
+    KubeProxy,
     #[serde(rename = "coredns")]
     Coredns,
     #[serde(rename = "metrics_server")]
@@ -1815,6 +1803,8 @@ impl AddonType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Cilium => "cilium",
+            Self::GroveCni => "grove_cni",
+            Self::KubeProxy => "kube_proxy",
             Self::Coredns => "coredns",
             Self::MetricsServer => "metrics_server",
             Self::Csi => "csi",
