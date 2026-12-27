@@ -598,8 +598,6 @@ pub struct CreateVolumeSnapshotResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeSnapshot {
     pub availability_zone_id: AvailabilityZoneId,
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Platform controller resource identifier; null when user-controlled.
     ///Constraint: maxLength=128
     pub controller_id: Option<String>,
@@ -632,6 +630,8 @@ pub enum VolumeSnapshotStatus {
     Pending,
     #[serde(rename = "available")]
     Available,
+    #[serde(rename = "suspended")]
+    Suspended,
     #[serde(rename = "restoring")]
     Restoring,
     #[serde(rename = "deleting")]
@@ -648,6 +648,7 @@ impl VolumeSnapshotStatus {
         match self {
             Self::Pending => "pending",
             Self::Available => "available",
+            Self::Suspended => "suspended",
             Self::Restoring => "restoring",
             Self::Deleting => "deleting",
             Self::Deleted => "deleted",
@@ -743,8 +744,6 @@ pub struct Volume {
     ///Active attachments currently linked to this volume; empty when detached.
     pub attachments: Vec<VolumeAttachment>,
     pub availability_zone_id: AvailabilityZoneId,
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Platform controller resource identifier; null when user-controlled.
     ///Constraint: maxLength=128
     pub controller_id: Option<String>,
@@ -788,6 +787,8 @@ pub enum VolumeStatus {
     Available,
     #[serde(rename = "in_use")]
     InUse,
+    #[serde(rename = "suspended")]
+    Suspended,
     #[serde(rename = "resizing")]
     Resizing,
     #[serde(rename = "retyping")]
@@ -817,6 +818,7 @@ impl VolumeStatus {
             Self::Pending => "pending",
             Self::Available => "available",
             Self::InUse => "in_use",
+            Self::Suspended => "suspended",
             Self::Resizing => "resizing",
             Self::Retyping => "retyping",
             Self::Reverting => "reverting",
@@ -1078,8 +1080,6 @@ pub struct CreateVolumeBackupResponseBody {
 ///Independent regional backup of a volume that survives source volume deletion and supports cross-zone restore within the same region.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct VolumeBackup {
-    ///Billing lifecycle status; null when unbilled.
-    pub billing_status: Option<BillingStatus>,
     ///Retained backup capacity in GiB used for metering.
     ///Constraint: minimum=1
     pub capacity_gib: i64,
@@ -1116,6 +1116,8 @@ pub enum VolumeBackupStatus {
     Pending,
     #[serde(rename = "available")]
     Available,
+    #[serde(rename = "suspended")]
+    Suspended,
     #[serde(rename = "restoring")]
     Restoring,
     #[serde(rename = "deleting")]
@@ -1132,6 +1134,7 @@ impl VolumeBackupStatus {
         match self {
             Self::Pending => "pending",
             Self::Available => "available",
+            Self::Suspended => "suspended",
             Self::Restoring => "restoring",
             Self::Deleting => "deleting",
             Self::Deleted => "deleted",
@@ -1230,39 +1233,6 @@ impl ::std::fmt::Display for FailureReason {
     }
 }
 impl AsRef<str> for FailureReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-/**Billing lifecycle status of a billable block storage resource.
-- `active`: Subscription is active and storage access is enabled.
-- `suspended`: Access or new attachment is restricted due to billing suspension while data remains retained.
-- `terminated`: Subscription has been terminated and the resource is pending or has completed reclamation.*/
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum BillingStatus {
-    #[default]
-    #[serde(rename = "active")]
-    Active,
-    #[serde(rename = "suspended")]
-    Suspended,
-    #[serde(rename = "terminated")]
-    Terminated,
-}
-impl BillingStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Active => "active",
-            Self::Suspended => "suspended",
-            Self::Terminated => "terminated",
-        }
-    }
-}
-impl ::std::fmt::Display for BillingStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for BillingStatus {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
