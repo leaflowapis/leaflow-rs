@@ -954,6 +954,11 @@ pub enum GetDatabaseNodeApiError {
 pub enum GetEnablementApiError {
     Default(Error),
 }
+///Typed error responses for `get-http-route`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetHttpRouteApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-oauth-device-request`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetOauthDeviceRequestApiError {
@@ -979,9 +984,19 @@ pub enum GetPodLogsApiError {
 pub enum GetPodMetricsApiError {
     Default(Error),
 }
+///Typed error responses for `get-port-forward`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum GetPortForwardApiError {
+    Default(Error),
+}
 ///Typed error responses for `get-quotas`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum GetQuotasApiError {
+    Default(Error),
+}
+///Typed error responses for `list-access-logs`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListAccessLogsApiError {
     Default(Error),
 }
 ///Typed error responses for `list-agent-api-keys`. One variant per declared non-2xx response.
@@ -1144,24 +1159,9 @@ pub enum ListRegionsApiError {
 pub enum ListSizesApiError {
     Default(Error),
 }
-///Typed error responses for `mint-agent-edge-ticket`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum MintAgentEdgeTicketApiError {
-    Default(Error),
-}
 ///Typed error responses for `mint-agent-session-token`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum MintAgentSessionTokenApiError {
-    Default(Error),
-}
-///Typed error responses for `mint-application-replica-edge-ticket`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum MintApplicationReplicaEdgeTicketApiError {
-    Default(Error),
-}
-///Typed error responses for `mint-pod-edge-ticket`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum MintPodEdgeTicketApiError {
     Default(Error),
 }
 ///Typed error responses for `mkdir-agent-file`. One variant per declared non-2xx response.
@@ -1359,6 +1359,11 @@ pub enum SwitchoverDatabaseApiError {
 pub enum SyncDatabaseStorageApiError {
     Default(Error),
 }
+///Typed error responses for `sync-http-route-tls`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum SyncHttpRouteTlsApiError {
+    Default(Error),
+}
 ///Typed error responses for `uncordon-application-replica`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UncordonApplicationReplicaApiError {
@@ -1384,6 +1389,16 @@ pub enum UpdateAgentMcpServerApiError {
 pub enum UpdateDatabaseApiError {
     Default(Error),
 }
+///Typed error responses for `update-http-route`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdateHttpRouteApiError {
+    Default(Error),
+}
+///Typed error responses for `update-port-forward`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum UpdatePortForwardApiError {
+    Default(Error),
+}
 ///Typed error responses for `upload-agent-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UploadAgentFileApiError {
@@ -1397,6 +1412,11 @@ pub enum UploadApplicationReplicaFileApiError {
 ///Typed error responses for `upload-pod-file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum UploadPodFileApiError {
+    Default(Error),
+}
+///Typed error responses for `verify-http-route-dns`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum VerifyHttpRouteDnsApiError {
     Default(Error),
 }
 ///Typed error responses for `wait-agent`. One variant per declared non-2xx response.
@@ -8160,6 +8180,88 @@ impl HttpClient {
             }))
         }
     }
+    /// Get an HTTP route
+    ///
+    /// `GET /api/v1/http-routes/{routeId}`
+    pub async fn get_http_route(
+        &self,
+        route_id: impl AsRef<str>,
+    ) -> Result<HttpRoute, ApiOpError<GetHttpRouteApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/http-routes/{}",
+                __pct_encode_path_segment(route_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetHttpRouteApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetHttpRouteApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Look up an OAuth device request
     ///
     /// `GET /api/v1/oauth/device-requests/{userCode}`
@@ -8832,6 +8934,88 @@ impl HttpClient {
             }))
         }
     }
+    /// Get a port forward
+    ///
+    /// `GET /api/v1/port-forwards/{forwardId}`
+    pub async fn get_port_forward(
+        &self,
+        forward_id: impl AsRef<str>,
+    ) -> Result<PortForward, ApiOpError<GetPortForwardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/port-forwards/{}",
+                __pct_encode_path_segment(forward_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.get(request_url);
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<GetPortForwardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(GetPortForwardApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Get project quota limits and usage
     ///
     /// `GET /api/v1/quotas`
@@ -8886,6 +9070,98 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetQuotasApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Query sanitized HTTP edge access logs
+    ///
+    /// `GET /api/v1/access-logs`
+    pub async fn list_access_logs(
+        &self,
+        route_id: Option<impl AsRef<str>>,
+        hostname: Option<impl AsRef<str>>,
+        limit: Option<i64>,
+    ) -> Result<AccessLogListResponse, ApiOpError<ListAccessLogsApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/access-logs");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = route_id {
+                query_params.push(("route_id".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = hostname {
+                query_params.push(("hostname".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = limit {
+                query_params.push(("limit".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListAccessLogsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListAccessLogsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -11604,92 +11880,6 @@ impl HttpClient {
             }))
         }
     }
-    /// Mint a short-lived direct access ticket
-    ///
-    /// `POST /api/v1/agents/{agentId}/edge-ticket`
-    pub async fn mint_agent_edge_ticket(
-        &self,
-        agent_id: impl AsRef<str>,
-        request: EdgeTicketRequest,
-    ) -> Result<EdgeTicketResponse, ApiOpError<MintAgentEdgeTicketApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/agents/{}/edge-ticket",
-                __pct_encode_path_segment(agent_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<MintAgentEdgeTicketApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(MintAgentEdgeTicketApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// Mint a session token for an Agent
     ///
     /// `POST /api/v1/agents/{agentId}/session-token`
@@ -11758,180 +11948,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(MintAgentSessionTokenApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Mint a short-lived direct access ticket
-    ///
-    /// `POST /api/v1/applications/{applicationId}/replicas/{replicaId}/edge-ticket`
-    pub async fn mint_application_replica_edge_ticket(
-        &self,
-        application_id: impl AsRef<str>,
-        replica_id: impl AsRef<str>,
-        request: EdgeTicketRequest,
-    ) -> Result<EdgeTicketResponse, ApiOpError<MintApplicationReplicaEdgeTicketApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/applications/{}/replicas/{}/edge-ticket",
-                __pct_encode_path_segment(application_id.as_ref()),
-                __pct_encode_path_segment(replica_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<MintApplicationReplicaEdgeTicketApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(MintApplicationReplicaEdgeTicketApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Mint a short-lived direct access ticket
-    ///
-    /// `POST /api/v1/pods/{podId}/edge-ticket`
-    pub async fn mint_pod_edge_ticket(
-        &self,
-        pod_id: impl AsRef<str>,
-        request: EdgeTicketRequest,
-    ) -> Result<EdgeTicketResponse, ApiOpError<MintPodEdgeTicketApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/pods/{}/edge-ticket",
-                __pct_encode_path_segment(pod_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<MintPodEdgeTicketApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(MintPodEdgeTicketApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -16001,6 +16017,89 @@ impl HttpClient {
             }))
         }
     }
+    /// Synchronize a custom TLS certificate from Vault for an HTTP route
+    ///
+    /// `POST /api/v1/http-routes/{routeId}:sync-tls`
+    pub async fn sync_http_route_tls(
+        &self,
+        route_id: impl AsRef<str>,
+    ) -> Result<HttpRoute, ApiOpError<SyncHttpRouteTlsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/http-routes/{}:sync-tls",
+                __pct_encode_path_segment(route_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<SyncHttpRouteTlsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(SyncHttpRouteTlsApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Mark an application replica schedulable
     ///
     /// `POST /api/v1/applications/{applicationId}/replicas/{replicaId}:uncordon`
@@ -16429,6 +16528,178 @@ impl HttpClient {
             }))
         }
     }
+    /// Update an HTTP route
+    ///
+    /// `PATCH /api/v1/http-routes/{routeId}`
+    pub async fn update_http_route(
+        &self,
+        route_id: impl AsRef<str>,
+        request: UpdateHttpRouteRequest,
+    ) -> Result<HttpRoute, ApiOpError<UpdateHttpRouteApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/http-routes/{}",
+                __pct_encode_path_segment(route_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdateHttpRouteApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdateHttpRouteApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Update a port forward
+    ///
+    /// `PATCH /api/v1/port-forwards/{forwardId}`
+    pub async fn update_port_forward(
+        &self,
+        forward_id: impl AsRef<str>,
+        request: UpdatePortForwardRequest,
+    ) -> Result<PortForward, ApiOpError<UpdatePortForwardApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/port-forwards/{}",
+                __pct_encode_path_segment(forward_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.patch(request_url);
+        req = req
+            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
+            .header("content-type", "application/json");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<UpdatePortForwardApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(UpdatePortForwardApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
     /// Upload a file
     ///
     /// `PUT /api/v1/agents/{agentId}/files/content`
@@ -16719,6 +16990,89 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(UploadPodFileApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Verify custom domain DNS TXT ownership for an HTTP route
+    ///
+    /// `POST /api/v1/http-routes/{routeId}:verify-dns`
+    pub async fn verify_http_route_dns(
+        &self,
+        route_id: impl AsRef<str>,
+    ) -> Result<HttpRouteDnsVerifyResponse, ApiOpError<VerifyHttpRouteDnsApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/http-routes/{}:verify-dns",
+                __pct_encode_path_segment(route_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<VerifyHttpRouteDnsApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(VerifyHttpRouteDnsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

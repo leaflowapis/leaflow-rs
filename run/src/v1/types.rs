@@ -81,11 +81,11 @@ pub struct UpdateAgentRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub env: Option<EnvMap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_mounts: Option<Vec<VolumeMount>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub floating_ip_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -114,9 +114,9 @@ pub struct UpdateAgentRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skills: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub system_prompt: Option<String>,
+    pub subnet_id: Option<uuid::Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<uuid::Uuid>,
+    pub system_prompt: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub workspace_mode: Option<UpdateAgentRequestWorkspaceMode>,
     /// Additional properties not explicitly defined in the schema
@@ -181,16 +181,16 @@ impl AsRef<str> for UpdateAgentRequestPermissionsMode {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum UpdateAgentRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl UpdateAgentRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -549,9 +549,9 @@ pub struct RestoreDatabaseRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slug: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub tls_mode: Option<RestoreDatabaseRequestTlsMode>,
+    pub subnet_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<String>,
+    pub tls_mode: Option<RestoreDatabaseRequestTlsMode>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -571,8 +571,8 @@ impl RestoreDatabaseRequest {
             public_access: None,
             security_group_ids: None,
             slug: None,
+            subnet_id: None,
             tls_mode: None,
-            vpc_subnet_id: None,
             additional_properties: ::std::collections::BTreeMap::new(),
         }
     }
@@ -648,16 +648,16 @@ impl RestoreDatabaseRequestBuilder {
         self.value.slug = Some(slug);
         self
     }
+    #[doc = concat!("Set the optional `", "subnet_id", "` request field.")]
+    #[must_use]
+    pub fn subnet_id(mut self, subnet_id: String) -> Self {
+        self.value.subnet_id = Some(subnet_id);
+        self
+    }
     #[doc = concat!("Set the optional `", "tls_mode", "` request field.")]
     #[must_use]
     pub fn tls_mode(mut self, tls_mode: RestoreDatabaseRequestTlsMode) -> Self {
         self.value.tls_mode = Some(tls_mode);
-        self
-    }
-    #[doc = concat!("Set the optional `", "vpc_subnet_id", "` request field.")]
-    #[must_use]
-    pub fn vpc_subnet_id(mut self, vpc_subnet_id: String) -> Self {
-        self.value.vpc_subnet_id = Some(vpc_subnet_id);
         self
     }
     /// Replace the request's additional properties.
@@ -706,16 +706,16 @@ impl AsRef<str> for RestoreDatabaseRequestTlsMode {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum RestoreDatabaseRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl RestoreDatabaseRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -924,14 +924,14 @@ pub struct PatchDatabaseRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub security_group_ids: Option<Option<Vec<String>>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tls_mode: Option<PatchDatabaseRequestTlsMode>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub vpc_subnet_id: Option<Option<String>>,
+    pub subnet_id: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tls_mode: Option<PatchDatabaseRequestTlsMode>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -1001,16 +1001,16 @@ pub struct PatchDatabaseRequestParameters {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum PatchDatabaseRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl PatchDatabaseRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -1705,139 +1705,6 @@ impl AsRef<str> for EnableDatabaseHARequestFailoverPolicy {
     }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct EdgeTicketResponse {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub container_id: Option<String>,
-    ///Whether direct edge access is available.
-    pub direct_enabled: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub edge_url: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pod_id: Option<uuid::Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub scope: Option<EdgeTicketResponseScope>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ticket: Option<String>,
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum EdgeTicketResponseScope {
-    #[default]
-    #[serde(rename = "exec")]
-    Exec,
-    #[serde(rename = "commands")]
-    Commands,
-    #[serde(rename = "logs")]
-    Logs,
-    #[serde(rename = "files")]
-    Files,
-}
-impl EdgeTicketResponseScope {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Exec => "exec",
-            Self::Commands => "commands",
-            Self::Logs => "logs",
-            Self::Files => "files",
-        }
-    }
-}
-impl ::std::fmt::Display for EdgeTicketResponseScope {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for EdgeTicketResponseScope {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct EdgeTicketRequest {
-    ///Authorized action scope.
-    pub scope: EdgeTicketRequestScope,
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
-}
-impl EdgeTicketRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(scope: EdgeTicketRequestScope) -> Self {
-        Self {
-            scope,
-            additional_properties: ::std::collections::BTreeMap::new(),
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(scope: EdgeTicketRequestScope) -> EdgeTicketRequestBuilder {
-        EdgeTicketRequestBuilder::new(scope)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct EdgeTicketRequestBuilder {
-    value: EdgeTicketRequest,
-}
-impl EdgeTicketRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(scope: EdgeTicketRequestScope) -> Self {
-        Self {
-            value: EdgeTicketRequest::new(scope),
-        }
-    }
-    /// Replace the request's additional properties.
-    #[must_use]
-    pub fn additional_properties(
-        mut self,
-        additional_properties: ::std::collections::BTreeMap<String, serde_json::Value>,
-    ) -> Self {
-        self.value.additional_properties = additional_properties;
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> EdgeTicketRequest {
-        self.value
-    }
-}
-///Authorized action scope.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum EdgeTicketRequestScope {
-    #[default]
-    #[serde(rename = "exec")]
-    Exec,
-    #[serde(rename = "commands")]
-    Commands,
-    #[serde(rename = "logs")]
-    Logs,
-    #[serde(rename = "files")]
-    Files,
-}
-impl EdgeTicketRequestScope {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Exec => "exec",
-            Self::Commands => "commands",
-            Self::Logs => "logs",
-            Self::Files => "files",
-        }
-    }
-}
-impl ::std::fmt::Display for EdgeTicketRequestScope {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for EdgeTicketRequestScope {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DeleteEnablementResponse {
     ///Billing cancellation identifier when applicable.
     pub cancellation_id: Option<uuid::Uuid>,
@@ -2253,11 +2120,11 @@ pub struct CreatePodRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub container_port: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub env: Option<EnvMap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expose_domain: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub floating_ip_id: Option<String>,
     ///Constraint: maxLength=512
     pub image: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2297,7 +2164,7 @@ pub struct CreatePodRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub startup_probe: Option<Probe>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<uuid::Uuid>,
+    pub subnet_id: Option<uuid::Uuid>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -2312,9 +2179,9 @@ impl CreatePodRequest {
             command: None,
             compute_size_id: None,
             container_port: None,
-            elastic_ip_id: None,
             env: None,
             expose_domain: None,
+            floating_ip_id: None,
             initial_state: None,
             labels: None,
             liveness_probe: None,
@@ -2331,7 +2198,7 @@ impl CreatePodRequest {
             security_group_ids: None,
             spec_id: None,
             startup_probe: None,
-            vpc_subnet_id: None,
+            subnet_id: None,
             additional_properties: ::std::collections::BTreeMap::new(),
         }
     }
@@ -2377,12 +2244,6 @@ impl CreatePodRequestBuilder {
         self.value.container_port = Some(container_port);
         self
     }
-    #[doc = concat!("Set the optional `", "elastic_ip_id", "` request field.")]
-    #[must_use]
-    pub fn elastic_ip_id(mut self, elastic_ip_id: String) -> Self {
-        self.value.elastic_ip_id = Some(elastic_ip_id);
-        self
-    }
     #[doc = concat!("Set the optional `", "env", "` request field.")]
     #[must_use]
     pub fn env(mut self, env: EnvMap) -> Self {
@@ -2393,6 +2254,12 @@ impl CreatePodRequestBuilder {
     #[must_use]
     pub fn expose_domain(mut self, expose_domain: bool) -> Self {
         self.value.expose_domain = Some(expose_domain);
+        self
+    }
+    #[doc = concat!("Set the optional `", "floating_ip_id", "` request field.")]
+    #[must_use]
+    pub fn floating_ip_id(mut self, floating_ip_id: String) -> Self {
+        self.value.floating_ip_id = Some(floating_ip_id);
         self
     }
     #[doc = concat!("Set the optional `", "initial_state", "` request field.")]
@@ -2491,10 +2358,10 @@ impl CreatePodRequestBuilder {
         self.value.startup_probe = Some(startup_probe);
         self
     }
-    #[doc = concat!("Set the optional `", "vpc_subnet_id", "` request field.")]
+    #[doc = concat!("Set the optional `", "subnet_id", "` request field.")]
     #[must_use]
-    pub fn vpc_subnet_id(mut self, vpc_subnet_id: uuid::Uuid) -> Self {
-        self.value.vpc_subnet_id = Some(vpc_subnet_id);
+    pub fn subnet_id(mut self, subnet_id: uuid::Uuid) -> Self {
+        self.value.subnet_id = Some(subnet_id);
         self
     }
     /// Replace the request's additional properties.
@@ -2590,16 +2457,16 @@ impl AsRef<str> for CreatePodRequestOnExit {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CreatePodRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl CreatePodRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -3008,6 +2875,8 @@ pub struct Database {
     pub parameters: LabelMap,
     pub pending_restart: bool,
     pub placement_satisfied: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub private_vip_address: Option<String>,
     pub project_id: uuid::Uuid,
     pub public_access: bool,
     pub ready: bool,
@@ -3015,11 +2884,19 @@ pub struct Database {
     pub replication_degraded: bool,
     pub replication_mode: DatabaseReplicationMode,
     pub ro_fallback_to_primary: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ro_private_vip_address: Option<String>,
     pub ro_public_access: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub security_group_ids: Option<Vec<String>>,
     pub slug: String,
     pub status: String,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub subnet_id: Option<Option<uuid::Uuid>>,
     pub suspended: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suspended_reason: Option<String>,
@@ -3039,14 +2916,6 @@ pub struct Database {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub volume_type_id: Option<Option<uuid::Uuid>>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub vpc_subnet_id: Option<Option<uuid::Uuid>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_vip_address: Option<String>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -3247,16 +3116,16 @@ impl AsRef<str> for DatabaseNodeReplicationState {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum DatabaseNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl DatabaseNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -3420,11 +3289,11 @@ pub struct CreateDatabaseRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub standby_data_volume_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub subnet_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tls_mode: Option<CreateDatabaseRequestTlsMode>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub topology: Option<CreateDatabaseRequestTopology>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<String>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -3462,9 +3331,9 @@ impl CreateDatabaseRequest {
             security_group_ids: None,
             slug: None,
             standby_data_volume_id: None,
+            subnet_id: None,
             tls_mode: None,
             topology: None,
-            vpc_subnet_id: None,
             additional_properties: ::std::collections::BTreeMap::new(),
         }
     }
@@ -3613,6 +3482,12 @@ impl CreateDatabaseRequestBuilder {
         self.value.standby_data_volume_id = Some(standby_data_volume_id);
         self
     }
+    #[doc = concat!("Set the optional `", "subnet_id", "` request field.")]
+    #[must_use]
+    pub fn subnet_id(mut self, subnet_id: String) -> Self {
+        self.value.subnet_id = Some(subnet_id);
+        self
+    }
     #[doc = concat!("Set the optional `", "tls_mode", "` request field.")]
     #[must_use]
     pub fn tls_mode(mut self, tls_mode: CreateDatabaseRequestTlsMode) -> Self {
@@ -3623,12 +3498,6 @@ impl CreateDatabaseRequestBuilder {
     #[must_use]
     pub fn topology(mut self, topology: CreateDatabaseRequestTopology) -> Self {
         self.value.topology = Some(topology);
-        self
-    }
-    #[doc = concat!("Set the optional `", "vpc_subnet_id", "` request field.")]
-    #[must_use]
-    pub fn vpc_subnet_id(mut self, vpc_subnet_id: String) -> Self {
-        self.value.vpc_subnet_id = Some(vpc_subnet_id);
         self
     }
     /// Replace the request's additional properties.
@@ -3729,16 +3598,16 @@ impl AsRef<str> for CreateDatabaseRequestReplicationMode {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CreateDatabaseRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl CreateDatabaseRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -4315,11 +4184,11 @@ pub struct CreateApplicationRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub desired_replicas: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub env: Option<EnvMap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expose_domain: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub floating_ip_id: Option<String>,
     ///Optional HTTP health check path.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub health_check_path: Option<String>,
@@ -4364,7 +4233,7 @@ pub struct CreateApplicationRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub startup_probe: Option<Probe>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<uuid::Uuid>,
+    pub subnet_id: Option<uuid::Uuid>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -4382,9 +4251,9 @@ impl CreateApplicationRequest {
             container_port: None,
             description: None,
             desired_replicas: None,
-            elastic_ip_id: None,
             env: None,
             expose_domain: None,
+            floating_ip_id: None,
             health_check_path: None,
             initial_state: None,
             labels: None,
@@ -4402,7 +4271,7 @@ impl CreateApplicationRequest {
             slug: None,
             spec_id: None,
             startup_probe: None,
-            vpc_subnet_id: None,
+            subnet_id: None,
             additional_properties: ::std::collections::BTreeMap::new(),
         }
     }
@@ -4466,12 +4335,6 @@ impl CreateApplicationRequestBuilder {
         self.value.desired_replicas = Some(desired_replicas);
         self
     }
-    #[doc = concat!("Set the optional `", "elastic_ip_id", "` request field.")]
-    #[must_use]
-    pub fn elastic_ip_id(mut self, elastic_ip_id: String) -> Self {
-        self.value.elastic_ip_id = Some(elastic_ip_id);
-        self
-    }
     #[doc = concat!("Set the optional `", "env", "` request field.")]
     #[must_use]
     pub fn env(mut self, env: EnvMap) -> Self {
@@ -4482,6 +4345,12 @@ impl CreateApplicationRequestBuilder {
     #[must_use]
     pub fn expose_domain(mut self, expose_domain: bool) -> Self {
         self.value.expose_domain = Some(expose_domain);
+        self
+    }
+    #[doc = concat!("Set the optional `", "floating_ip_id", "` request field.")]
+    #[must_use]
+    pub fn floating_ip_id(mut self, floating_ip_id: String) -> Self {
+        self.value.floating_ip_id = Some(floating_ip_id);
         self
     }
     #[doc = concat!("Set the optional `", "health_check_path", "` request field.")]
@@ -4586,10 +4455,10 @@ impl CreateApplicationRequestBuilder {
         self.value.startup_probe = Some(startup_probe);
         self
     }
-    #[doc = concat!("Set the optional `", "vpc_subnet_id", "` request field.")]
+    #[doc = concat!("Set the optional `", "subnet_id", "` request field.")]
     #[must_use]
-    pub fn vpc_subnet_id(mut self, vpc_subnet_id: uuid::Uuid) -> Self {
-        self.value.vpc_subnet_id = Some(vpc_subnet_id);
+    pub fn subnet_id(mut self, subnet_id: uuid::Uuid) -> Self {
+        self.value.subnet_id = Some(subnet_id);
         self
     }
     /// Replace the request's additional properties.
@@ -4667,16 +4536,16 @@ impl AsRef<str> for CreateApplicationRequestOnExit {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CreateApplicationRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl CreateApplicationRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -4745,11 +4614,11 @@ pub struct CreateAgentRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub elastic_ip_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub env: Option<EnvMap>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_mounts: Option<Vec<VolumeMount>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub floating_ip_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub harness_type: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4794,9 +4663,9 @@ pub struct CreateAgentRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub storage_mode: Option<CreateAgentRequestStorageMode>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub system_prompt: Option<String>,
+    pub subnet_id: Option<uuid::Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vpc_subnet_id: Option<uuid::Uuid>,
+    pub system_prompt: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub workspace_mode: Option<CreateAgentRequestWorkspaceMode>,
     /// Additional properties not explicitly defined in the schema
@@ -4817,9 +4686,9 @@ impl CreateAgentRequest {
             compute_size_id: None,
             data_volume_id: None,
             description: None,
-            elastic_ip_id: None,
             env: None,
             extra_mounts: None,
+            floating_ip_id: None,
             harness_type: None,
             image: None,
             initial_state: None,
@@ -4839,8 +4708,8 @@ impl CreateAgentRequest {
             slug: None,
             spec_id: None,
             storage_mode: None,
+            subnet_id: None,
             system_prompt: None,
-            vpc_subnet_id: None,
             workspace_mode: None,
             additional_properties: ::std::collections::BTreeMap::new(),
         }
@@ -4920,12 +4789,6 @@ impl CreateAgentRequestBuilder {
         self.value.description = Some(description);
         self
     }
-    #[doc = concat!("Set the optional `", "elastic_ip_id", "` request field.")]
-    #[must_use]
-    pub fn elastic_ip_id(mut self, elastic_ip_id: String) -> Self {
-        self.value.elastic_ip_id = Some(elastic_ip_id);
-        self
-    }
     #[doc = concat!("Set the optional `", "env", "` request field.")]
     #[must_use]
     pub fn env(mut self, env: EnvMap) -> Self {
@@ -4936,6 +4799,12 @@ impl CreateAgentRequestBuilder {
     #[must_use]
     pub fn extra_mounts(mut self, extra_mounts: Vec<VolumeMount>) -> Self {
         self.value.extra_mounts = Some(extra_mounts);
+        self
+    }
+    #[doc = concat!("Set the optional `", "floating_ip_id", "` request field.")]
+    #[must_use]
+    pub fn floating_ip_id(mut self, floating_ip_id: String) -> Self {
+        self.value.floating_ip_id = Some(floating_ip_id);
         self
     }
     #[doc = concat!("Set the optional `", "harness_type", "` request field.")]
@@ -5052,16 +4921,16 @@ impl CreateAgentRequestBuilder {
         self.value.storage_mode = Some(storage_mode);
         self
     }
+    #[doc = concat!("Set the optional `", "subnet_id", "` request field.")]
+    #[must_use]
+    pub fn subnet_id(mut self, subnet_id: uuid::Uuid) -> Self {
+        self.value.subnet_id = Some(subnet_id);
+        self
+    }
     #[doc = concat!("Set the optional `", "system_prompt", "` request field.")]
     #[must_use]
     pub fn system_prompt(mut self, system_prompt: String) -> Self {
         self.value.system_prompt = Some(system_prompt);
-        self
-    }
-    #[doc = concat!("Set the optional `", "vpc_subnet_id", "` request field.")]
-    #[must_use]
-    pub fn vpc_subnet_id(mut self, vpc_subnet_id: uuid::Uuid) -> Self {
-        self.value.vpc_subnet_id = Some(vpc_subnet_id);
         self
     }
     #[doc = concat!("Set the optional `", "workspace_mode", "` request field.")]
@@ -5168,16 +5037,16 @@ impl AsRef<str> for CreateAgentRequestPermissionsMode {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CreateAgentRequestNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl CreateAgentRequestNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -5707,14 +5576,14 @@ pub struct Application {
     pub description: Option<String>,
     ///Constraint: minimum=0, maximum=50
     pub desired_replicas: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub env: Option<EnvMap>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub elastic_ip_id: Option<Option<uuid::Uuid>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub env: Option<EnvMap>,
+    pub floating_ip_id: Option<Option<uuid::Uuid>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub health_check_path: Option<String>,
     pub id: uuid::Uuid,
@@ -5772,14 +5641,14 @@ pub struct Application {
     pub startup_probe: Option<Probe>,
     ///Current application lifecycle state.
     pub status: String,
-    pub type_id: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub vpc_subnet_id: Option<Option<uuid::Uuid>>,
+    pub subnet_id: Option<Option<uuid::Uuid>>,
+    pub type_id: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -5806,12 +5675,6 @@ pub struct Replica {
     ///Default ingress domain, if any.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_domain: Option<String>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub elastic_ip_id: Option<Option<uuid::Uuid>>,
     pub exec_ready: bool,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -5819,6 +5682,12 @@ pub struct Replica {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub exit_code: Option<Option<i64>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub floating_ip_id: Option<Option<uuid::Uuid>>,
     ///Replica or Pod identifier.
     pub id: uuid::Uuid,
     ///Container image reference.
@@ -5882,16 +5751,16 @@ pub struct Replica {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub stopped_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
-    ///Workload kind.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<ReplicaType>,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub vpc_subnet_id: Option<Option<uuid::Uuid>>,
+    pub subnet_id: Option<Option<uuid::Uuid>>,
+    ///Workload kind.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<ReplicaType>,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
@@ -5990,16 +5859,16 @@ impl AsRef<str> for ReplicaOnExit {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ReplicaNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl ReplicaNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -6291,16 +6160,16 @@ impl AsRef<str> for ApplicationOnExit {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ApplicationNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl ApplicationNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -6424,15 +6293,15 @@ pub struct Agent {
     pub default_domain: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    pub exec_ready: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extra_mounts: Option<Vec<VolumeMount>>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub elastic_ip_id: Option<Option<uuid::Uuid>>,
-    pub exec_ready: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub extra_mounts: Option<Vec<VolumeMount>>,
+    pub floating_ip_id: Option<Option<uuid::Uuid>>,
     pub harness_type: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub harness_url: Option<String>,
@@ -6487,16 +6356,16 @@ pub struct Agent {
     pub slug: String,
     pub status: String,
     pub storage_mode: AgentStorageMode,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub system_prompt: Option<String>,
-    pub type_id: String,
-    pub updated_at: chrono::DateTime<chrono::Utc>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
         deserialize_with = "tri_state_serde::deserialize"
     )]
-    pub vpc_subnet_id: Option<Option<uuid::Uuid>>,
+    pub subnet_id: Option<Option<uuid::Uuid>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub system_prompt: Option<String>,
+    pub type_id: String,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
     pub workspace_mode: AgentWorkspaceMode,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
@@ -6781,16 +6650,16 @@ impl AsRef<str> for AgentPermissionsMode {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum AgentNetworkMode {
     #[default]
-    #[serde(rename = "managed")]
-    Managed,
-    #[serde(rename = "vpc")]
-    Vpc,
+    #[serde(rename = "shared")]
+    Shared,
+    #[serde(rename = "private")]
+    Private,
 }
 impl AgentNetworkMode {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Managed => "managed",
-            Self::Vpc => "vpc",
+            Self::Shared => "shared",
+            Self::Private => "private",
         }
     }
 }
@@ -6964,6 +6833,53 @@ impl AsRef<str> for AddDatabaseNodeRequestRole {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AccessLogListResponse {
+    pub access_logs: Vec<AccessLogEntry>,
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct AccessLogEntry {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bytes_in: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bytes_out: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_ip: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hostname: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latency_ms: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub route_id: Option<Option<uuid::Uuid>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status_code: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upstream_ms: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_agent: Option<String>,
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct AgentSessionTokenRequest {
@@ -7199,6 +7115,21 @@ pub struct FlushDatabaseResponse {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct HttpRouteDnsVerifyResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cname_target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_txt: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub txt_host: Option<String>,
+    pub verified: bool,
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LogicalDatabaseDeleted {
     pub name: String,
     pub status: String,
@@ -7413,6 +7344,40 @@ pub struct RunCommandResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct StatusResponse {
     pub status: String,
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdateHttpRouteRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub force_https: Option<bool>,
+    ///Constraint: minimum=1, maximum=65535
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_port: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tls_mode: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub tls_secret_id: Option<Option<uuid::Uuid>>,
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UpdatePortForwardRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowed_cidrs: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    ///Constraint: minimum=1, maximum=65535
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_port: Option<i64>,
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,

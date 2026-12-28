@@ -638,7 +638,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-account"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-affiliate"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-assistant"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-audit"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -696,7 +696,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-auth"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-billing"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -727,7 +727,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-blockstorage"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-canopy"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-compute"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-dns"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -785,7 +785,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-eventbus"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -799,7 +799,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-fabric"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -814,7 +814,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-fleet"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-grove"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-iam"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -860,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-kyc"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -874,7 +874,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-location"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-mail"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -902,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-mail-webmail"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -917,7 +917,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-matchmaking"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -931,7 +931,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-membership"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -945,7 +945,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-moderation"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -959,7 +959,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-monitoring"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -973,7 +973,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-notification"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -987,7 +987,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-objectstorage"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1000,7 +1000,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-okdata"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1015,7 +1015,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-ping"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -1033,7 +1033,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-ping-public"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1048,7 +1048,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-privatelink"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1062,7 +1062,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-recommendation"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1076,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-run"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1092,7 +1092,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-sandbox"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1107,7 +1107,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-support"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -1122,7 +1122,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-swas"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1136,7 +1136,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-swas-legacy"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1151,7 +1151,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-vault"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -1165,7 +1165,7 @@ dependencies = [
 
 [[package]]
 name = "leaflow-webhooks"
-version = "1.224.0"
+version = "1.225.0"
 dependencies = [
  "chrono",
  "futures-util",
