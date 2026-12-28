@@ -25,6 +25,7 @@ members = [
     "moderation",
     "monitoring",
     "notification",
+    "objectstorage",
     "okdata",
     "ping",
     "ping/public",
@@ -40,7 +41,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.223.0"
+version = "1.224.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
