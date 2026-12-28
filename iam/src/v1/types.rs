@@ -140,14 +140,12 @@ pub struct ProjectResource {
     pub description: String,
     pub id: uuid::Uuid,
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub restrictions: Option<Vec<ProjectRestrictionResource>>,
+    pub restrictions: Vec<ProjectRestrictionResource>,
     ///The label naming the project in its address. It equals `id` until a custom slug is chosen. A custom slug does not change once set, and stays with the project after deletion
     ///Constraint: minLength=1, maxLength=36
     pub slug: String,
     ///`active` until deletion is requested; `deleting` while the resources under the project are being removed, when `deletion_requested_at` is set; `deleted` once removal has finished, when `deleted_at` is set
     pub status: ProjectResourceStatus,
-    pub traits: Vec<ProjectTraitResource>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 ///`active` until deletion is requested; `deleting` while the resources under the project are being removed, when `deletion_requested_at` is set; `deleted` once removal has finished, when `deleted_at` is set
@@ -250,43 +248,8 @@ pub struct MembershipResource {
     pub deletion_requested_at: Option<chrono::DateTime<chrono::Utc>>,
     pub grant: GrantResource,
     pub member: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub restrictions: Option<Vec<ProjectRestrictionResource>>,
-    pub traits: Vec<ProjectTraitResource>,
+    pub restrictions: Vec<ProjectRestrictionResource>,
     pub user_status: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ProjectTraitResource {
-    pub effect: ProjectTraitResourceEffect,
-    pub key: String,
-    pub reason: String,
-    pub value: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ProjectTraitResourceEffect {
-    #[default]
-    #[serde(rename = "NoWrite")]
-    NoWrite,
-    #[serde(rename = "NoAccess")]
-    NoAccess,
-}
-impl ProjectTraitResourceEffect {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::NoWrite => "NoWrite",
-            Self::NoAccess => "NoAccess",
-        }
-    }
-}
-impl ::std::fmt::Display for ProjectTraitResourceEffect {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ProjectTraitResourceEffect {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectRestrictionResource {
