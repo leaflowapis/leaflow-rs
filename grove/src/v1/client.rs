@@ -388,6 +388,11 @@ pub enum GetNodePoolApiError {
 pub enum GetPricingApiError {
     Default(Error),
 }
+///Typed error responses for `list-capabilities`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum ListCapabilitiesApiError {
+    Default(Error),
+}
 ///Typed error responses for `list-cluster-access-entries`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListClusterAccessEntriesApiError {
@@ -433,11 +438,6 @@ pub enum ListKubernetesVersionsApiError {
 pub enum ListNodePoolsApiError {
     Default(Error),
 }
-///Typed error responses for `list-node-specs`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListNodeSpecsApiError {
-    Default(Error),
-}
 ///Typed error responses for `list-nodes`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListNodesApiError {
@@ -446,11 +446,6 @@ pub enum ListNodesApiError {
 ///Typed error responses for `list-quotas`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ListQuotasApiError {
-    Default(Error),
-}
-///Typed error responses for `list-regions`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ListRegionsApiError {
     Default(Error),
 }
 ///Typed error responses for `replace-node`. One variant per declared non-2xx response.
@@ -1958,9 +1953,9 @@ impl HttpClient {
             }))
         }
     }
-    /// Get active regional pay-as-you-go pricing
+    /// Get active regional pay-as-you-go control-plane pricing
     ///
-    /// Returns active published Billing rate card unit prices for Leaflow Grove control planes, worker node specs, and CSI volume types.
+    /// Returns active published control-plane unit prices for Leaflow Grove. Worker instances, persistent volumes, snapshots, and load balancers are billed directly by Compute, Block Storage, and Fabric respectively.
     ///
     /// `GET /api/v1/pricing`
     pub async fn get_pricing(
@@ -2030,6 +2025,96 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(GetPricingApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// List regional Grove capabilities
+    ///
+    /// Returns regions where Leaflow Grove is enabled, enriched with regional defaults and wildcard API domain.
+    ///
+    /// `GET /api/v1/capabilities`
+    pub async fn list_capabilities(
+        &self,
+        page: Option<i64>,
+        page_size: Option<i64>,
+    ) -> Result<CapabilityListResponseBody, ApiOpError<ListCapabilitiesApiError>> {
+        let request_url = format!("{}{}", self.base_url, "/api/v1/capabilities");
+        let mut req = self.http_client.get(request_url);
+        {
+            let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = page {
+                query_params.push(("page".to_string(), v.to_string()));
+            }
+            if let Some(v) = page_size {
+                query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if !query_params.is_empty() {
+                req = req.query(&query_params);
+            }
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "200",
+                )),
+            }))
+        } else {
+            let typed: Option<ListCapabilitiesApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(ListCapabilitiesApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -2904,108 +2989,6 @@ impl HttpClient {
             }))
         }
     }
-    /// List sellable worker node specs
-    ///
-    /// Lists public worker node specifications available in a region or availability zone.
-    ///
-    /// `GET /api/v1/node-specs`
-    pub async fn list_node_specs(
-        &self,
-        region_id: Option<impl AsRef<str>>,
-        availability_zone_id: Option<impl AsRef<str>>,
-        category: Option<NodeSpecCategory>,
-        page: Option<i64>,
-        page_size: Option<i64>,
-    ) -> Result<NodeSpecListResponseBody, ApiOpError<ListNodeSpecsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/node-specs");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = region_id {
-                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = availability_zone_id {
-                query_params.push(("availability_zone_id".to_string(), v.as_ref().to_string()));
-            }
-            if let Some(v) = category {
-                query_params.push(("category".to_string(), v.to_string()));
-            }
-            if let Some(v) = page {
-                query_params.push(("page".to_string(), v.to_string()));
-            }
-            if let Some(v) = page_size {
-                query_params.push(("page_size".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListNodeSpecsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListNodeSpecsApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
     /// List cluster worker nodes
     ///
     /// Lists worker nodes in the cluster, optionally filtered by node pool or status.
@@ -3180,96 +3163,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(ListQuotasApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// List available Grove regions
-    ///
-    /// Returns regions where Leaflow Grove is available for cluster creation.
-    ///
-    /// `GET /api/v1/regions`
-    pub async fn list_regions(
-        &self,
-        page: Option<i64>,
-        page_size: Option<i64>,
-    ) -> Result<RegionListResponseBody, ApiOpError<ListRegionsApiError>> {
-        let request_url = format!("{}{}", self.base_url, "/api/v1/regions");
-        let mut req = self.http_client.get(request_url);
-        {
-            let mut query_params: Vec<(String, String)> = Vec::new();
-            if let Some(v) = page {
-                query_params.push(("page".to_string(), v.to_string()));
-            }
-            if let Some(v) = page_size {
-                query_params.push(("page_size".to_string(), v.to_string()));
-            }
-            if !query_params.is_empty() {
-                req = req.query(&query_params);
-            }
-        }
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ListRegionsApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ListRegionsApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

@@ -109,59 +109,6 @@ pub struct UpdateAccessEntryRequestBody {
     pub principal_name: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RegionListResponseBody {
-    pub items: Vec<RegionResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct RegionResource {
-    pub code: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_boot_disk_size_gib: Option<i64>,
-    ///Constraint: pattern=`^voltype_[0-9a-hjkmnp-tv-z]{26}$`
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub default_boot_volume_type_id: Option<Option<String>>,
-    pub default_pod_cidr: String,
-    pub default_service_cidr: String,
-    pub name: String,
-    pub region_id: RegionId,
-    pub status: RegionStatus,
-    pub wildcard_domain: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum RegionStatus {
-    #[default]
-    #[serde(rename = "available")]
-    Available,
-    #[serde(rename = "draining")]
-    Draining,
-    #[serde(rename = "disabled")]
-    Disabled,
-}
-impl RegionStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Available => "available",
-            Self::Draining => "draining",
-            Self::Disabled => "disabled",
-        }
-    }
-}
-impl ::std::fmt::Display for RegionStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for RegionStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QuotaListResponseBody {
     pub items: Vec<QuotaResource>,
 }
@@ -181,8 +128,6 @@ pub struct QuotaResource {
 pub struct PricingResponseBody {
     pub control_plane_rates: Vec<ControlPlaneRateItem>,
     pub currency: String,
-    pub load_balancer_rates: Vec<LoadBalancerRateItem>,
-    pub node_spec_rates: Vec<NodeSpecRateItem>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -190,108 +135,6 @@ pub struct PricingResponseBody {
     )]
     pub plan_id: Option<Option<uuid::Uuid>>,
     pub product_id: String,
-    pub volume_type_rates: Vec<VolumeTypeRateItem>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct VolumeTypeRateItem {
-    pub gib_hourly_amount: String,
-    pub gib_monthly_amount: String,
-    pub region_code: String,
-    pub region_id: RegionId,
-    pub unit_amount: String,
-    pub unit_quantity: String,
-    pub volume_type_id: String,
-    pub volume_type_name: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NodeSpecRateItem {
-    pub billing_spec_key: String,
-    pub hourly_amount: String,
-    pub node_spec_id: NodeSpecId,
-    pub region_code: String,
-    pub region_id: RegionId,
-    pub unit_amount: String,
-    pub unit_quantity: String,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NodeSpecListResponseBody {
-    pub items: Vec<NodeSpecResource>,
-    pub pagination: OffsetPagination,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct NodeSpecResource {
-    pub availability_zone_id: AvailabilityZoneId,
-    pub billing_spec_key: String,
-    pub category: NodeSpecCategory,
-    pub id: NodeSpecId,
-    pub max_pods: i64,
-    pub memory_mib: i64,
-    pub name: String,
-    pub region_id: RegionId,
-    pub root_disk_gib: i64,
-    pub sale_status: SaleStatus,
-    pub vcpus: i64,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SaleStatus {
-    #[default]
-    #[serde(rename = "on_sale")]
-    OnSale,
-    #[serde(rename = "sold_out")]
-    SoldOut,
-    #[serde(rename = "off_sale")]
-    OffSale,
-}
-impl SaleStatus {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::OnSale => "on_sale",
-            Self::SoldOut => "sold_out",
-            Self::OffSale => "off_sale",
-        }
-    }
-}
-impl ::std::fmt::Display for SaleStatus {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SaleStatus {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum NodeSpecCategory {
-    #[default]
-    #[serde(rename = "general")]
-    General,
-    #[serde(rename = "compute")]
-    Compute,
-    #[serde(rename = "memory")]
-    Memory,
-    #[serde(rename = "gpu")]
-    Gpu,
-}
-impl NodeSpecCategory {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::General => "general",
-            Self::Compute => "compute",
-            Self::Memory => "memory",
-            Self::Gpu => "gpu",
-        }
-    }
-}
-impl ::std::fmt::Display for NodeSpecCategory {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for NodeSpecCategory {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NodePoolListResponseBody {
@@ -301,7 +144,7 @@ pub struct NodePoolListResponseBody {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NodePoolResource {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub allowed_node_spec_ids: Option<Vec<NodeSpecId>>,
+    pub allowed_instance_type_ids: Option<Vec<InstanceTypeId>>,
     pub auto_repair: bool,
     pub availability_zone_id: AvailabilityZoneId,
     #[serde(
@@ -318,6 +161,7 @@ pub struct NodePoolResource {
     )]
     pub boot_disk_volume_type_id: Option<Option<String>>,
     pub cluster_id: ClusterId,
+    pub compute_instance_type_id: InstanceTypeId,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub current_count: i64,
     pub desired_count: i64,
@@ -327,7 +171,6 @@ pub struct NodePoolResource {
     pub min_count: i64,
     pub name: String,
     pub node_labels: NodePoolResourceNodeLabels,
-    pub node_spec_id: NodeSpecId,
     pub node_taints: Vec<NodeTaint>,
     pub provisioning_mode: ProvisioningMode,
     pub ready_count: i64,
@@ -396,6 +239,7 @@ pub struct NodeResource {
     )]
     pub boot_disk_size_gib: Option<Option<i64>>,
     pub cluster_id: ClusterId,
+    pub compute_instance_type_id: InstanceTypeId,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub id: NodeId,
     pub kubernetes_node_name: String,
@@ -413,14 +257,6 @@ pub struct NodeResource {
     )]
     pub network_ip: Option<Option<String>>,
     pub node_pool_id: NodePoolId,
-    pub node_spec_id: NodeSpecId,
-    ///Delegated per-node Pod CIDR (e.g. 10.244.0.0/26) when cluster uses VPC-native Pod IP routing (cilium_eni).
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        default,
-        deserialize_with = "tri_state_serde::deserialize"
-    )]
-    pub pod_cidr: Option<Option<String>>,
     pub status: NodeStatus,
     pub unschedulable: bool,
     pub updated_at: chrono::DateTime<chrono::Utc>,
@@ -468,41 +304,6 @@ impl AsRef<str> for NodeStatus {
 }
 pub type NodePoolId = String;
 pub type NodeId = String;
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct LoadBalancerRateItem {
-    pub hourly_amount: String,
-    pub mode: LoadBalancerMode,
-    pub region_code: String,
-    pub region_id: RegionId,
-    pub unit_amount: String,
-    pub unit_quantity: String,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum LoadBalancerMode {
-    #[default]
-    #[serde(rename = "public")]
-    Public,
-    #[serde(rename = "internal")]
-    Internal,
-}
-impl LoadBalancerMode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Public => "public",
-            Self::Internal => "internal",
-        }
-    }
-}
-impl ::std::fmt::Display for LoadBalancerMode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for LoadBalancerMode {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct KubernetesVersionListResponseBody {
     pub items: Vec<KubernetesVersionResource>,
@@ -777,7 +578,7 @@ pub struct CreateClusterRequestBody {
     ///Constraint: maxItems=64
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_server_allowed_cidrs: Option<Vec<String>>,
-    ///Provisions a dedicated private endpoint (Fabric VirtualIP + isolated L4 pass-through proxy) inside the cluster network. At least one of public or private access must be enabled.
+    ///Provisions a dedicated private endpoint inside the cluster network for worker and in-VPC API server access. At least one of public or private access must be enabled.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_server_private_access: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -803,14 +604,9 @@ pub struct CreateClusterRequestBody {
     ///Constraint: pattern=`^[a-z][a-z0-9-]{1,62}$`
     pub name: String,
     pub network_id: NetworkId,
-    ///Cluster Pod IPv4 CIDR for `cilium_overlay` and `cilium_eni` modes. In `grove_vpc` mode this is automatically derived from the primary `pod_subnet_ids` entry.
-    ///Constraint: maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pod_cidr: Option<String>,
-    ///One or more Fabric Subnet IDs inside `network_id` from which real VPC Pod IPv4 addresses are allocated. Required when `cni_type` is `grove_vpc`.
-    ///Constraint: maxItems=16
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pod_subnet_ids: Option<Vec<SubnetId>>,
+    ///One or more Fabric Subnet IDs inside `network_id` from which real VPC Pod IPv4 addresses are allocated.
+    ///Constraint: minItems=1, maxItems=16
+    pub pod_subnet_ids: Vec<SubnetId>,
     pub region_id: RegionId,
     ///Constraint: maxLength=64
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -823,6 +619,7 @@ impl CreateClusterRequestBody {
         initial_node_pool: InitialNodePoolInput,
         name: String,
         network_id: NetworkId,
+        pod_subnet_ids: Vec<SubnetId>,
         region_id: RegionId,
     ) -> Self {
         Self {
@@ -830,6 +627,7 @@ impl CreateClusterRequestBody {
             initial_node_pool,
             name,
             network_id,
+            pod_subnet_ids,
             region_id,
             api_server_allowed_cidrs: None,
             api_server_private_access: None,
@@ -841,8 +639,6 @@ impl CreateClusterRequestBody {
             description: None,
             kubernetes_version: None,
             labels: None,
-            pod_cidr: None,
-            pod_subnet_ids: None,
             service_cidr: None,
         }
     }
@@ -852,6 +648,7 @@ impl CreateClusterRequestBody {
         initial_node_pool: InitialNodePoolInput,
         name: String,
         network_id: NetworkId,
+        pod_subnet_ids: Vec<SubnetId>,
         region_id: RegionId,
     ) -> CreateClusterRequestBodyBuilder {
         CreateClusterRequestBodyBuilder::new(
@@ -859,6 +656,7 @@ impl CreateClusterRequestBody {
             initial_node_pool,
             name,
             network_id,
+            pod_subnet_ids,
             region_id,
         )
     }
@@ -876,6 +674,7 @@ impl CreateClusterRequestBodyBuilder {
         initial_node_pool: InitialNodePoolInput,
         name: String,
         network_id: NetworkId,
+        pod_subnet_ids: Vec<SubnetId>,
         region_id: RegionId,
     ) -> Self {
         Self {
@@ -884,6 +683,7 @@ impl CreateClusterRequestBodyBuilder {
                 initial_node_pool,
                 name,
                 network_id,
+                pod_subnet_ids,
                 region_id,
             ),
         }
@@ -958,18 +758,6 @@ impl CreateClusterRequestBodyBuilder {
         self.value.labels = Some(labels);
         self
     }
-    #[doc = concat!("Set the optional `", "pod_cidr", "` request field.")]
-    #[must_use]
-    pub fn pod_cidr(mut self, pod_cidr: String) -> Self {
-        self.value.pod_cidr = Some(pod_cidr);
-        self
-    }
-    #[doc = concat!("Set the optional `", "pod_subnet_ids", "` request field.")]
-    #[must_use]
-    pub fn pod_subnet_ids(mut self, pod_subnet_ids: Vec<SubnetId>) -> Self {
-        self.value.pod_subnet_ids = Some(pod_subnet_ids);
-        self
-    }
     #[doc = concat!("Set the optional `", "service_cidr", "` request field.")]
     #[must_use]
     pub fn service_cidr(mut self, service_cidr: String) -> Self {
@@ -992,7 +780,7 @@ pub struct CreateClusterRequestBodyLabels {
 pub struct InitialNodePoolInput {
     ///Constraint: maxItems=20
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub allowed_node_spec_ids: Option<Vec<NodeSpecId>>,
+    pub allowed_instance_type_ids: Option<Vec<InstanceTypeId>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_repair: Option<bool>,
     ///Constraint: minimum=20, maximum=2048
@@ -1001,6 +789,7 @@ pub struct InitialNodePoolInput {
     ///Constraint: pattern=`^voltype_[0-9a-hjkmnp-tv-z]{26}$`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub boot_disk_volume_type_id: Option<String>,
+    pub compute_instance_type_id: InstanceTypeId,
     ///Constraint: minimum=1, maximum=200
     pub desired_count: i64,
     ///Constraint: minimum=1, maximum=500
@@ -1013,7 +802,6 @@ pub struct InitialNodePoolInput {
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub node_labels: Option<InitialNodePoolInputNodeLabels>,
-    pub node_spec_id: NodeSpecId,
     ///Constraint: maxItems=20
     #[serde(skip_serializing_if = "Option::is_none")]
     pub node_taints: Option<Vec<NodeTaint>>,
@@ -1027,12 +815,12 @@ pub struct InitialNodePoolInput {
 }
 impl InitialNodePoolInput {
     /// Construct this request with every required wire field.
-    pub fn new(desired_count: i64, name: String, node_spec_id: NodeSpecId) -> Self {
+    pub fn new(compute_instance_type_id: InstanceTypeId, desired_count: i64, name: String) -> Self {
         Self {
+            compute_instance_type_id,
             desired_count,
             name,
-            node_spec_id,
-            allowed_node_spec_ids: None,
+            allowed_instance_type_ids: None,
             auto_repair: None,
             boot_disk_size_gib: None,
             boot_disk_volume_type_id: None,
@@ -1047,11 +835,11 @@ impl InitialNodePoolInput {
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(
+        compute_instance_type_id: InstanceTypeId,
         desired_count: i64,
         name: String,
-        node_spec_id: NodeSpecId,
     ) -> InitialNodePoolInputBuilder {
-        InitialNodePoolInputBuilder::new(desired_count, name, node_spec_id)
+        InitialNodePoolInputBuilder::new(compute_instance_type_id, desired_count, name)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1062,15 +850,20 @@ pub struct InitialNodePoolInputBuilder {
 }
 impl InitialNodePoolInputBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(desired_count: i64, name: String, node_spec_id: NodeSpecId) -> Self {
+    pub fn new(compute_instance_type_id: InstanceTypeId, desired_count: i64, name: String) -> Self {
         Self {
-            value: InitialNodePoolInput::new(desired_count, name, node_spec_id),
+            value: InitialNodePoolInput::new(compute_instance_type_id, desired_count, name),
         }
     }
-    #[doc = concat!("Set the optional `", "allowed_node_spec_ids", "` request field.")]
+    #[doc = concat!(
+        "Set the optional `", "allowed_instance_type_ids", "` request field."
+    )]
     #[must_use]
-    pub fn allowed_node_spec_ids(mut self, allowed_node_spec_ids: Vec<NodeSpecId>) -> Self {
-        self.value.allowed_node_spec_ids = Some(allowed_node_spec_ids);
+    pub fn allowed_instance_type_ids(
+        mut self,
+        allowed_instance_type_ids: Vec<InstanceTypeId>,
+    ) -> Self {
+        self.value.allowed_instance_type_ids = Some(allowed_instance_type_ids);
         self
     }
     #[doc = concat!("Set the optional `", "auto_repair", "` request field.")]
@@ -1211,7 +1004,7 @@ pub struct InitialNodePoolInputNodeLabels {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, String>,
 }
-pub type NodeSpecId = String;
+pub type InstanceTypeId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateAccessEntryRequestBody {
     pub access_role: ClusterAccessRole,
@@ -1487,9 +1280,7 @@ pub struct ClusterResource {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub oidc_issuer_url: Option<Option<String>>,
-    pub pod_cidr: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pod_subnet_ids: Option<Vec<SubnetId>>,
+    pub pod_subnet_ids: Vec<SubnetId>,
     pub ready_node_count: i64,
     pub region_id: RegionId,
     pub service_cidr: String,
@@ -1497,7 +1288,6 @@ pub struct ClusterResource {
     pub status_message: String,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
-pub type RegionId = String;
 pub type NetworkId = String;
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum ClusterStatus {
@@ -1581,18 +1371,12 @@ impl AsRef<str> for ControlPlaneTier {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CniType {
     #[default]
-    #[serde(rename = "cilium_overlay")]
-    CiliumOverlay,
-    #[serde(rename = "cilium_eni")]
-    CiliumEni,
     #[serde(rename = "grove_vpc")]
     GroveVpc,
 }
 impl CniType {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::CiliumOverlay => "cilium_overlay",
-            Self::CiliumEni => "cilium_eni",
             Self::GroveVpc => "grove_vpc",
         }
     }
@@ -1690,8 +1474,8 @@ pub enum ClusterEventResourceResourceType {
     NodePool,
     #[serde(rename = "node")]
     Node,
-    #[serde(rename = "endpoint_proxy")]
-    EndpointProxy,
+    #[serde(rename = "private_endpoint")]
+    PrivateEndpoint,
     #[serde(rename = "addon")]
     Addon,
     #[serde(rename = "volume")]
@@ -1703,7 +1487,7 @@ impl ClusterEventResourceResourceType {
             Self::Cluster => "cluster",
             Self::NodePool => "node_pool",
             Self::Node => "node",
-            Self::EndpointProxy => "endpoint_proxy",
+            Self::PrivateEndpoint => "private_endpoint",
             Self::Addon => "addon",
             Self::Volume => "volume",
         }
@@ -1720,6 +1504,59 @@ impl AsRef<str> for ClusterEventResourceResourceType {
     }
 }
 pub type ClusterEventId = String;
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CapabilityListResponseBody {
+    pub items: Vec<RegionCapabilityResource>,
+    pub pagination: OffsetPagination,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RegionCapabilityResource {
+    pub code: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_boot_disk_size_gib: Option<i64>,
+    ///Constraint: pattern=`^voltype_[0-9a-hjkmnp-tv-z]{26}$`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub default_boot_volume_type_id: Option<Option<String>>,
+    pub default_service_cidr: String,
+    pub name: String,
+    pub region_id: RegionId,
+    pub status: RegionCapabilityStatus,
+    pub wildcard_domain: String,
+}
+pub type RegionId = String;
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum RegionCapabilityStatus {
+    #[default]
+    #[serde(rename = "available")]
+    Available,
+    #[serde(rename = "draining")]
+    Draining,
+    #[serde(rename = "disabled")]
+    Disabled,
+}
+impl RegionCapabilityStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Available => "available",
+            Self::Draining => "draining",
+            Self::Disabled => "disabled",
+        }
+    }
+}
+impl ::std::fmt::Display for RegionCapabilityStatus {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for RegionCapabilityStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AddonListResponseBody {
     pub items: Vec<AddonResource>,
@@ -1778,8 +1615,6 @@ pub struct AddonResourceConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum AddonType {
     #[default]
-    #[serde(rename = "cilium")]
-    Cilium,
     #[serde(rename = "grove_cni")]
     GroveCni,
     #[serde(rename = "kube_proxy")]
@@ -1792,26 +1627,22 @@ pub enum AddonType {
     Csi,
     #[serde(rename = "ccm")]
     Ccm,
-    #[serde(rename = "hubble")]
-    Hubble,
+    #[serde(rename = "pod_identity")]
+    PodIdentity,
     #[serde(rename = "karpenter")]
     Karpenter,
-    #[serde(rename = "gateway_api")]
-    GatewayApi,
 }
 impl AddonType {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Cilium => "cilium",
             Self::GroveCni => "grove_cni",
             Self::KubeProxy => "kube_proxy",
             Self::Coredns => "coredns",
             Self::MetricsServer => "metrics_server",
             Self::Csi => "csi",
             Self::Ccm => "ccm",
-            Self::Hubble => "hubble",
+            Self::PodIdentity => "pod_identity",
             Self::Karpenter => "karpenter",
-            Self::GatewayApi => "gateway_api",
         }
     }
 }
