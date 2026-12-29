@@ -1194,6 +1194,11 @@ pub enum PortForwardPodApiError {
 pub enum PromoteDatabaseApiError {
     Default(Error),
 }
+///Typed error responses for `rebuild-database-node`. One variant per declared non-2xx response.
+#[derive(Debug, Clone)]
+pub enum RebuildDatabaseNodeApiError {
+    Default(Error),
+}
 ///Typed error responses for `remove-database-node`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum RemoveDatabaseNodeApiError {
@@ -12450,6 +12455,93 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(PromoteDatabaseApiError::Default(v));
+                        parse_error = None;
+                    }
+                    Err(e) => {
+                        typed = None;
+                        parse_error = Some(e.to_string());
+                    }
+                },
+            }
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed,
+                parse_error,
+            }))
+        }
+    }
+    /// Rebuild and rejoin a standby or read replica node
+    ///
+    /// Idempotently requests a rebuild of a standby or read_replica node from the current primary. Increments the node rebuild generation and returns immediately while the controller reconciles the Pod, engine clone, and replication configuration.
+    ///
+    /// `POST /api/v1/databases/{databaseId}/nodes/{nodeId}:rebuild`
+    pub async fn rebuild_database_node(
+        &self,
+        database_id: impl AsRef<str>,
+        node_id: impl AsRef<str>,
+    ) -> Result<DatabaseNode, ApiOpError<RebuildDatabaseNodeApiError>> {
+        let request_url = format!(
+            "{}{}",
+            self.base_url,
+            format!(
+                "/api/v1/databases/{}/nodes/{}:rebuild",
+                __pct_encode_path_segment(database_id.as_ref()),
+                __pct_encode_path_segment(node_id.as_ref())
+            )
+        );
+        let mut req = self.http_client.post(request_url);
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        if let Some(api_key) = &self.api_key {
+            req = req.bearer_auth(api_key);
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes =
+            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 202u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => Err(ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers: headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
+                })),
+            }
+        } else if status.is_success() {
+            Err(ApiOpError::Api(ApiError {
+                status: status_code,
+                headers,
+                body: body_text,
+                raw_body,
+                typed: None,
+                parse_error: Some(format!(
+                    "unexpected successful status {}; generated return type selects `{}`",
+                    status_code, "202",
+                )),
+            }))
+        } else {
+            let typed: Option<RebuildDatabaseNodeApiError>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => match serde_json::from_str::<Error>(&body_text) {
+                    Ok(v) => {
+                        typed = Some(RebuildDatabaseNodeApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {

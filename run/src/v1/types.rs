@@ -3019,6 +3019,8 @@ pub struct DatabaseNode {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_volume_type_id: Option<String>,
     pub id: uuid::Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_error: Option<String>,
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
