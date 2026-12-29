@@ -483,6 +483,7 @@ pub struct Port {
     ///Constraint: minimum=0
     pub qos_bandwidth_mbps: Option<i64>,
     pub region_id: RegionId,
+    ///Security groups attached to the port. Platform service-entry ports, such as load-balancer VIP ports, expose an empty list and are immutable through ordinary port operations.
     pub security_group_ids: Vec<SecurityGroupId>,
     pub status: PortStatus,
     pub subnet_id: Option<SubnetId>,

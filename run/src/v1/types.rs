@@ -918,6 +918,7 @@ pub struct PatchDatabaseRequest {
     pub ro_fallback_to_primary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ro_public_access: Option<bool>,
+    ///Optional replacement for user-selected security groups. Omit to keep the current selection; pass an empty list to restore the target network's default security group. Only valid when `network_mode` is `private`; platform-managed system groups are appended by the service.
     #[serde(
         skip_serializing_if = "Option::is_none",
         default,
@@ -2887,6 +2888,7 @@ pub struct Database {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ro_private_vip_address: Option<String>,
     pub ro_public_access: bool,
+    ///User-selected security groups for private networking. Empty when no explicit groups were selected; the network's default security group is applied automatically in that case. Platform-managed system groups are added by the service and are not listed here.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub security_group_ids: Option<Vec<String>>,
     pub slug: String,
@@ -3283,6 +3285,7 @@ pub struct CreateDatabaseRequest {
     pub ro_fallback_to_primary: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ro_public_access: Option<bool>,
+    ///Optional security groups for private networking. Only valid when `network_mode` is `private`. When omitted or empty, the network's default security group is applied automatically; platform-managed system groups are appended by the service.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub security_group_ids: Option<Vec<String>>,
     ///Constraint: maxLength=63

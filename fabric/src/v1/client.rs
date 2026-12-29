@@ -2615,9 +2615,9 @@ impl HttpClient {
     }
     /// Create a security group rule
     ///
-    /// Adds an immutable firewall rule to the security group. Duplicate semantic rules are refused (`0.0.0.0/0`, `::/0`,
-    /// and an omitted remote prefix are equivalent). Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when the security
-    /// group has a non-null `controller_type`.
+    /// Adds an immutable firewall rule to the security group. Rule creation is idempotent: repeating a request with
+    /// the same rule attributes returns the existing rule without creating a duplicate. Refused with 409
+    /// `FABRIC_RESOURCE_CONTROLLED` when the security group has a non-null `controller_type`.
     ///
     /// `POST /api/v1/security-groups/{securityGroupId}/rules`
     pub async fn create_security_group_rule(
@@ -8360,6 +8360,8 @@ impl HttpClient {
     ///
     /// Declaratively replaces the complete set of security groups attached to the port (one to five groups belonging
     /// to the port's network). Refused with 409 `FABRIC_RESOURCE_CONTROLLED` when `controller_type` is non-null.
+    /// Platform service-entry ports, such as load-balancer VIP ports, are immutable through ordinary port operations
+    /// and are refused with 409 `FABRIC_SYSTEM_PORT_IMMUTABLE`.
     ///
     /// `PUT /api/v1/ports/{portId}/security-groups`
     pub async fn replace_port_security_groups(
