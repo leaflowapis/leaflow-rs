@@ -415,3 +415,13 @@ impl CreateAccessKeyRequestBodyBuilder {
         self.value
     }
 }
+///Short-lived authorization for the regional file endpoint.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FileSession {
+    ///HTTPS regional file endpoint.
+    pub endpoint: String,
+    ///Expiration time.
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    ///Bearer credential for the requested operations.
+    pub token: String,
+}
