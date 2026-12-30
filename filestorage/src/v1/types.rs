@@ -95,6 +95,80 @@ impl AsRef<str> for MountTargetStatus {
 ///File Store mount target TypeID. UUID text is not accepted.
 pub type MountTargetId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct IssueMountSessionBody {
+    pub access_point_id: AccessPointId,
+    ///PEM encoded P-256 PKCS#10 signing request.
+    ///Constraint: maxLength=8192
+    pub certificate_request: String,
+    pub read_only: bool,
+    ///Supply only when renewing a session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
+    ///Workload reference for auditing. Authorization comes from the authenticated caller.
+    ///Constraint: minLength=1, maxLength=256
+    pub subject: String,
+}
+impl IssueMountSessionBody {
+    /// Construct this request with every required wire field.
+    pub fn new(
+        access_point_id: AccessPointId,
+        certificate_request: String,
+        read_only: bool,
+        subject: String,
+    ) -> Self {
+        Self {
+            access_point_id,
+            certificate_request,
+            read_only,
+            subject,
+            session_id: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(
+        access_point_id: AccessPointId,
+        certificate_request: String,
+        read_only: bool,
+        subject: String,
+    ) -> IssueMountSessionBodyBuilder {
+        IssueMountSessionBodyBuilder::new(access_point_id, certificate_request, read_only, subject)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct IssueMountSessionBodyBuilder {
+    value: IssueMountSessionBody,
+}
+impl IssueMountSessionBodyBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(
+        access_point_id: AccessPointId,
+        certificate_request: String,
+        read_only: bool,
+        subject: String,
+    ) -> Self {
+        Self {
+            value: IssueMountSessionBody::new(
+                access_point_id,
+                certificate_request,
+                read_only,
+                subject,
+            ),
+        }
+    }
+    #[doc = concat!("Set the optional `", "session_id", "` request field.")]
+    #[must_use]
+    pub fn session_id(mut self, session_id: String) -> Self {
+        self.value.session_id = Some(session_id);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> IssueMountSessionBody {
+        self.value
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FileSystemListResponseBody {
     pub items: Vec<FileSystemResource>,
     pub pagination: OffsetPagination,
@@ -488,6 +562,19 @@ pub struct FileSession {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference_price: Option<String>,
     pub token: String,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct MountSession {
+    pub address: String,
+    pub binding_id: String,
+    pub binding_revision: i64,
+    pub certificate: String,
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    pub export_path: String,
+    pub id: String,
+    pub renew_at: chrono::DateTime<chrono::Utc>,
+    pub sequence: i64,
+    pub server_name: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateFileSystemRequestBody {
