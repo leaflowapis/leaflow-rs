@@ -304,6 +304,42 @@ impl CreateFileSystemRequestBodyBuilder {
 ///Canonical Region TypeID from Location. UUID text is not accepted.
 pub type RegionId = String;
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CreateFileSessionBody {
+    pub operation: CreateFileSessionBodyOperation,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CreateFileSessionBodyOperation {
+    #[default]
+    #[serde(rename = "browse")]
+    Browse,
+    #[serde(rename = "download")]
+    Download,
+    #[serde(rename = "write")]
+    Write,
+    #[serde(rename = "delete")]
+    Delete,
+}
+impl CreateFileSessionBodyOperation {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Browse => "browse",
+            Self::Download => "download",
+            Self::Write => "write",
+            Self::Delete => "delete",
+        }
+    }
+}
+impl ::std::fmt::Display for CreateFileSessionBodyOperation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CreateFileSessionBodyOperation {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AccessPointListResponseBody {
     pub items: Vec<AccessPointResource>,
     pub pagination: OffsetPagination,
@@ -441,6 +477,17 @@ impl CreateAccessPointRequestBodyBuilder {
     pub fn build(self) -> CreateAccessPointRequestBody {
         self.value
     }
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FileSession {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    pub endpoint: String,
+    pub expires_at: chrono::DateTime<chrono::Utc>,
+    ///Current reference amount for one GiB of public download traffic.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reference_price: Option<String>,
+    pub token: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct UpdateFileSystemRequestBody {
