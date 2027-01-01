@@ -333,11 +333,6 @@ pub enum DisableSandboxApiError {
 pub enum EnableSandboxApiError {
     Default(Error),
 }
-///Typed error responses for `exec-sandbox-command`. One variant per declared non-2xx response.
-#[derive(Debug, Clone)]
-pub enum ExecSandboxCommandApiError {
-    Default(Error),
-}
 ///Typed error responses for `extend-sandbox`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
 pub enum ExtendSandboxApiError {
@@ -429,10 +424,10 @@ pub enum RevokeApiKeyApiError {
     Default(Error),
 }
 impl HttpClient {
-    /// Create a project Sandbox API key
+    /// Create a Sandbox API key for one region
     ///
-    /// Creates a new API key for the E2B-compatible regional API. The plaintext `secret` is
-    /// returned only once in this creation response and cannot be retrieved again.
+    /// Use the selected region's `id` from `GET /api/v1/regions`. Save the returned `secret`
+    /// at creation time. For E2B clients, pair it with the same region's `domain` as `E2B_DOMAIN`.
     ///
     /// `POST /api/v1/api-keys`
     pub async fn create_api_key(
@@ -897,17 +892,10 @@ impl HttpClient {
     /// `POST /api/v1/enablement`
     pub async fn enable_sandbox(
         &self,
-        request: Option<EnableSandboxRequest>,
     ) -> Result<EnablementResource, ApiOpError<EnableSandboxApiError>> {
         let request_url = format!("{}{}", self.base_url, "/api/v1/enablement");
         let mut req = self.http_client.post(request_url);
-        if let Some(request) = request {
-            req = req
-                .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-                .header("content-type", "application/json");
-        } else {
-            req = req.header(reqwest::header::CONTENT_LENGTH, "0");
-        }
+        req = req.header(reqwest::header::CONTENT_LENGTH, "0");
         if let Some(api_key) = &self.api_key {
             req = req.bearer_auth(api_key);
         }
@@ -956,96 +944,6 @@ impl HttpClient {
                 _ => match serde_json::from_str::<Error>(&body_text) {
                     Ok(v) => {
                         typed = Some(EnableSandboxApiError::Default(v));
-                        parse_error = None;
-                    }
-                    Err(e) => {
-                        typed = None;
-                        parse_error = Some(e.to_string());
-                    }
-                },
-            }
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed,
-                parse_error,
-            }))
-        }
-    }
-    /// Execute a bounded non-interactive command inside a running sandbox
-    ///
-    /// Convenience endpoint for quick console verification and non-interactive commands. Execution
-    /// timeout is capped at 60 seconds and combined stdout/stderr output is truncated at 1 MiB.
-    /// Command arguments and output are never written to audit or service logs.
-    ///
-    /// `POST /api/v1/sandboxes/{sandboxId}:exec`
-    pub async fn exec_sandbox_command(
-        &self,
-        sandbox_id: impl AsRef<str>,
-        request: ExecSandboxRequest,
-    ) -> Result<ExecSandboxResponse, ApiOpError<ExecSandboxCommandApiError>> {
-        let request_url = format!(
-            "{}{}",
-            self.base_url,
-            format!(
-                "/api/v1/sandboxes/{}:exec",
-                __pct_encode_path_segment(sandbox_id.as_ref())
-            )
-        );
-        let mut req = self.http_client.post(request_url);
-        req = req
-            .body(serde_json::to_vec(&request).map_err(HttpError::serialization_error)?)
-            .header("content-type", "application/json");
-        if let Some(api_key) = &self.api_key {
-            req = req.bearer_auth(api_key);
-        }
-        for (name, value) in &self.custom_headers {
-            if !name.eq_ignore_ascii_case("accept") {
-                req = req.header(name, value);
-            }
-        }
-        req = req.header(reqwest::header::ACCEPT, "application/json");
-        let response = req.send().await?;
-        let status = response.status();
-        let status_code = status.as_u16();
-        let headers = response.headers().clone();
-        let body_bytes =
-            __read_bounded_response_body(response, self.max_response_body_bytes).await?;
-        let raw_body = body_bytes;
-        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
-        if false || status_code == 200u16 {
-            match serde_json::from_str(&body_text) {
-                Ok(body) => Ok(body),
-                Err(e) => Err(ApiOpError::Api(ApiError {
-                    status: status_code,
-                    headers: headers,
-                    body: body_text,
-                    raw_body,
-                    typed: None,
-                    parse_error: Some(format!("failed to deserialize 2xx response body: {}", e)),
-                })),
-            }
-        } else if status.is_success() {
-            Err(ApiOpError::Api(ApiError {
-                status: status_code,
-                headers,
-                body: body_text,
-                raw_body,
-                typed: None,
-                parse_error: Some(format!(
-                    "unexpected successful status {}; generated return type selects `{}`",
-                    status_code, "200",
-                )),
-            }))
-        } else {
-            let typed: Option<ExecSandboxCommandApiError>;
-            let parse_error: Option<String>;
-            match status_code {
-                _ => match serde_json::from_str::<Error>(&body_text) {
-                    Ok(v) => {
-                        typed = Some(ExecSandboxCommandApiError::Default(v));
                         parse_error = None;
                     }
                     Err(e) => {
@@ -1742,8 +1640,8 @@ impl HttpClient {
     }
     /// Issue a short-lived sandbox data-plane access token
     ///
-    /// Mints a short-lived signed ticket bound to this project, region, sandbox, and optional port
-    /// allow-list for direct browser or client access to exposed sandbox services.
+    /// Mints a short-lived signed ticket bound to this project, region, sandbox, and a single purpose.
+    /// Send only this ticket to the regional endpoint. Port restrictions apply to traffic tickets.
     ///
     /// `POST /api/v1/sandboxes/{sandboxId}:issueAccessToken`
     pub async fn issue_sandbox_access_token(
@@ -1835,10 +1733,14 @@ impl HttpClient {
     }
     /// List project Sandbox API keys
     ///
+    /// Filter by `region_id` to list keys for one region. Omit it to include all regions.
+    ///
     /// `GET /api/v1/api-keys`
     pub async fn list_api_keys(
         &self,
+        region_id: Option<impl AsRef<str>>,
         status: Option<ApiKeyStatus>,
+        q: Option<impl AsRef<str>>,
         page: Option<i64>,
         page_size: Option<i64>,
     ) -> Result<ApiKeyListResponse, ApiOpError<ListApiKeysApiError>> {
@@ -1846,8 +1748,14 @@ impl HttpClient {
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = region_id {
+                query_params.push(("region_id".to_string(), v.as_ref().to_string()));
+            }
             if let Some(v) = status {
                 query_params.push(("status".to_string(), v.to_string()));
+            }
+            if let Some(v) = q {
+                query_params.push(("q".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = page {
                 query_params.push(("page".to_string(), v.to_string()));

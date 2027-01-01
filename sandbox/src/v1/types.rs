@@ -136,14 +136,36 @@ pub struct Template {
     pub latest_build_id: Option<String>,
     ///Status of the most recent build independent of the currently active build.
     pub latest_build_status: Option<TemplateStatus>,
+    ///Maximum memory in MiB, from memory_mib to four times that value in 128 MiB steps. Omit for fixed memory.
+    ///Constraint: minimum=256, maximum=65536
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_memory_mib: Option<i64>,
+    ///Maximum vCPUs, at least vcpu and either 1 or even. Omit for fixed CPU sizing.
+    ///Constraint: minimum=1, maximum=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_vcpu: Option<i32>,
     ///Constraint: minimum=128
     pub memory_mib: i64,
     pub project_id: Option<uuid::Uuid>,
     pub readiness_path: Option<String>,
     pub readiness_port: Option<i32>,
+    ///Optional command used to check template readiness.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub ready_command: Option<Option<String>>,
     pub region_code: String,
     pub region_id: String,
     pub source_image: String,
+    ///Optional command executed when the sandbox starts.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub start_command: Option<Option<String>>,
     pub status: TemplateStatus,
     pub updated_at: chrono::DateTime<chrono::Utc>,
     ///Constraint: minimum=1
@@ -220,6 +242,9 @@ pub struct SandboxAccessTokenResource {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SandboxAccessToken {
+    ///Regional runtime API origin for this sandbox.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<url::Url>,
     pub expires_at: chrono::DateTime<chrono::Utc>,
     ///Hostname pattern for exposed ports (for example, `{port}-sbx-....sandbox.onleaflow.cloud`).
     pub host_template: String,
@@ -231,10 +256,13 @@ pub struct Sandbox {
     pub created_at: chrono::DateTime<chrono::Utc>,
     ///Constraint: minimum=1
     pub disk_gib: i64,
-    pub e2b_api_url: url::Url,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
     pub egress_policy: EgressPolicy,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<url::Url>,
     pub expires_at: Option<chrono::DateTime<chrono::Utc>>,
-    ///TCP ports exposed on this sandbox's public hostname (https://<port>-<sandbox_id>.<sandbox_domain>), snapshotted from the template at creation time.
+    ///TCP ports exposed on this sandbox's public hostname (https://<port>-<sandbox_id>.<domain>), snapshotted from the template at creation time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exposed_ports: Option<Vec<i32>>,
     ///Constraint: pattern=`^sbx-[0-9a-hjkmnp-tv-z]{26}$`
@@ -250,10 +278,15 @@ pub struct Sandbox {
     pub project_id: uuid::Uuid,
     pub region_code: String,
     pub region_id: String,
-    pub sandbox_domain: String,
     pub started_at: Option<chrono::DateTime<chrono::Utc>>,
     pub status: SandboxStatus,
-    pub stop_reason: Option<SandboxStopReason>,
+    /**Why the sandbox stopped. Common values include `user_killed`, `timeout`,
+    `idle_timeout`, `max_lifetime`, `quota_exceeded`, `billing_suspended`,
+    `billing_terminated`, `admin_terminated`, `project_deleted`, `reconciled`,
+    `node_failed`, `create_failed`, `template_build_missing`, and `no_capacity`.
+    Operator terminations may include a detail suffix, for example
+    `admin_terminated:<reason>`.*/
+    pub stop_reason: Option<String>,
     pub stopped_at: Option<chrono::DateTime<chrono::Utc>>,
     pub template_alias: String,
     pub template_id: String,
@@ -262,53 +295,6 @@ pub struct Sandbox {
     pub updated_at: chrono::DateTime<chrono::Utc>,
     ///Constraint: minimum=1
     pub vcpu: i32,
-}
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum SandboxStopReason {
-    #[default]
-    #[serde(rename = "user_killed")]
-    UserKilled,
-    #[serde(rename = "timeout")]
-    Timeout,
-    #[serde(rename = "idle_timeout")]
-    IdleTimeout,
-    #[serde(rename = "max_lifetime")]
-    MaxLifetime,
-    #[serde(rename = "quota_exceeded")]
-    QuotaExceeded,
-    #[serde(rename = "billing_suspended")]
-    BillingSuspended,
-    #[serde(rename = "admin_terminated")]
-    AdminTerminated,
-    #[serde(rename = "node_failed")]
-    NodeFailed,
-    #[serde(rename = "create_failed")]
-    CreateFailed,
-}
-impl SandboxStopReason {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::UserKilled => "user_killed",
-            Self::Timeout => "timeout",
-            Self::IdleTimeout => "idle_timeout",
-            Self::MaxLifetime => "max_lifetime",
-            Self::QuotaExceeded => "quota_exceeded",
-            Self::BillingSuspended => "billing_suspended",
-            Self::AdminTerminated => "admin_terminated",
-            Self::NodeFailed => "node_failed",
-            Self::CreateFailed => "create_failed",
-        }
-    }
-}
-impl ::std::fmt::Display for SandboxStopReason {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for SandboxStopReason {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum SandboxStatus {
@@ -375,17 +361,19 @@ pub struct Region {
     pub country_code: String,
     ///Constraint: minimum=60
     pub default_idle_timeout_seconds: i32,
-    ///Base URL for E2B SDK and direct regional sandbox API calls.
-    pub e2b_api_url: url::Url,
-    ///Compute region identifier (`region_...`).
+    ///Bare host for `E2B_DOMAIN` and exposed ports (`{port}-{sandboxId}.{domain}`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    ///Regional runtime base URL (`https://api.{domain}`) for direct HTTP requests.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<url::Url>,
+    ///Region identifier (`region_...`) used when creating a Sandbox API key.
     pub id: String,
     ///Constraint: minimum=60
     pub max_lifetime_seconds: i32,
     pub name: String,
     ///Constraint: minimum=300
     pub paused_retention_seconds: i32,
-    ///Dedicated domain used for exposed sandbox ports (`{port}-{sandboxId}.{sandbox_domain}`).
-    pub sandbox_domain: String,
     pub status: RegionStatus,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -393,8 +381,8 @@ pub enum RegionStatus {
     #[default]
     #[serde(rename = "available")]
     Available,
-    #[serde(rename = "maintenance")]
-    Maintenance,
+    #[serde(rename = "draining")]
+    Draining,
     #[serde(rename = "unavailable")]
     Unavailable,
 }
@@ -402,7 +390,7 @@ impl RegionStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Available => "available",
-            Self::Maintenance => "maintenance",
+            Self::Draining => "draining",
             Self::Unavailable => "unavailable",
         }
     }
@@ -413,6 +401,48 @@ impl ::std::fmt::Display for RegionStatus {
     }
 }
 impl AsRef<str> for RegionStatus {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct IssueSandboxAccessTokenRequest {
+    ///Constraint: maxItems=16
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ports: Option<Vec<i32>>,
+    ///Authorize application traffic, read-only file access or command execution.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub purpose: Option<IssueSandboxAccessTokenRequestPurpose>,
+    ///Constraint: minimum=10, maximum=300
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ttl_seconds: Option<i32>,
+}
+///Authorize application traffic, read-only file access or command execution.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum IssueSandboxAccessTokenRequestPurpose {
+    #[default]
+    #[serde(rename = "traffic")]
+    Traffic,
+    #[serde(rename = "files")]
+    Files,
+    #[serde(rename = "exec")]
+    Exec,
+}
+impl IssueSandboxAccessTokenRequestPurpose {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Traffic => "traffic",
+            Self::Files => "files",
+            Self::Exec => "exec",
+        }
+    }
+}
+impl ::std::fmt::Display for IssueSandboxAccessTokenRequestPurpose {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for IssueSandboxAccessTokenRequestPurpose {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -579,6 +609,14 @@ pub struct CreateTemplateRequest {
     ///Constraint: maxItems=16
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exposed_ports: Option<Vec<i32>>,
+    ///Maximum memory in MiB, from memory_mib to four times that value in 128 MiB steps. Omit for fixed memory.
+    ///Constraint: minimum=256, maximum=32768
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_memory_mib: Option<i64>,
+    ///Maximum vCPUs, at least vcpu and either 1 or even. Omit for fixed CPU sizing.
+    ///Constraint: minimum=1, maximum=16
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_vcpu: Option<i32>,
     ///Constraint: minimum=256, maximum=32768
     pub memory_mib: i64,
     ///Constraint: maxLength=256
@@ -595,6 +633,14 @@ pub struct CreateTemplateRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub readiness_port: Option<Option<i32>>,
+    ///Optional command used to check template readiness.
+    ///Constraint: maxLength=2048
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub ready_command: Option<Option<String>>,
     ///Constraint: minLength=1, maxLength=64
     pub region_id: String,
     ///Optional ephemeral private OCI registry password or token; never persisted or logged.
@@ -607,6 +653,14 @@ pub struct CreateTemplateRequest {
     pub registry_username: Option<String>,
     ///Constraint: minLength=3, maxLength=512
     pub source_image: String,
+    ///Optional command executed when the sandbox starts.
+    ///Constraint: maxLength=2048
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub start_command: Option<Option<String>>,
     ///Constraint: minimum=1, maximum=16
     pub vcpu: i32,
 }
@@ -631,10 +685,14 @@ impl CreateTemplateRequest {
             dns_servers: None,
             egress_policy: None,
             exposed_ports: None,
+            max_memory_mib: None,
+            max_vcpu: None,
             readiness_path: None,
             readiness_port: None,
+            ready_command: None,
             registry_password: None,
             registry_username: None,
+            start_command: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -707,6 +765,18 @@ impl CreateTemplateRequestBuilder {
         self.value.exposed_ports = Some(exposed_ports);
         self
     }
+    #[doc = concat!("Set the optional `", "max_memory_mib", "` request field.")]
+    #[must_use]
+    pub fn max_memory_mib(mut self, max_memory_mib: i64) -> Self {
+        self.value.max_memory_mib = Some(max_memory_mib);
+        self
+    }
+    #[doc = concat!("Set the optional `", "max_vcpu", "` request field.")]
+    #[must_use]
+    pub fn max_vcpu(mut self, max_vcpu: i32) -> Self {
+        self.value.max_vcpu = Some(max_vcpu);
+        self
+    }
     #[doc = concat!(
         "Set the optional nullable `", "readiness_path", "` request field to a value."
     )]
@@ -755,6 +825,28 @@ impl CreateTemplateRequestBuilder {
         self.value.readiness_port = None;
         self
     }
+    #[doc = concat!(
+        "Set the optional nullable `", "ready_command", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn ready_command(mut self, ready_command: String) -> Self {
+        self.value.ready_command = Some(Some(ready_command));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "ready_command", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn ready_command_null(mut self) -> Self {
+        self.value.ready_command = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "ready_command", "` request field.")]
+    #[must_use]
+    pub fn ready_command_absent(mut self) -> Self {
+        self.value.ready_command = None;
+        self
+    }
     #[doc = concat!("Set the optional `", "registry_password", "` request field.")]
     #[must_use]
     pub fn registry_password(mut self, registry_password: String) -> Self {
@@ -765,6 +857,28 @@ impl CreateTemplateRequestBuilder {
     #[must_use]
     pub fn registry_username(mut self, registry_username: String) -> Self {
         self.value.registry_username = Some(registry_username);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "start_command", "` request field to a value."
+    )]
+    #[must_use]
+    pub fn start_command(mut self, start_command: String) -> Self {
+        self.value.start_command = Some(Some(start_command));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "start_command", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn start_command_null(mut self) -> Self {
+        self.value.start_command = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "start_command", "` request field.")]
+    #[must_use]
+    pub fn start_command_absent(mut self) -> Self {
+        self.value.start_command = None;
         self
     }
     /// Finish building the request model.
@@ -782,6 +896,10 @@ pub struct CreateSandboxRequest {
     ///Constraint: minimum=60, maximum=86400
     #[serde(skip_serializing_if = "Option::is_none")]
     pub idle_timeout_seconds: Option<i32>,
+    ///Total memory in MiB. Defaults to the template value and can grow in 128 MiB steps up to the template maximum.
+    ///Constraint: minimum=256, maximum=65536
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory_mib: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<CreateSandboxRequestMetadata>,
     ///Target region identifier (`region_...`).
@@ -793,6 +911,10 @@ pub struct CreateSandboxRequest {
     ///Constraint: minimum=10, maximum=86400
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout_seconds: Option<i32>,
+    ///Online vCPUs. Defaults to the template value. A fixed template accepts only its default.
+    ///Constraint: minimum=1, maximum=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vcpu: Option<i32>,
 }
 impl CreateSandboxRequest {
     /// Construct this request with every required wire field.
@@ -803,8 +925,10 @@ impl CreateSandboxRequest {
             egress_policy: None,
             env_vars: None,
             idle_timeout_seconds: None,
+            memory_mib: None,
             metadata: None,
             timeout_seconds: None,
+            vcpu: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -843,6 +967,12 @@ impl CreateSandboxRequestBuilder {
         self.value.idle_timeout_seconds = Some(idle_timeout_seconds);
         self
     }
+    #[doc = concat!("Set the optional `", "memory_mib", "` request field.")]
+    #[must_use]
+    pub fn memory_mib(mut self, memory_mib: i64) -> Self {
+        self.value.memory_mib = Some(memory_mib);
+        self
+    }
     #[doc = concat!("Set the optional `", "metadata", "` request field.")]
     #[must_use]
     pub fn metadata(mut self, metadata: CreateSandboxRequestMetadata) -> Self {
@@ -853,6 +983,12 @@ impl CreateSandboxRequestBuilder {
     #[must_use]
     pub fn timeout_seconds(mut self, timeout_seconds: i32) -> Self {
         self.value.timeout_seconds = Some(timeout_seconds);
+        self
+    }
+    #[doc = concat!("Set the optional `", "vcpu", "` request field.")]
+    #[must_use]
+    pub fn vcpu(mut self, vcpu: i32) -> Self {
+        self.value.vcpu = Some(vcpu);
         self
     }
     /// Finish building the request model.
@@ -904,7 +1040,7 @@ impl AsRef<str> for EgressPolicy {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateApiKeyResponse {
     pub api_key: ApiKey,
-    ///Full API key secret (`sbx_live_...`). Returned only at creation time.
+    ///One-time secret for `E2B_API_KEY` or the regional `X-API-Key` header.
     pub secret: String,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -938,6 +1074,9 @@ pub struct ApiKey {
     pub last_used_at: Option<chrono::DateTime<chrono::Utc>>,
     pub name: String,
     pub project_id: uuid::Uuid,
+    ///Immutable Region.id for this key. A missing value does not grant cross-region access.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_id: Option<String>,
     pub revoked_at: Option<chrono::DateTime<chrono::Utc>>,
     pub status: ApiKeyStatus,
 }
@@ -977,18 +1116,22 @@ pub struct CreateApiKeyRequest {
     pub expires_at: Option<Option<chrono::DateTime<chrono::Utc>>>,
     ///Constraint: minLength=1, maxLength=80
     pub name: String,
+    ///Selected Region.id (`region_...`). The binding cannot be changed.
+    ///Constraint: minLength=1, maxLength=64, pattern=`\S`
+    pub region_id: String,
 }
 impl CreateApiKeyRequest {
     /// Construct this request with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, region_id: String) -> Self {
         Self {
             name,
+            region_id,
             expires_at: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String) -> CreateApiKeyRequestBuilder {
-        CreateApiKeyRequestBuilder::new(name)
+    pub fn builder(name: String, region_id: String) -> CreateApiKeyRequestBuilder {
+        CreateApiKeyRequestBuilder::new(name, region_id)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -999,9 +1142,9 @@ pub struct CreateApiKeyRequestBuilder {
 }
 impl CreateApiKeyRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(name: String) -> Self {
+    pub fn new(name: String, region_id: String) -> Self {
         Self {
-            value: CreateApiKeyRequest::new(name),
+            value: CreateApiKeyRequest::new(name, region_id),
         }
     }
     #[doc = concat!(
@@ -1031,100 +1174,10 @@ impl CreateApiKeyRequestBuilder {
         self.value
     }
 }
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct EnableSandboxRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cancel_url: Option<url::Url>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub return_url: Option<url::Url>,
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ExecSandboxRequest {
-    ///Constraint: minLength=1, maxLength=8192
-    pub command: String,
-    ///Constraint: maxLength=512
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cwd: Option<String>,
-    ///Constraint: minimum=1, maximum=60
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub timeout_seconds: Option<i32>,
-    ///Optional POSIX username to execute the command as (e.g., user or root). Defaults to user when omitted.
-    ///Constraint: maxLength=32, pattern=`^[a-z_][a-z0-9_-]{0,31}$`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user: Option<String>,
-}
-impl ExecSandboxRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(command: String) -> Self {
-        Self {
-            command,
-            cwd: None,
-            timeout_seconds: None,
-            user: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(command: String) -> ExecSandboxRequestBuilder {
-        ExecSandboxRequestBuilder::new(command)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct ExecSandboxRequestBuilder {
-    value: ExecSandboxRequest,
-}
-impl ExecSandboxRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(command: String) -> Self {
-        Self {
-            value: ExecSandboxRequest::new(command),
-        }
-    }
-    #[doc = concat!("Set the optional `", "cwd", "` request field.")]
-    #[must_use]
-    pub fn cwd(mut self, cwd: String) -> Self {
-        self.value.cwd = Some(cwd);
-        self
-    }
-    #[doc = concat!("Set the optional `", "timeout_seconds", "` request field.")]
-    #[must_use]
-    pub fn timeout_seconds(mut self, timeout_seconds: i32) -> Self {
-        self.value.timeout_seconds = Some(timeout_seconds);
-        self
-    }
-    #[doc = concat!("Set the optional `", "user", "` request field.")]
-    #[must_use]
-    pub fn user(mut self, user: String) -> Self {
-        self.value.user = Some(user);
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> ExecSandboxRequest {
-        self.value
-    }
-}
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ExecSandboxResponse {
-    pub duration_ms: i64,
-    pub exit_code: i32,
-    pub stderr: String,
-    pub stdout: String,
-    pub truncated: bool,
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ExtendSandboxRequest {
     ///Constraint: minimum=10, maximum=86400
     pub timeout_seconds: i32,
-}
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct IssueSandboxAccessTokenRequest {
-    ///Constraint: maxItems=16
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ports: Option<Vec<i32>>,
-    ///Constraint: minimum=10, maximum=300
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ttl_seconds: Option<i32>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct RebuildTemplateRequest {
@@ -1139,7 +1192,18 @@ pub struct RebuildTemplateRequest {
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct ResumeSandboxRequest {
+    ///Restore the saved process state when available. Set false to boot from the saved filesystem and discard process state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory: Option<bool>,
+    ///Target memory in MiB. A memory restore may retain more than requested. The response reports the effective size.
+    ///Constraint: minimum=256, maximum=65536
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory_mib: Option<i64>,
     ///Constraint: minimum=10, maximum=86400
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout_seconds: Option<i32>,
+    ///Online vCPUs after resume. Defaults to the paused count, subject to the project limit.
+    ///Constraint: minimum=1, maximum=32
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vcpu: Option<i32>,
 }
