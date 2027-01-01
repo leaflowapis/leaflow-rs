@@ -32,6 +32,7 @@ members = [
     "ping/public",
     "privatelink",
     "recommendation",
+    "resourcemanager",
     "run",
     "sandbox",
     "support",
@@ -40,7 +41,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.236.0"
+version = "1.237.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
