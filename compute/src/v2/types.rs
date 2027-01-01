@@ -158,10 +158,10 @@ pub struct UpdateInstanceRequestBodyLabels {
 ID, and its subscription item keeps its current terms until the resize is applied.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ResizeInstanceResponseBody {
-    ///The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in Billing.
+    ///The Checkout Session to complete in Billing.
     pub checkout_session_id: uuid::Uuid,
     pub instance: Instance,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
+    ///The Billing order ID, null until checkout completes.
     pub order_id: Option<uuid::Uuid>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -767,9 +767,9 @@ pub struct DeleteInstanceResponseBody {
 ///The new private image, `pending` until its order is accepted, and its Checkout Session.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatePrivateImageResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
+    ///The Checkout Session to complete in Billing.
     pub checkout_session_id: uuid::Uuid,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
+    ///The Billing order ID, null until checkout completes.
     pub order_id: Option<uuid::Uuid>,
     pub private_image: PrivateImageResource,
 }
@@ -1138,13 +1138,13 @@ impl AsRef<str> for LaunchTemplateBootVolumeOnInstanceRelease {
 ///The new instances, `pending` until their order is accepted, and the Checkout Session they share.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateInstanceResponseBody {
-    ///The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in Billing.
+    ///The Checkout Session to complete in Billing.
     pub checkout_session_id: uuid::Uuid,
     /**One instance per requested instance, in request order. Their IDs stay the same through checkout and
     creation.*/
     ///Constraint: minItems=1, maxItems=20
     pub instances: Vec<Instance>,
-    ///The order created when checkout completes, at once for automatic checkout; null until then.
+    ///The Billing order ID, null until checkout completes.
     pub order_id: Option<uuid::Uuid>,
     ///Generated login password, returned only by this response. Null when no password was generated.
     pub password: Option<String>,
@@ -1180,7 +1180,7 @@ pub struct Instance {
     ///Which collection `image_id` belongs to. `public` means `/public-images`, `private` means `/private-images`, and `platform` means a platform-managed image used by managed instances. Null when the instance boots from a volume and therefore has no image
     pub image_type: Option<InstanceImageType>,
     pub instance_type_id: InstanceTypeId,
-    ///IPv6 address of the primary network interface; null when no IPv6 address is assigned. Assigned automatically to both existing and newly created interfaces when an IPv6 CIDR block is associated with the virtual private cloud. Disassociating the block removes this address and preserves the IPv4 configuration. The guest operating system must support IPv6 automatic configuration to use it.
+    ///IPv6 address of the primary port; null when no IPv6 address is assigned. When the network has an active IPv6 prefix, Fabric assigns an address from the subnet’s /64 to each port. Detaching the prefix removes the IPv6 address and preserves the IPv4 configuration. The guest operating system must support IPv6 automatic configuration to use it.
     pub ipv6_address: Option<String>,
     ///Whether the instance is configured to join Leaflow Fleet. The value is set at creation and retained across rebuilds unless a rebuild specifies a new value.
     pub join_fleet: bool,
@@ -1218,7 +1218,7 @@ pub struct Instance {
     ///`pending` until the instance is created: before the order is accepted no instance exists and addresses are null. Then `running`. `failed` means the instance was not created; `failure_reason` states why. The other values are the current state of the instance. A value naming an operation in progress (`starting`, `stopping`, `rebooting`, `rebuilding`, `rescuing`, `unrescuing`, `resizing`, `resetting_password`, `attaching_volume`, `detaching_volume`, `attaching_network_interface`, `detaching_network_interface`, `associating_elastic_ip`, `disassociating_elastic_ip`, `capturing_image`, `suspending`, `resuming`, `deleting`) is shown while that operation runs; the instance refuses another operation until it ends.
     pub status: InstanceStatus,
     pub subnet_id: Option<SubnetId>,
-    /**The Billing subscription the instance renews under, with the volumes and elastic IP bought with it or for it.
+    /**The Billing subscription the instance renews under, with the volumes and floating IP bought with it or for it.
     Read it in Billing for the term end, automatic renewal and renewal. It may still be pending; its presence
     does not imply delivery or metering. Null when no subscription is associated.*/
     pub subscription_id: Option<uuid::Uuid>,
@@ -2046,9 +2046,9 @@ impl AsRef<str> for ImageSummarySaleStatus {
 }
 ///Canonical AvailabilityZone TypeID. UUID text is not accepted.
 pub type AvailabilityZoneId = String;
-/**Every part a launch template can describe may come from `launch_template` instead: a part given here overrides the template's, and `data_volumes`, when given, replaces the template's list. After that the instance type, the boot volume and the network interface are required, each refused with 422 `INSTANCE_CREATE_INVALID` naming the field when neither gives it.
+/**Every part a launch template can describe may come from `launch_template` instead: a part given here overrides the template's, and `data_volumes`, when given, replaces the template's list. After that the instance type, the boot volume and the port are required, each refused with 422 `INSTANCE_CREATE_INVALID` naming the field when neither gives it.
 
-Every newly purchased component (compute capacity, boot volume, data volume and elastic IP network) requires its own `billing.price_id` from that component's Billing plan. Billing checks subscription compatibility; price IDs are never inherited between components.*/
+Every newly purchased component (compute capacity, boot volume, data volume and floating IP) requires its own `billing.price_id` from that component's Billing plan. Billing checks subscription compatibility; price IDs are never inherited between components.*/
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreateInstanceRequestBody {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2730,7 +2730,7 @@ pub struct NewCompute {
 }
 ///Compute InstanceType TypeID. UUID text is not accepted.
 pub type InstanceTypeId = String;
-///`new` buys a floating IP in the instance's order; `existing` associates one you already hold. One address is associated with one port, so either creates only one instance.
+///`new` buys a separate floating IP for each instance. `existing` associates the specified floating IP with the primary port and requires `count=1`.
 #[derive(Debug, Clone)]
 pub enum InstanceFloatingIp {
     NewFloatingIp(NewFloatingIp),
