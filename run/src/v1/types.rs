@@ -821,6 +821,7 @@ pub struct PortForwardListResponse {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
+///A forwarding rule. Poll by ID while pending or allocated. Use public_endpoint once the listener is active.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PortForward {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -832,16 +833,19 @@ pub struct PortForward {
     pub enabled: bool,
     pub endpoint_count: i64,
     pub id: String,
-    pub ip_pool_id: String,
     pub lb_strategy: PortForwardLbStrategy,
     pub owner_resource_id: String,
     pub project_id: String,
+    ///Public host and port, available after the first successful activation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub public_endpoint: Option<String>,
-    pub public_ip: String,
-    pub public_port: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub public_ip: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub public_port: Option<i64>,
     pub ready_endpoint_count: i64,
     pub region_code: String,
+    ///Pending while synchronizing, allocated while awaiting first activation, active once applied, or suspended.
     pub status: String,
     pub target_port: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1946,42 +1950,41 @@ pub struct DatabaseAccountList {
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CreatePortForwardRequest {
-    ///Optional IP pool identifier.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub ip_pool_id: Option<String>,
+    pub allowed_cidrs: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lb_strategy: Option<CreatePortForwardRequestLbStrategy>,
-    ///Constraint: minimum=1, maximum=65535
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub preferred_port: Option<i64>,
-    ///Target resource identifier when used through the collection endpoint.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub target_id: Option<String>,
+    ///Constraint: minLength=1
+    pub target_id: String,
     ///Constraint: minimum=1, maximum=65535
     pub target_port: i64,
-    ///Target resource type when used through the collection endpoint.
+    pub target_type: CreatePortForwardRequestTargetType,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub target_type: Option<CreatePortForwardRequestTargetType>,
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+    pub tcp_only: Option<bool>,
 }
 impl CreatePortForwardRequest {
     /// Construct this request with every required wire field.
-    pub fn new(target_port: i64) -> Self {
+    pub fn new(
+        target_id: String,
+        target_port: i64,
+        target_type: CreatePortForwardRequestTargetType,
+    ) -> Self {
         Self {
+            target_id,
             target_port,
-            ip_pool_id: None,
+            target_type,
+            allowed_cidrs: None,
             lb_strategy: None,
-            preferred_port: None,
-            target_id: None,
-            target_type: None,
-            additional_properties: ::std::collections::BTreeMap::new(),
+            tcp_only: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
-    pub fn builder(target_port: i64) -> CreatePortForwardRequestBuilder {
-        CreatePortForwardRequestBuilder::new(target_port)
+    pub fn builder(
+        target_id: String,
+        target_port: i64,
+        target_type: CreatePortForwardRequestTargetType,
+    ) -> CreatePortForwardRequestBuilder {
+        CreatePortForwardRequestBuilder::new(target_id, target_port, target_type)
     }
 }
 /// Dependency-free builder for [`#struct_name`].
@@ -1992,15 +1995,19 @@ pub struct CreatePortForwardRequestBuilder {
 }
 impl CreatePortForwardRequestBuilder {
     /// Start a builder with every required wire field.
-    pub fn new(target_port: i64) -> Self {
+    pub fn new(
+        target_id: String,
+        target_port: i64,
+        target_type: CreatePortForwardRequestTargetType,
+    ) -> Self {
         Self {
-            value: CreatePortForwardRequest::new(target_port),
+            value: CreatePortForwardRequest::new(target_id, target_port, target_type),
         }
     }
-    #[doc = concat!("Set the optional `", "ip_pool_id", "` request field.")]
+    #[doc = concat!("Set the optional `", "allowed_cidrs", "` request field.")]
     #[must_use]
-    pub fn ip_pool_id(mut self, ip_pool_id: String) -> Self {
-        self.value.ip_pool_id = Some(ip_pool_id);
+    pub fn allowed_cidrs(mut self, allowed_cidrs: Vec<String>) -> Self {
+        self.value.allowed_cidrs = Some(allowed_cidrs);
         self
     }
     #[doc = concat!("Set the optional `", "lb_strategy", "` request field.")]
@@ -2009,31 +2016,10 @@ impl CreatePortForwardRequestBuilder {
         self.value.lb_strategy = Some(lb_strategy);
         self
     }
-    #[doc = concat!("Set the optional `", "preferred_port", "` request field.")]
+    #[doc = concat!("Set the optional `", "tcp_only", "` request field.")]
     #[must_use]
-    pub fn preferred_port(mut self, preferred_port: i64) -> Self {
-        self.value.preferred_port = Some(preferred_port);
-        self
-    }
-    #[doc = concat!("Set the optional `", "target_id", "` request field.")]
-    #[must_use]
-    pub fn target_id(mut self, target_id: String) -> Self {
-        self.value.target_id = Some(target_id);
-        self
-    }
-    #[doc = concat!("Set the optional `", "target_type", "` request field.")]
-    #[must_use]
-    pub fn target_type(mut self, target_type: CreatePortForwardRequestTargetType) -> Self {
-        self.value.target_type = Some(target_type);
-        self
-    }
-    /// Replace the request's additional properties.
-    #[must_use]
-    pub fn additional_properties(
-        mut self,
-        additional_properties: ::std::collections::BTreeMap<String, serde_json::Value>,
-    ) -> Self {
-        self.value.additional_properties = additional_properties;
+    pub fn tcp_only(mut self, tcp_only: bool) -> Self {
+        self.value.tcp_only = Some(tcp_only);
         self
     }
     /// Finish building the request model.
@@ -2041,7 +2027,6 @@ impl CreatePortForwardRequestBuilder {
         self.value
     }
 }
-///Target resource type when used through the collection endpoint.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CreatePortForwardRequestTargetType {
     #[default]
@@ -2049,27 +2034,15 @@ pub enum CreatePortForwardRequestTargetType {
     Agent,
     #[serde(rename = "application")]
     Application,
-    #[serde(rename = "app")]
-    App,
-    #[serde(rename = "service")]
-    Service,
     #[serde(rename = "pod")]
     Pod,
-    #[serde(rename = "replica")]
-    Replica,
-    #[serde(rename = "container")]
-    Container,
 }
 impl CreatePortForwardRequestTargetType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Agent => "agent",
             Self::Application => "application",
-            Self::App => "app",
-            Self::Service => "service",
             Self::Pod => "pod",
-            Self::Replica => "replica",
-            Self::Container => "container",
         }
     }
 }
@@ -5257,20 +5230,15 @@ pub struct ComputeSizeMetadata {
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct BindPortForwardRequest {
-    ///Optional IP pool identifier.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub ip_pool_id: Option<String>,
+    pub allowed_cidrs: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lb_strategy: Option<BindPortForwardRequestLbStrategy>,
     ///Constraint: minimum=1, maximum=65535
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub preferred_port: Option<i64>,
-    ///Constraint: minimum=1, maximum=65535
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub target_port: Option<i64>,
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tcp_only: Option<bool>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum BindPortForwardRequestLbStrategy {
@@ -7383,7 +7351,4 @@ pub struct UpdatePortForwardRequest {
     ///Constraint: minimum=1, maximum=65535
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target_port: Option<i64>,
-    /// Additional properties not explicitly defined in the schema
-    #[serde(flatten)]
-    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
